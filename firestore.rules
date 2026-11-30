@@ -27,7 +27,24 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow write: if false;
+      // A new account may create its own profile once. Privileged fields and
+      // raw contact details are rejected; updates/deletes stay backend-only.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.accountType in ['DONOR', 'CHARITY_ORG']
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == request.auth.token.email
+        && !request.resource.data.keys().hasAny([
+          'globalRole',
+          'orgId',
+          'orgRole',
+          'orgMemberships',
+          'scopes',
+          'organizationApproved',
+          'phone',
+          'password'
+        ]);
+      allow update, delete: if false;
     }
 
     match /orgMemberships/{membershipId} {

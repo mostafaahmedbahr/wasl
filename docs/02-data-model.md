@@ -32,7 +32,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 
 ### `users/{uid}`
 `email`, `displayName`, `globalRole` (`SUPER_ADMIN|DONOR|NONE`), `status` (`active|suspended`), `accountType` (`DONOR|CHARITY_ORG`), `governorate`, `area`, `phoneMasked`, `phoneLast4`, `donorInterests[]`, `showNameInDonations` (افتراضي `true`), `dob` (`YYYY-MM-DD`), `gender` (`MALE|FEMALE`), `termsAcceptedAt`, `createdAt`, `lastLoginAt`.
-> لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships`. الهاتف يُخزَّن مقنّعاً دائماً، ولا تُخزَّن كلمة المرور هنا. حقول المتبرع (`dob`, `gender`, `donorInterests`, `showNameInDonations`) لا تُكتب في مستند الجمعية.
+> لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships` (Admin SDK). الهاتف يُخزَّن مقنّعاً دائماً، ولا تُخزَّن كلمة المرور هنا. الوثيقة تُنشأ من العميل مباشرة بعد `createUserWithEmailAndPassword` عبر قاعدة `create` مقيدة، وتُمنع كتابة أي دور أو هاتف خام. حقول المتبرع (`dob`, `gender`, `donorInterests`, `showNameInDonations`) لا تُكتب في مستند الجمعية.
 
 ### `orgMemberships/{membershipId}`
 `uid`, `orgId`, `role` (`ORG_ADMIN|ORG_STAFF|FIELD_RESEARCHER`), `scopes[]` مثل `registry_viewer`, `aid_writer`, `needs_manager`, `edit_requester`, `status`, `assignedBy`, `assignedAt`, `revokedAt`.

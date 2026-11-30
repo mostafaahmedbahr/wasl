@@ -8,8 +8,9 @@
 > **ملاحظة تنفيذية (2026-11-30):** النسخة الحالية من التطبيق تعمل بدون Cloud Functions؛
 > بيانات الجمعيات والفريق محلية (`in-memory`). شاشة التسجيل مطبّقة بأربع خطوات
 > (نوع الحساب ← بيانات مشتركة ← بيانات الجمعية ← بيانات التبرّع للجمعية فقط)
-> في وضع العرض، وتنشئ حساب Auth
-> فقط في وضع Firebase؛ كتابة `users/{uid}` و`organizations/{orgId}` تنتظر دالة `completeRegistration`.
+> في وضع العرض، وتنشئ حساب Auth **ووثيقة `users/{uid}` في Firestore**
+> في وضع Firebase (قاعدة `create` مقيدة بالـ uid وتمنع الأدوار والهاتف الخام)؛
+> كتابة `organizations/{orgId}` و`orgMemberships` ما زالت تنتظر دالة `completeRegistration`.
 > رفع صورة الجمعية يحتاج `--dart-define=WASL_CLOUDINARY_CLOUD_NAME=...`
 > و`--dart-define=WASL_CLOUDINARY_UPLOAD_PRESET=...` (preset غير موقّع، بلا secret في التطبيق).
 > في وضع العرض بدون إعدادات Cloudinary يُستخدم رابط صورة تجريبي حتى تبقى الشاشة قابلة للتجربة؛

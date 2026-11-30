@@ -252,6 +252,12 @@ class AppStrings {
   String authError(String code) => switch (code) {
     'invalid_credentials' =>
       isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
+    'invalid-credential' =>
+      isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
+    'wrong-password' =>
+      isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
+    'user-disabled' =>
+      isArabic ? 'تم تعطيل هذا الحساب' : 'This account has been disabled',
     'invalid-email' => invalidEmail,
     'empty_fields' => emptyFields,
     'password_mismatch' => passwordMismatch,
@@ -286,6 +292,9 @@ class AppStrings {
         'invalid_bank_account' => invalidBankAccount,
         'cloudinary_not_configured' => cloudinaryNotConfigured,
         'cloudinary_upload_failed' => cloudinaryUploadFailed,
+        'profile_write_failed' => isArabic
+            ? 'تعذّر حفظ الملف الشخصي. حاول مرة أخرى.'
+            : 'Could not save the profile. Please try again.',
         _ => authError(code),
       };
 

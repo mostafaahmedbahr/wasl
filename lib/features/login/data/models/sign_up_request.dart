@@ -93,6 +93,10 @@ class SignUpRequest {
 
   bool get isDonor => accountType == AccountType.donor;
 
+  /// Firebase Auth token emails are compared verbatim by Firestore rules, so
+  /// both the credential and the profile document must use the same form.
+  String get normalizedEmail => email.trim().toLowerCase();
+
   /// Egyptian mobile numbers, with an optional country code stripped first.
   String get phoneDigits {
     var digits = phone.replaceAll(RegExp(r'\D'), '');
@@ -181,7 +185,7 @@ class SignUpRequest {
     return <String, dynamic>{
       'accountType': accountType.backendValue,
       'displayName': displayName.trim(),
-      'email': email.trim().toLowerCase(),
+      'email': normalizedEmail,
       'status': 'active',
       'governorate': governorate,
       'area': area,
@@ -225,6 +229,24 @@ class SignUpRequest {
       'bankName': (bankName ?? '').trim(),
       'createdByUid': createdByUid,
       'createdAt': now.toIso8601String(),
+    };
+  }
+
+  /// Single `users/{uid}` document written at sign-up. Charity details are
+  /// nested under the user's own document so they stay inside the client
+  /// write granted by `firestore.rules`; a trusted Cloud Function can later
+  /// promote them to the public `organizations` collection after review.
+  Map<String, dynamic> toRegistrationDocument({
+    required String uid,
+    required DateTime now,
+  }) {
+    return <String, dynamic>{
+      ...toUserDocument(uid: uid, now: now),
+      if (!isDonor)
+        'organizationProfile': toOrganizationDocument(
+          createdByUid: uid,
+          now: now,
+        ),
     };
   }
 }

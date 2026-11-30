@@ -22,6 +22,7 @@
 | 14 (v1.3) | رفع صورة الجمعية: **Cloudinary** بـ unsigned preset من إعدادات البناء؛ بلا secret في التطبيق | `CloudinaryService`، `logoUrl/logoPublicId` |
 | 15 (v1.3) | اسم البنك: **اختيار من قائمة مغلقة** (`banks`) لا إدخال حر | REG-10، `bankId`/`bankName` |
 | 16 (v1.3) | استعادة كلمة المرور: رسالة نجاح **محايدة** دائماً، و`user-not-found` يُعامل كنجاح حتى لا نكشف وجود الحساب | `sendPasswordResetEmail` |
+| 17 (v1.3) | إنشاء الحساب في Firebase يكتب **مباشرة** `users/{uid}` بعد Auth؛ الأدوار والعضويات تبقى عبر Admin SDK/`completeRegistration` | REG-5، `firestore.rules` |
 
 ## 2. أسئلة متبقية (لا توقف المرحلة 1)
 

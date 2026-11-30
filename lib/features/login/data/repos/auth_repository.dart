@@ -9,8 +9,9 @@ abstract interface class AuthRepository {
 
   Future<AppUser> signIn({required String email, required String password});
 
-  /// Creates the credentials only. Profile documents and roles are written by
-  /// a trusted backend (Admin SDK / Cloud Function), never by the client.
+  /// Creates the Auth credential and writes the `users/{uid}` profile, with
+  /// pending charity details nested for later review.
+  /// Roles and organization membership are still issued by the Admin SDK.
   Future<AppUser> signUp(SignUpRequest request);
 
   Future<void> sendPasswordResetEmail(String email);

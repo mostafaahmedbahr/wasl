@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../core/error/failure.dart';
@@ -5,12 +6,14 @@ import '../repos/auth_repository.dart';
 import '../models/app_user.dart';
 import '../models/sign_up_request.dart';
 
-/// Real authentication adapter. Roles come from ID-token custom claims which
-/// are issued by the Admin SDK, never from a client-side write.
+/// Real authentication adapter. Creates the Auth credential and the matching
+/// `users/{uid}` profile once (including pending charity details). Roles still
+/// come only from Admin SDK claims.
 class FirebaseAuthRepository implements AuthRepository {
-  const FirebaseAuthRepository(this._auth);
+  const FirebaseAuthRepository(this._auth, this._firestore);
 
   final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
 
   @override
   Stream<AppUser?> authStateChanges() =>
@@ -26,7 +29,7 @@ class FirebaseAuthRepository implements AuthRepository {
   }) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password: password,
       );
       final user = await _mapUser(credential.user);
@@ -48,7 +51,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
-        email: request.email.trim(),
+        email: request.normalizedEmail,
         password: request.password,
       );
       final firebaseUser = credential.user;
@@ -57,10 +60,24 @@ class FirebaseAuthRepository implements AuthRepository {
       }
       await firebaseUser.updateDisplayName(request.displayName.trim());
 
-      // firestore.rules denies client writes to users/{uid} and
-      // organizations/{orgId}. A trusted `completeRegistration` callable must
-      // persist request.toUserDocument()/toOrganizationDocument() and issue
-      // roles through the Admin SDK. This adapter only creates credentials.
+      try {
+        await _firestore.collection('users').doc(firebaseUser.uid).set(
+              request.toRegistrationDocument(
+                uid: firebaseUser.uid,
+                now: DateTime.now(),
+              ),
+            );
+      } on FirebaseException catch (_) {
+        // Avoid leaving an Auth account with no Firestore profile. Retrying
+        // sign-up with the same email would otherwise fail with email-in-use.
+        try {
+          await firebaseUser.delete();
+        } catch (_) {
+          // Best effort only; the original failure is what the user sees.
+        }
+        throw const BackendFailure('profile_write_failed');
+      }
+
       final user = await _mapUser(firebaseUser);
       if (user == null) {
         throw const AuthenticationFailure('invalid_credentials');

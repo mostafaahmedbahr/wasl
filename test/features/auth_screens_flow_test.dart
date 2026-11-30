@@ -32,7 +32,10 @@ void main() {
     await tester.tap(find.text('إرسال الرابط'));
     await tester.pumpAndSettle();
 
-    expect(find.text('تم إرسال رابط إعادة التعيين إلى بريدك.'), findsOneWidget);
+    expect(
+      find.text('لو البريد مسجل في wasl، هيوصلك رابط إعادة تعيين كلمة المرور.'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('العودة لتسجيل الدخول'));
     await tester.pumpAndSettle();

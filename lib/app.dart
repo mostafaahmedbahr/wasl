@@ -27,17 +27,20 @@ class WaslApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider<AuthRepository>.value(
-      value: dependencies.authRepository,
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<LangCubit>(create: (_) => LangCubit()),
-          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
-          BlocProvider<LoginCubit>(
-            create: (_) => LoginCubit(dependencies.authRepository),
-          ),
-        ],
-        child: WaslAppView(useFirebase: dependencies.useFirebase),
+    return RepositoryProvider<AuthMode>.value(
+      value: AuthMode(useFirebase: dependencies.useFirebase),
+      child: RepositoryProvider<AuthRepository>.value(
+        value: dependencies.authRepository,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<LangCubit>(create: (_) => LangCubit()),
+            BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+            BlocProvider<LoginCubit>(
+              create: (_) => LoginCubit(dependencies.authRepository),
+            ),
+          ],
+          child: WaslAppView(useFirebase: dependencies.useFirebase),
+        ),
       ),
     );
   }

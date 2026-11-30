@@ -3,10 +3,10 @@ abstract final class AppConfig {
   static const String appName = 'WASL – وصل';
   static const String tagline = 'معاً... نصل للخير';
 
-  /// Demo mode is the default. Pass `--dart-define=WASL_USE_FIREBASE=true`
-  /// to use real Firebase Auth; feature data remains local.
+  /// Firebase Auth is the default. Pass `--dart-define=WASL_USE_FIREBASE=false`
+  /// to fall back to the local demo accounts (useful for UI tests).
   static const bool useFirebase =
-      bool.fromEnvironment('WASL_USE_FIREBASE', defaultValue: false);
+      bool.fromEnvironment('WASL_USE_FIREBASE', defaultValue: true);
 
   /// Cloudinary unsigned upload preset. Never put an API secret in the app.
   /// Pass both values with --dart-define when building.

@@ -160,6 +160,24 @@ void main() {
     expect(repository.registeredProfiles, isEmpty);
   });
 
+  test('a newly created account can sign in again', () async {
+    final repository = InMemoryAuthRepository();
+    final cubit = readyCubit(repository, AccountType.donor);
+    addTearDown(cubit.close);
+
+    await cubit.submit(signUpRequest());
+    expect(cubit.state.status, RegisterStatus.success);
+    expect(repository.registeredProfiles.containsKey('new@wasl.eg'), isTrue);
+
+    await repository.signOut();
+    final signedIn = await repository.signIn(
+      email: 'new@wasl.eg',
+      password: 'Secret1!',
+    );
+    expect(signedIn.email, 'new@wasl.eg');
+    expect(signedIn.displayName, 'أحمد');
+  });
+
   test('donor must choose date of birth and gender', () async {
     final repository = InMemoryAuthRepository();
     final cubit = readyCubit(repository, AccountType.donor);

@@ -3,21 +3,39 @@
 منصة خيرية مركزية تربط الجمعيات والمتبرعين والباحثين الميدانيين بسجل أسر موثوق.
 الشعار: **معاً... نصل للخير**
 
-> **الحالة الحالية:** المسار المتاح: `Splash` ← `Onboarding` (3 شرائح برسومات مولّدة محلياً في `assets/images/onboarding_*.png`) ← `Login` ← شاشة مصادقة بسيطة. من `Login` يمكن فتح `Forgot Password`. زر تغيير اللغة مخفي؛ التطبيق يبدأ بالعربية. شاشات `Register` و`Organizations` لا تزال محذوفة من commit سابق.
+> **الحالة الحالية:** المسار المتاح: `Splash` ← `Onboarding` (3 شرائح برسومات مولّدة محلياً في `assets/images/onboarding_*.png`) ← `Login`. من شاشة الدخول يمكن فتح `Forgot Password` و`Register` (إنشاء حساب متبرع أو جمعية). تسجيل الدخول وإنشاء الحساب يعملان مع **Firebase Auth** افتراضياً.
 
 ## الوثائق
 
 التصميم مجمد عند `v1.0`. ابدأ من [فهرس الوثائق](docs/README.md) قبل أي تعديل في الكود.
 
-## التشغيل — وضع العرض (افتراضي)
-
-لا يحتاج مشروع Firebase. بيانات محلية ثابتة لتجربة المسار كاملاً:
+## التشغيل — Firebase (افتراضي)
 
 ```bash
 flutter pub get
 flutter run
 flutter test
 flutter analyze
+```
+
+المتطلبات قبل التشغيل:
+
+1. ملفات إعداد المنصات (`google-services.json`, `GoogleService-Info.plist`) و`firebase_options.dart`.
+   الحد الأدنى لـ iOS هو **15.0** (مطلوب من Firebase iOS SDK 12.19.3).
+2. تفعيل مزوّد **Email/Password** في Firebase Console ← Authentication ← Sign-in method.
+3. نشر القواعد: `firebase deploy --only firestore:rules`.
+4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
+
+مسار الدخول: `Splash → Onboarding → Login`، ويمكن فتح `Forgot Password` لإرسال رابط إعادة التعيين عبر Firebase Auth. عند إنشاء حساب جديد يُنشأ credential في Auth ويُكتب ملف `users/{uid}`؛ **لا يحصل الحساب على أي دور إلى أن يعيّنه مدير المنصة عبر custom claims**. بيانات الجمعية المُدخلة أثناء التسجيل تُحفظ داخل ملف المستخدم نفسه (`organizationProfile`) بحالة `pending` لمراجعتها لاحقاً عبر Cloud Function؛ مجموعات `organizations` و`orgMemberships` تبقى للكتابة الموثوقة فقط.
+
+> لا توجد Cloud Functions في هذه النسخة، لذلك لا تتم ترقية الجمعية تلقائياً إلى الدليل العام بعد اعتمادها.
+
+## التشغيل — وضع العرض (اختياري)
+
+لا يحتاج مشروع Firebase. بيانات محلية ثابتة لتجربة المسار كاملاً:
+
+```bash
+flutter run --dart-define=WASL_USE_FIREBASE=false
 ```
 
 حسابات العرض:
@@ -30,22 +48,7 @@ flutter analyze
 | `researcher@wasl.eg` | `Research123!` | FIELD_RESEARCHER |
 | `donor@wasl.eg` | `Donor123!` | DONOR |
 
-## التشغيل — وضع Firebase (Authentication فقط)
-
-```bash
-flutter run --dart-define=WASL_USE_FIREBASE=true
-```
-
-المتطلبات قبل التشغيل:
-
-1. ملفات إعداد المنصات (`google-services.json`, `GoogleService-Info.plist`) و`firebase_options.dart`.
-   الحد الأدنى لـ iOS هو **15.0** (مطلوب من Firebase iOS SDK 12.19.3).
-2. نشر القواعد: `firebase deploy --only firestore:rules`.
-3. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
-
-**ملاحظة:** لا توجد Cloud Functions في هذه النسخة. بيانات الجمعيات والفريق محلية (`in-memory`) في وضع العرض ووضع Firebase معاً. القواعد في `firestore.rules` ترفض كل كتابة مباشرة من العميل.
-
-مسار الدخول: `Splash → Onboarding → Login`، ومن شاشة الدخول يمكن فتح `Forgot Password`. في وضع Firebase يتم إرسال رابط إعادة التعيين عبر Firebase Auth. شاشة `Register` غير مفعّلة في هذه النسخة. الحسابات الجديدة تبدأ بدون أدوار إلى أن يعيّنها مدير المنصة عبر custom claims.
+الاختبارات تعمل دائماً في وضع العرض عبر `Dependencies.init(useFirebase: false)`.
 
 ## هيكل الكود
 
@@ -54,11 +57,12 @@ lib/
   core/          config, di, theme, lang, services, error, extensions, widgets
   features/
     login/          data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    register/       تسجيل متبرع أو جمعية + رفع شعار الجمعية
     forgot_password/presentation(cubit/states/widgets/views) — عبر AuthRepository
     splash/         presentation/views
     onboarding/     presentation/views + widgets
 firestore.rules  قواعد الرفض الافتراضي
-test/            اختبارات الدخول وإعادة التعيين والسبلاش والـ onboarding
+test/            اختبارات الدخول والتسجيل وإعادة التعيين والسبلاش والـ onboarding
 ```
 
 اللوجو داخل التطبيق وأيقونات المنصات مولّدة من `assets/images/w3.jpeg`.
