@@ -3,7 +3,7 @@
 منصة خيرية مركزية تربط الجمعيات والمتبرعين والباحثين الميدانيين بسجل أسر موثوق.
 الشعار: **معاً... نصل للخير**
 
-> **الحالة الحالية:** نسخة مصغّرة للمعاينة: `Splash` ← `Onboarding` (3 شرائح برسومات مولّدة محلياً في `assets/images/onboarding_*.png`) ← شاشة معاينة بسيطة مع زر إعادة التشغيل. زر تغيير اللغة مخفي؛ التطبيق يبدأ بالعربية. باقي الشاشات محذوفة من commit سابق.
+> **الحالة الحالية:** المسار المتاح: `Splash` ← `Onboarding` (3 شرائح برسومات مولّدة محلياً في `assets/images/onboarding_*.png`) ← `Login` ← شاشة مصادقة بسيطة. من `Login` يمكن فتح `Forgot Password`. زر تغيير اللغة مخفي؛ التطبيق يبدأ بالعربية. شاشات `Register` و`Organizations` لا تزال محذوفة من commit سابق.
 
 ## الوثائق
 
@@ -45,7 +45,7 @@ flutter run --dart-define=WASL_USE_FIREBASE=true
 
 **ملاحظة:** لا توجد Cloud Functions في هذه النسخة. بيانات الجمعيات والفريق محلية (`in-memory`) في وضع العرض ووضع Firebase معاً. القواعد في `firestore.rules` ترفض كل كتابة مباشرة من العميل.
 
-مسار الدخول: `Splash → Login`، ومن شاشة الدخول يمكن فتح `Register` أو `Forgot Password`. في وضع Firebase يتم إنشاء الحساب وإرسال رابط إعادة التعيين عبر Firebase Auth. الحسابات الجديدة تبدأ بدون أدوار إلى أن يعيّنها مدير المنصة عبر custom claims.
+مسار الدخول: `Splash → Onboarding → Login`، ومن شاشة الدخول يمكن فتح `Forgot Password`. في وضع Firebase يتم إرسال رابط إعادة التعيين عبر Firebase Auth. شاشة `Register` غير مفعّلة في هذه النسخة. الحسابات الجديدة تبدأ بدون أدوار إلى أن يعيّنها مدير المنصة عبر custom claims.
 
 ## هيكل الكود
 
@@ -54,12 +54,11 @@ lib/
   core/          config, di, theme, lang, services, error, extensions, widgets
   features/
     login/          data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
-    register/       presentation(cubit/states/widgets/views) — عبر AuthRepository
     forgot_password/presentation(cubit/states/widgets/views) — عبر AuthRepository
     splash/         presentation/views
-    organizations/  data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    onboarding/     presentation/views + widgets
 firestore.rules  قواعد الرفض الافتراضي
-test/            اختبارات إيجابية وسلبية للصلاحيات
+test/            اختبارات الدخول وإعادة التعيين والسبلاش والـ onboarding
 ```
 
 اللوجو داخل التطبيق وأيقونات المنصات مولّدة من `assets/images/w3.jpeg`.

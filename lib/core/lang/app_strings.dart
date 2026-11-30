@@ -20,6 +20,17 @@ class AppStrings {
   String get switchTheme => isArabic ? 'تغيير المظهر' : 'Toggle theme';
   String get firebaseReady => isArabic ? 'Firebase جاهز' : 'Firebase ready';
 
+  String get authWelcome => isArabic ? 'مرحباً بعودتك' : 'Welcome back';
+  String get authSubtitle => isArabic
+      ? 'دخول آمن إلى سجل وصل الموثوق.'
+      : 'Secure access to the trusted WASL registry.';
+  String get authTrusted =>
+      isArabic ? 'وصول آمن وموثوق' : 'Secure, trusted access';
+  String get authPrivacyNote => isArabic
+      ? 'خصوصية أسرنا أولويتنا.'
+      : 'Protecting families is our priority.';
+  String get resetCheckInbox => isArabic ? 'تحقق من بريدك' : 'Check your inbox';
+
   String get demoReady => isArabic ? 'وضع العرض جاهز' : 'Demo mode ready';
   String get loginTitle => isArabic ? 'تسجيل الدخول' : 'Sign in';
   String get loginHint => isArabic

@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/app.dart';
+import 'package:wasl/core/di/dependencies.dart';
+
+void main() {
+  testWidgets('forgot password and demo login flows work end to end', (
+    tester,
+  ) async {
+    final dependencies = Dependencies();
+    await dependencies.init(useFirebase: false);
+
+    await tester.pumpWidget(WaslApp(dependencies: dependencies));
+    // Let the timed splash hand off to onboarding before interacting.
+    await tester.pump(const Duration(milliseconds: 2800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تخطي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+
+    await tester.ensureVisible(find.text('نسيت كلمة المرور؟'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نسيت كلمة المرور؟'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إعادة تعيين كلمة المرور'), findsWidgets);
+    await tester.enterText(find.byType(TextFormField).first, 'donor@wasl.eg');
+    await tester.ensureVisible(find.text('إرسال الرابط'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال الرابط'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تم إرسال رابط إعادة التعيين إلى بريدك.'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('العودة لتسجيل الدخول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العودة لتسجيل الدخول'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'staff@wasl.eg');
+    await tester.enterText(fields.at(1), 'Staff123!');
+    await tester.ensureVisible(find.text('دخول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دخول'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مرحباً'), findsOneWidget);
+    expect(find.text('موظف الجمعية'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('خروج'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+  });
+}
