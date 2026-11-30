@@ -10,6 +10,7 @@ import 'core/theme/wasl_colors.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/widgets/wasl_background.dart';
 import 'core/widgets/wasl_logo.dart';
+import 'features/onboarding/presentation/views/onboarding_view.dart';
 import 'features/splash/presentation/views/splash_view.dart';
 
 /// Minimal shell used to preview the splash screen in isolation.
@@ -55,10 +56,13 @@ class WaslAppView extends StatelessWidget {
       themeMode: themeMode,
       builder: (context, child) =>
           Directionality(textDirection: lang.direction, child: child!),
-      home: const SplashView(nextBuilder: _previewHomeBuilder),
+      home: const SplashView(nextBuilder: _onboardingBuilder),
     );
   }
 }
+
+Widget _onboardingBuilder(BuildContext _) =>
+    const OnboardingView(nextBuilder: _previewHomeBuilder);
 
 Widget _previewHomeBuilder(BuildContext _) => const SplashPreviewHome();
 
@@ -109,11 +113,6 @@ class SplashPreviewHome extends StatelessWidget {
                       ),
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(strings.splashReplay),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () => context.read<LangCubit>().toggle(),
-                      child: Text(strings.switchLanguage),
                     ),
                   ],
                 ),
