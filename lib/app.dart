@@ -11,6 +11,7 @@ import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/wasl_colors.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/widgets/brand_header.dart';
+import 'core/widgets/wasl_background.dart';
 import 'core/widgets/wasl_logo.dart';
 import 'features/login/data/models/app_user.dart';
 import 'features/login/data/repos/auth_repository.dart';
@@ -31,7 +32,9 @@ class WaslApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repositoryProviders = <RepositoryProvider>[
-      RepositoryProvider<AuthRepository>.value(value: dependencies.authRepository),
+      RepositoryProvider<AuthRepository>.value(
+        value: dependencies.authRepository,
+      ),
       RepositoryProvider<OrganizationRepository>.value(
         value: dependencies.organizationRepository,
       ),
@@ -42,7 +45,9 @@ class WaslApp extends StatelessWidget {
 
     if (dependencies.useFirebase) {
       repositoryProviders.addAll([
-        RepositoryProvider<FirebaseFirestore>.value(value: dependencies.firestore!),
+        RepositoryProvider<FirebaseFirestore>.value(
+          value: dependencies.firestore!,
+        ),
         RepositoryProvider<FirebaseAuth>.value(value: dependencies.auth!),
       ]);
     }
@@ -84,10 +89,8 @@ class WaslAppView extends StatelessWidget {
       theme: buildWaslTheme(),
       darkTheme: buildWaslTheme(brightness: Brightness.dark),
       themeMode: themeMode,
-      builder: (context, child) => Directionality(
-        textDirection: lang.direction,
-        child: child!,
-      ),
+      builder: (context, child) =>
+          Directionality(textDirection: lang.direction, child: child!),
       home: SplashView(nextBuilder: (_) => const AuthGate()),
     );
   }
@@ -124,86 +127,92 @@ class AuthenticatedHome extends StatelessWidget {
         title: Text(strings.appName),
         actions: [
           IconButton(
-            tooltip: strings.switchTheme,
-            icon: const Icon(Icons.brightness_6_outlined),
-            onPressed: () => context.read<ThemeCubit>().toggle(),
-          ),
-          IconButton(
             tooltip: strings.signOut,
             icon: const Icon(Icons.logout_outlined),
             onPressed: () => context.read<LoginCubit>().signOut(),
           ),
         ],
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                BrandHeader(strings: strings),
-                const SizedBox(height: 32),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.cloud_done_outlined,
-                                color: WaslColors.primary),
-                            const SizedBox(width: 8),
-                            Text(AppConfig.useFirebase
-                                ? strings.firebaseReady
-                                : strings.demoReady),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(strings.welcome,
-                            style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 6),
-                        Text(user.displayName ?? user.email),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${strings.signedInAs} ${strings.roleLabel(user.roleBackendValue)}',
-                          style: TextStyle(color: WaslColors.muted),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          strings.coreHint,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: WaslColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                FilledButton.tonal(
-                  onPressed: () => context.read<LangCubit>().toggle(),
-                  child: Text(strings.switchLanguage),
-                ),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (routeContext) => BlocProvider<OrganizationsCubit>(
-                        create: (_) => OrganizationsCubit(
-                          organizations: routeContext.read<OrganizationRepository>(),
-                          memberships: routeContext.read<MembershipRepository>(),
-                          auth: routeContext.read<AuthRepository>(),
-                        ),
-                        child: const OrganizationsView(),
+      body: WaslBackground(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BrandHeader(strings: strings),
+                  const SizedBox(height: 32),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.cloud_done_outlined,
+                                color: WaslColors.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                AppConfig.useFirebase
+                                    ? strings.firebaseReady
+                                    : strings.demoReady,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            strings.welcome,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(user.displayName ?? user.email),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${strings.signedInAs} ${strings.roleLabel(user.roleBackendValue)}',
+                            style: TextStyle(color: WaslColors.muted),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            strings.coreHint,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: WaslColors.muted),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.apartment_outlined),
-                  label: Text(strings.openOrganizations),
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  FilledButton.tonal(
+                    onPressed: () => context.read<LangCubit>().toggle(),
+                    child: Text(strings.switchLanguage),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (routeContext) =>
+                            BlocProvider<OrganizationsCubit>(
+                              create: (_) => OrganizationsCubit(
+                                organizations: routeContext
+                                    .read<OrganizationRepository>(),
+                                memberships: routeContext
+                                    .read<MembershipRepository>(),
+                                auth: routeContext.read<AuthRepository>(),
+                              ),
+                              child: const OrganizationsView(),
+                            ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.apartment_outlined),
+                    label: Text(strings.openOrganizations),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

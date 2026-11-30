@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/lang/app_strings.dart';
-import '../../../../core/theme/cubit/theme_cubit.dart';
-import '../../../../core/widgets/wasl_logo.dart';
+import '../../../../core/theme/wasl_colors.dart';
+import '../../../../core/widgets/wasl_back_button.dart';
+import '../../../../core/widgets/wasl_background.dart';
 import '../../../login/presentation/cubit/login_cubit.dart';
 import '../cubit/organizations_cubit.dart';
 import '../states/organizations_state.dart';
@@ -31,34 +32,30 @@ class OrganizationsView extends StatelessWidget {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            leading: const Padding(
-              padding: EdgeInsetsDirectional.only(start: 12),
-              child: WaslLogo(size: 32),
-            ),
+            leading: const WaslBackButton(),
             title: Text(strings.organizationsTitle),
-            actions: [
-              IconButton(
-                tooltip: strings.switchTheme,
-                icon: const Icon(Icons.brightness_6_outlined),
-                onPressed: () => context.read<ThemeCubit>().toggle(),
-              ),
-            ],
             bottom: TabBar(
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
+              indicatorColor: WaslColors.accent,
+              dividerColor: Colors.transparent,
               tabs: [
                 Tab(text: strings.organizationsTitle),
                 Tab(text: strings.staffTitle),
               ],
             ),
           ),
-          body: BlocBuilder<OrganizationsCubit, OrganizationsState>(
-            builder: (context, state) {
-              return TabBarView(
-                children: [
-                  _organizationsTab(context, state),
-                  _teamTab(context, state),
-                ],
-              );
-            },
+          body: WaslBackground(
+            child: BlocBuilder<OrganizationsCubit, OrganizationsState>(
+              builder: (context, state) {
+                return TabBarView(
+                  children: [
+                    _organizationsTab(context, state),
+                    _teamTab(context, state),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -102,18 +99,18 @@ class OrganizationsView extends StatelessWidget {
         if (cubit.canManageStaff)
           StaffForm(
             orgId: orgId,
-            onAssign: ({
-              required uid,
-              required orgId,
-              required role,
-              required scopes,
-            }) =>
-                cubit.assignStaff(
-              uid: uid,
-              orgId: orgId,
-              role: role,
-              scopes: scopes,
-            ),
+            onAssign:
+                ({
+                  required uid,
+                  required orgId,
+                  required role,
+                  required scopes,
+                }) => cubit.assignStaff(
+                  uid: uid,
+                  orgId: orgId,
+                  role: role,
+                  scopes: scopes,
+                ),
           ),
         if (cubit.canManageStaff) const SizedBox(height: 12),
         if (state.memberships.isEmpty)
@@ -131,11 +128,11 @@ class OrganizationsView extends StatelessWidget {
   }
 
   String _message(String code, AppStrings strings) => switch (code) {
-        'org_approved' => strings.orgApproved,
-        'org_suspended' => strings.orgSuspended,
-        'membership_changed' => strings.membershipChanged,
-        'no_permission' => strings.noPermission,
-        'backend_error' => strings.backendError,
-        _ => code,
-      };
+    'org_approved' => strings.orgApproved,
+    'org_suspended' => strings.orgSuspended,
+    'membership_changed' => strings.membershipChanged,
+    'no_permission' => strings.noPermission,
+    'backend_error' => strings.backendError,
+    _ => code,
+  };
 }

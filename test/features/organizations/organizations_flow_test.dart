@@ -16,12 +16,16 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('إدارة الجمعيات والفريق'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('إدارة الجمعيات والفريق'));
     await tester.pumpAndSettle();
 
     expect(find.text('الجمعيات'), findsWidgets);
     expect(find.text('جمعية الأمل للتنمية'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('اعتماد'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('اعتماد'));
     await tester.pumpAndSettle();
 

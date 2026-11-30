@@ -10,7 +10,8 @@ class AppStrings {
   bool get isArabic => locale.languageCode == 'ar';
 
   String get appName => isArabic ? 'وصل' : 'WASL';
-  String get tagline => isArabic ? 'معاً... نصل للخير' : 'Together we reach good';
+  String get tagline =>
+      isArabic ? 'معاً... نصل للخير' : 'Together we reach good';
   String get coreReady => isArabic ? 'الأساس جاهز' : 'Foundation ready';
   String get coreHint => isArabic
       ? 'تم تهيئة التطبيق واللغة والثيم. الميزات تُضاف تدريجياً.'
@@ -58,16 +59,18 @@ class AppStrings {
       isArabic ? 'تأكيد كلمة المرور' : 'Confirm password';
   String get passwordMismatch =>
       isArabic ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
-  String get weakPassword =>
-      isArabic ? 'كلمة المرور ضعيفة (6 أحرف على الأقل)' : 'Weak password (at least 6 characters)';
+  String get weakPassword => isArabic
+      ? 'كلمة المرور ضعيفة (6 أحرف على الأقل)'
+      : 'Weak password (at least 6 characters)';
   String get emailAlreadyUsed =>
       isArabic ? 'البريد مستخدم بالفعل' : 'Email already in use';
   String get userNotFound =>
       isArabic ? 'لا يوجد حساب بهذا البريد' : 'No account found for this email';
   String get tooManyRequests =>
       isArabic ? 'محاولات كثيرة، حاول لاحقاً' : 'Too many attempts, try later';
-  String get networkError =>
-      isArabic ? 'تعذّر الاتصال، تحقق من الإنترنت' : 'Connection failed, check your internet';
+  String get networkError => isArabic
+      ? 'تعذّر الاتصال، تحقق من الإنترنت'
+      : 'Connection failed, check your internet';
   String get operationNotAllowed =>
       isArabic ? 'هذه العملية غير مفعّلة' : 'This operation is not enabled';
   String get forgotPassword =>
@@ -77,30 +80,33 @@ class AppStrings {
   String get resetHint => isArabic
       ? 'أدخل بريدك وسنرسل لك رابط إعادة التعيين.'
       : 'Enter your email and we will send a reset link.';
-  String get sendResetLink =>
-      isArabic ? 'إرسال الرابط' : 'Send reset link';
+  String get sendResetLink => isArabic ? 'إرسال الرابط' : 'Send reset link';
   String get resetLinkSent => isArabic
       ? 'تم إرسال رابط إعادة التعيين إلى بريدك.'
       : 'A password reset link has been sent to your email.';
   String get backToSignIn =>
       isArabic ? 'العودة لتسجيل الدخول' : 'Back to sign in';
+  String get back => isArabic ? 'رجوع' : 'Back';
   String get haveAccount =>
       isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?';
 
   String authError(String code) => switch (code) {
-        'invalid_credentials' =>
-          isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
-        'invalid-email' => invalidEmail,
-        'empty_fields' => emptyFields,
-        'password_mismatch' => passwordMismatch,
-        'weak-password' => weakPassword,
-        'email-already-in-use' => emailAlreadyUsed,
-        'user-not-found' => userNotFound,
-        'too-many-requests' => tooManyRequests,
-        'network-request-failed' => networkError,
-        'operation-not-allowed' => operationNotAllowed,
-        _ => isArabic ? 'تعذّر إكمال العملية. حاول مرة أخرى.' : 'Unable to complete. Please try again.',
-      };
+    'invalid_credentials' =>
+      isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
+    'invalid-email' => invalidEmail,
+    'empty_fields' => emptyFields,
+    'password_mismatch' => passwordMismatch,
+    'weak-password' => weakPassword,
+    'email-already-in-use' => emailAlreadyUsed,
+    'user-not-found' => userNotFound,
+    'too-many-requests' => tooManyRequests,
+    'network-request-failed' => networkError,
+    'operation-not-allowed' => operationNotAllowed,
+    _ =>
+      isArabic
+          ? 'تعذّر إكمال العملية. حاول مرة أخرى.'
+          : 'Unable to complete. Please try again.',
+  };
 
   String loginError(String code) => authError(code);
 
@@ -115,22 +121,26 @@ class AppStrings {
   String get suspended => isArabic ? 'معلّقة' : 'Suspended';
   String get emptyOrganizations =>
       isArabic ? 'لا توجد جمعيات لعرضها' : 'No organizations to show';
-  String get emptyTeam => isArabic ? 'لا يوجد أعضاء في الفريق' : 'No team members';
-  String get orgApproved => isArabic ? 'تم اعتماد الجمعية' : 'Organization approved';
-  String get orgSuspended => isArabic ? 'تم تعليق الجمعية' : 'Organization suspended';
+  String get emptyTeam =>
+      isArabic ? 'لا يوجد أعضاء في الفريق' : 'No team members';
+  String get orgApproved =>
+      isArabic ? 'تم اعتماد الجمعية' : 'Organization approved';
+  String get orgSuspended =>
+      isArabic ? 'تم تعليق الجمعية' : 'Organization suspended';
   String get membershipChanged =>
       isArabic ? 'تم تحديث العضوية' : 'Membership updated';
   String get noPermission => isArabic ? 'لا توجد صلاحية' : 'No permission';
-  String get backendError => isArabic ? 'تعذّر إكمال العملية' : 'Operation failed';
+  String get backendError =>
+      isArabic ? 'تعذّر إكمال العملية' : 'Operation failed';
   String get openOrganizations =>
       isArabic ? 'إدارة الجمعيات والفريق' : 'Organizations and team';
 
   String roleLabel(String backendValue) => switch (backendValue) {
-        'SUPER_ADMIN' => isArabic ? 'مدير المنصة' : 'Platform admin',
-        'ORG_ADMIN' => isArabic ? 'مدير جمعية' : 'Organization admin',
-        'ORG_STAFF' => isArabic ? 'موظف جمعية' : 'Organization staff',
-        'FIELD_RESEARCHER' => isArabic ? 'باحث ميداني' : 'Field researcher',
-        'DONOR' => isArabic ? 'متبرع' : 'Donor',
-        _ => isArabic ? 'بدون دور' : 'No role',
-      };
+    'SUPER_ADMIN' => isArabic ? 'مدير المنصة' : 'Platform admin',
+    'ORG_ADMIN' => isArabic ? 'مدير جمعية' : 'Organization admin',
+    'ORG_STAFF' => isArabic ? 'موظف جمعية' : 'Organization staff',
+    'FIELD_RESEARCHER' => isArabic ? 'باحث ميداني' : 'Field researcher',
+    'DONOR' => isArabic ? 'متبرع' : 'Donor',
+    _ => isArabic ? 'بدون دور' : 'No role',
+  };
 }

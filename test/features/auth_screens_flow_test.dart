@@ -4,8 +4,9 @@ import 'package:wasl/app.dart';
 import 'package:wasl/core/di/dependencies.dart';
 
 void main() {
-  testWidgets('splash, forgot password and registration flows work',
-      (tester) async {
+  testWidgets('splash, forgot password and registration flows work', (
+    tester,
+  ) async {
     final dependencies = Dependencies();
     await dependencies.init(useFirebase: false);
 
@@ -29,10 +30,7 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('تم إرسال رابط إعادة التعيين إلى بريدك.'),
-      findsOneWidget,
-    );
+    expect(find.text('تم إرسال رابط إعادة التعيين إلى بريدك.'), findsOneWidget);
 
     await tester.tap(find.text('العودة لتسجيل الدخول'));
     await tester.pumpAndSettle();
