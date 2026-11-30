@@ -78,12 +78,16 @@ reports/{reportId}                     (مخرجات معتمدة)
 
 ### `publicCases/{caseId}` (Projection)
 `needId`, `title`, `category`, `governorate`, `area`, `requiredAmount`, `collectedAmount`,
-`story` (منقّح)، `coverUrl`, `status` (`published|paused|closed`), `publishedAt`, `publishedBy`.
+`remainingAmount` (مشتق), `acceptingDonations` (مشتق), `story` (منقّح), `coverUrl`,
+`status` (`published|paused|closed`), `publishedAt`, `publishedBy`.
 > لا أسماء، لا أرقام، لا عنوان تفصيلي، لا مرجع داخلي للأسرة.
+> `remainingAmount = max(0, requiredAmount - collectedAmount)`، و`acceptingDonations` = الحالة منشورة && متبقٍ > 0.
 
 ### `donations/{donationId}`
-`donorUid`, `publicCaseId`, `amount`, `status` (`initiated|confirmed|failed|refunded`),
-`paymentRef`, `receiptRef`, `createdAt`, `confirmedAt`.
+`donorUid`, `publicCaseId`, `amount`, `currency` (`EGP`), `status`
+(`pending_review|confirmed|rejected|cancelled`), `proofPath`, `proofSha256`,
+`note?`, `rejectReason?`, `reviewedBy?`, `createdAt`, `confirmedAt?`, `rejectedAt?`.
+> الدفع يتم خارج المنصة؛ المتبرع يرفع صورة الإيصال والجمعية تعتمدها. العدّاد لا يتحرك قبل `confirmed`.
 
 ### `auditLogs/{logId}` ⛔
 `event`, `actorUid`, `actorOrgId`, `targetType`, `targetId`, `before?`, `after?`,
@@ -107,6 +111,8 @@ reports/{reportId}                     (مخرجات معتمدة)
 | `needs` | `status + typeId + governorate` | تصفية المتبرعين |
 | `publicCases` | `status + category` | تصفح الحالات |
 | `donations` | `donorUid + createdAt` | متابعة المتبرع |
+| `donations` | `publicCaseId + status` | وارد اعتماد الجمعية وحساب المتحصّل |
+| `donations` | `proofSha256` | منع إيصال مكرر |
 | `auditLogs` | `targetId + timestamp` | تتبع كائن |
 | `auditLogs` | `actorUid + timestamp` | تتبع مستخدم |
 
@@ -140,10 +146,20 @@ active ──▶ under_review ──▶ active
    └──────────────────────▶ closed (بسبب، بدون حذف)
 ```
 
+### حالة التبرع
+```text
+pending_review ──▶ confirmed ──▶ (زيادة العدّاد + تحديث شريط التقدّم)
+       ├─────────▶ rejected (بسبب موثق)
+       └─────────▶ cancelled (من المتبرع قبل المراجعة)
+```
+التحويل إلى `confirmed` هو الوحيد الذي يزيد `collectedAmount`.
+
 ## 5. قواعد سلامة البيانات
 
 - كل الكتابات الحساسة تمر بدالة خلفية تتحقق من `[org.status == approved]` و`membership.status == active` و`scopes`.
 - `version` يزداد مع كل تعديل على الأسرة؛ العميل يرسل `expectedVersion` لمنع الكتابة المتزامنة المتضاربة.
 - إنشاء الملف في `household` + `householdMembers` + `identity_index` + `auditLogs` تتم في transaction واحدة.
-- `collectedAmount` و`requiredAmount` يُحدَّثان داخل transaction مع `Donation`.
-- الاحتفاظ: لا حذف مادي للسجلات في الإنتاج؛ سياسة الأرشفة تُحدد في `07-open-questions.md`.
+- `collectedAmount` يُحدَّث فقط عند تحويل التبرع إلى `confirmed`، داخل transaction مع تحديث حالة `Need` و`publicCase`، ويُحسب من التبرعات المعتمدة فقط.
+- `remainingAmount = max(0, requiredAmount - collectedAmount)` قيمة مشتقة تُحسب للعرض، لا تُخزَّن مصدراً للحقيقة.
+- عند اكتمال المبلغ تُوقف الحالة التبرعات الجديدة تلقائياً؛ أي تبرع معتمد بعدها يُسجَّل ويظهر كزيادة.
+- الاحتفاظ: أرشفة بعد 5 سنوات بدون حذف مادي؛ التفاصيل في `07-open-questions.md`.

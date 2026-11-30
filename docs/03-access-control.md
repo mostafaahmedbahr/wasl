@@ -73,7 +73,8 @@
 | `recordAid` | بيانات المساعدة | orgId + `aid_writer` + نوع معتمد | سجل إضافة فقط | `AID_RECORDED` |
 | `manageNeed` |need + حالة | `needs_manager` + state machine | تحديثneed | `NEED_CHANGED` |
 | `publishCase` | needId + محتوى منقّح |need معتمد + موافقة | publicCase | `CASE_PUBLISHED` |
-| `contribute` | caseId + مبلغ | donor + حالة الحالة | Donation + تحديث عدّاد | `DONATION_CONFIRMED` |
+| `submitDonation` | caseId + مبلغ + صورة إيصال | donor + حالة الحالة + بصمة إيصال غير مكررة | Donation `pending_review` | `DONATION_PROOF_UPLOADED` |
+| `confirmDonation` | donationId + قرار + سبب الرفض | عضوية الجمعية المسؤولة + مراجعة الإيصال | `confirmed` أو `rejected` + تحديث العدّاد | `DONATION_CONFIRMED/REJECTED` |
 | `sensitiveRead` | target + purpose | صلاحية + غرض محدد | بيانات مقنّعة/محددة | `SENSITIVE_DATA_ACCESSED` |
 
 العميل لا يستدعي Firestore مباشرة لأي من هذه العمليات.
@@ -91,7 +92,9 @@
 | موظف مفصول يحتفظ بصلاحية | تعطيل العضوية يمنع فوراً + مراجعة دورية |
 | استغلال عميل معدّل | Firestore Rules مستقلة عن منطق Flutter + تحقق خلفي |
 | هجوم على مفتاح المطابقة | Secret Manager، دوران مُخطط، لا مفتاح في الكود أو الجهاز |
+| إيصال مكرر أو مزوّر | `proofSha256` + مراجعة بشرية إلزامية + رفض بسبب + Audit |
+| عدّاد تبرعات غير دقيق | لا حساب قبل `confirm`؛ العدّاد مشتق من التبرعات المعتمدة فقط |
 
 ## 6. قاعدة الاطلاع الحساس
 
-كل قراءة لبيانات الأسرة (أسماء كاملة، تفاصيل سكن، سجل مساعدات) تمر عبر `sensitiveRead` وتولّد حدثاً بـ `purpose`. القراءة العادية للوحة العمل تعرض حقولاً غير حساسة فقط. هذا يجعل «من اطلع على بيانات أسرة؟» سؤالاً قابلاً للإجابة دائماً.
+كل قراءة لبيانات الأسرة (أسماء كاملة، تفاصيل سكن، سجل مساعدات) تمر عبر `sensitiveRead` وتولّد حدثاً بـ `purpose`. صور إيصالات التبرع تُعامل كبيانات حساسة: فتحها يسجّل `DONATION_PROOF_VIEWED`. القراءة العادية للوحة العمل تعرض حقولاً غير حساسة فقط. هذا يجعل «من اطلع على بيانات أسرة أو إيصال؟» سؤالاً قابلاً للإجابة دائماً.
