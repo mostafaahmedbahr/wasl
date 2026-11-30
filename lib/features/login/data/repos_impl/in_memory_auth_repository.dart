@@ -114,6 +114,40 @@ class InMemoryAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> register({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    if (!normalized.contains('@') || password.isEmpty) {
+      throw const ValidationFailure('empty_fields');
+    }
+    if (_accounts.containsKey(normalized)) {
+      throw const AuthenticationFailure('email-already-in-use');
+    }
+    final name = displayName?.trim();
+    final user = AppUser(
+      uid: 'demo-user-${DateTime.now().microsecondsSinceEpoch}',
+      email: normalized,
+      displayName: (name == null || name.isEmpty) ? null : name,
+      globalRole: GlobalRole.donor,
+    );
+    _current = user;
+    _controller.add(user);
+    return user;
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    final normalized = email.trim().toLowerCase();
+    if (!normalized.contains('@')) {
+      throw const ValidationFailure('invalid-email');
+    }
+    // Demo mode does not send real email; Firebase mode does.
+  }
+
+  @override
   Future<void> signOut() async {
     _current = null;
     _controller.add(null);

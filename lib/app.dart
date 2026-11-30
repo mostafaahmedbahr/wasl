@@ -18,6 +18,7 @@ import 'features/login/presentation/cubit/login_cubit.dart';
 import 'features/login/presentation/states/login_state.dart';
 import 'features/login/presentation/views/login_view.dart';
 import 'features/organizations/data/repos/membership_repository.dart';
+import 'features/splash/presentation/views/splash_view.dart';
 import 'features/organizations/data/repos/organization_repository.dart';
 import 'features/organizations/presentation/cubit/organizations_cubit.dart';
 import 'features/organizations/presentation/views/organizations_view.dart';
@@ -87,7 +88,7 @@ class WaslAppView extends StatelessWidget {
         textDirection: lang.direction,
         child: child!,
       ),
-      home: const AuthGate(),
+      home: SplashView(nextBuilder: (_) => const AuthGate()),
     );
   }
 }

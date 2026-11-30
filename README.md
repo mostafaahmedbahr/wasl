@@ -43,14 +43,19 @@ flutter run --dart-define=WASL_USE_FIREBASE=true
 
 **ملاحظة:** لا توجد Cloud Functions في هذه النسخة. بيانات الجمعيات والفريق محلية (`in-memory`) في وضع العرض ووضع Firebase معاً. القواعد في `firestore.rules` ترفض كل كتابة مباشرة من العميل.
 
+مسار الدخول: `Splash → Login`، ومن شاشة الدخول يمكن فتح `Register` أو `Forgot Password`. في وضع Firebase يتم إنشاء الحساب وإرسال رابط إعادة التعيين عبر Firebase Auth. الحسابات الجديدة تبدأ بدون أدوار إلى أن يعيّنها مدير المنصة عبر custom claims.
+
 ## هيكل الكود
 
 ```
 lib/
   core/          config, di, theme, lang, services, error, extensions, widgets
   features/
-    login/         data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
-    organizations/ data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    login/          data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    register/       presentation(cubit/states/widgets/views) — عبر AuthRepository
+    forgot_password/presentation(cubit/states/widgets/views) — عبر AuthRepository
+    splash/         presentation/views
+    organizations/  data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
 firestore.rules  قواعد الرفض الافتراضي
 test/            اختبارات إيجابية وسلبية للصلاحيات
 ```

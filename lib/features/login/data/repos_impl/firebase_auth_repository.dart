@@ -39,6 +39,45 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AppUser> register({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null) {
+        throw const AuthenticationFailure('invalid_credentials');
+      }
+      final name = displayName?.trim();
+      if (name != null && name.isNotEmpty) {
+        await user.updateDisplayName(name);
+        await user.reload();
+      }
+      final mapped = await _mapUser(_auth.currentUser ?? user);
+      if (mapped == null) {
+        throw const AuthenticationFailure('invalid_credentials');
+      }
+      return mapped;
+    } on FirebaseAuthException catch (error) {
+      throw AuthenticationFailure(error.code);
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthenticationFailure(error.code);
+    }
+  }
+
+  @override
   Future<void> signOut() => _auth.signOut();
 
   Future<AppUser?> _mapUser(User? user) async {

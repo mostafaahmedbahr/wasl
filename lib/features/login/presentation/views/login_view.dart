@@ -6,6 +6,8 @@ import '../../../../core/lang/cubit/lang_cubit.dart';
 import '../../../../core/theme/cubit/theme_cubit.dart';
 import '../../../../core/widgets/brand_header.dart';
 import '../../../../core/widgets/wasl_logo.dart';
+import '../../../forgot_password/presentation/views/forgot_password_view.dart';
+import '../../../register/presentation/views/register_view.dart';
 import '../widgets/login_form.dart';
 
 class LoginView extends StatelessWidget {
@@ -61,6 +63,34 @@ class LoginView extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         const LoginForm(),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const ForgotPasswordView(),
+                              ),
+                            ),
+                            child: Text(strings.forgotPassword),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(strings.haveAccount),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const RegisterView(),
+                                ),
+                              ),
+                              child: Text(strings.createAccount),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

@@ -42,12 +42,67 @@ class AppStrings {
       ? 'أكمل البريد الإلكتروني وكلمة المرور'
       : 'Complete email and password';
 
-  String loginError(String code) => switch (code) {
+  String get splashLoading =>
+      isArabic ? 'جارٍ تجهيز وصل...' : 'Preparing WASL...';
+  String get createAccount => isArabic ? 'إنشاء حساب' : 'Create account';
+  String get registerTitle => isArabic ? 'حساب جديد' : 'New account';
+  String get registerHint => isArabic
+      ? 'أنشئ حسابك للمتابعة إلى منصة وصل.'
+      : 'Create your account to continue to WASL.';
+  String get registerNote => isArabic
+      ? 'في وضع Firebase تُنسب الأدوار من قِبل مدير المنصة بعد إنشاء الحساب.'
+      : 'In Firebase mode, roles are assigned by the platform admin after sign-up.';
+  String get displayName => isArabic ? 'الاسم الكامل' : 'Full name';
+  String get requiredName => isArabic ? 'الاسم مطلوب' : 'Name is required';
+  String get confirmPassword =>
+      isArabic ? 'تأكيد كلمة المرور' : 'Confirm password';
+  String get passwordMismatch =>
+      isArabic ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
+  String get weakPassword =>
+      isArabic ? 'كلمة المرور ضعيفة (6 أحرف على الأقل)' : 'Weak password (at least 6 characters)';
+  String get emailAlreadyUsed =>
+      isArabic ? 'البريد مستخدم بالفعل' : 'Email already in use';
+  String get userNotFound =>
+      isArabic ? 'لا يوجد حساب بهذا البريد' : 'No account found for this email';
+  String get tooManyRequests =>
+      isArabic ? 'محاولات كثيرة، حاول لاحقاً' : 'Too many attempts, try later';
+  String get networkError =>
+      isArabic ? 'تعذّر الاتصال، تحقق من الإنترنت' : 'Connection failed, check your internet';
+  String get operationNotAllowed =>
+      isArabic ? 'هذه العملية غير مفعّلة' : 'This operation is not enabled';
+  String get forgotPassword =>
+      isArabic ? 'نسيت كلمة المرور؟' : 'Forgot password?';
+  String get resetTitle =>
+      isArabic ? 'إعادة تعيين كلمة المرور' : 'Reset password';
+  String get resetHint => isArabic
+      ? 'أدخل بريدك وسنرسل لك رابط إعادة التعيين.'
+      : 'Enter your email and we will send a reset link.';
+  String get sendResetLink =>
+      isArabic ? 'إرسال الرابط' : 'Send reset link';
+  String get resetLinkSent => isArabic
+      ? 'تم إرسال رابط إعادة التعيين إلى بريدك.'
+      : 'A password reset link has been sent to your email.';
+  String get backToSignIn =>
+      isArabic ? 'العودة لتسجيل الدخول' : 'Back to sign in';
+  String get haveAccount =>
+      isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?';
+
+  String authError(String code) => switch (code) {
         'invalid_credentials' =>
           isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
+        'invalid-email' => invalidEmail,
         'empty_fields' => emptyFields,
-        _ => isArabic ? 'تعذّر تسجيل الدخول' : 'Unable to sign in',
+        'password_mismatch' => passwordMismatch,
+        'weak-password' => weakPassword,
+        'email-already-in-use' => emailAlreadyUsed,
+        'user-not-found' => userNotFound,
+        'too-many-requests' => tooManyRequests,
+        'network-request-failed' => networkError,
+        'operation-not-allowed' => operationNotAllowed,
+        _ => isArabic ? 'تعذّر إكمال العملية. حاول مرة أخرى.' : 'Unable to complete. Please try again.',
       };
+
+  String loginError(String code) => authError(code);
 
   String get organizationsTitle => isArabic ? 'الجمعيات' : 'Organizations';
   String get staffTitle => isArabic ? 'الفريق' : 'Team';
