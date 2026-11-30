@@ -5,6 +5,7 @@ import '../../features/login/data/repos/auth_repository.dart';
 import '../../features/login/data/repos_impl/firebase_auth_repository.dart';
 import '../../features/login/data/repos_impl/in_memory_auth_repository.dart';
 import '../config/app_config.dart';
+import '../services/demo_session_storage.dart';
 
 /// Single composition root for authentication.
 ///
@@ -20,9 +21,16 @@ class Dependencies {
 
     if (this.useFirebase) {
       auth = FirebaseAuth.instance;
-      authRepository = FirebaseAuthRepository(auth!, FirebaseFirestore.instance);
+      authRepository = FirebaseAuthRepository(
+        auth!,
+        FirebaseFirestore.instance,
+      );
     } else {
-      authRepository = InMemoryAuthRepository();
+      final repository = InMemoryAuthRepository(
+        storage: await DemoSessionStorage.create(),
+      );
+      await repository.restoreSession();
+      authRepository = repository;
     }
   }
 }

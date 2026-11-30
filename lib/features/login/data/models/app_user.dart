@@ -56,6 +56,44 @@ class AppUser {
     );
   }
 
+  /// Serializable snapshot for restoring a signed-in demo session. No secret
+  /// (password or token) is stored here.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'uid': uid,
+    'email': email,
+    'displayName': displayName,
+    'globalRole': globalRole.backendValue,
+    'orgId': orgId,
+    'orgRole': orgRole?.backendValue,
+    'scopes': scopes.map((scope) => scope.backendValue).toList(),
+    'organizationApproved': organizationApproved,
+    'membershipActive': membershipActive,
+  };
+
+  factory AppUser.fromJson(Map<String, dynamic> json) {
+    final rawOrgRole = _asString(json['orgRole']);
+    final rawScopes = json['scopes'];
+    return AppUser(
+      uid: _asString(json['uid']) ?? '',
+      email: _asString(json['email']) ?? '',
+      displayName: _asString(json['displayName']),
+      globalRole: GlobalRoleX.fromBackend(_asString(json['globalRole'])),
+      orgId: _asString(json['orgId']),
+      orgRole: rawOrgRole == null ? null : OrgRoleX.fromBackend(rawOrgRole),
+      scopes: rawScopes is List
+          ? rawScopes
+                .map((value) => AppScopeX.fromBackend(_asString(value)))
+                .whereType<AppScope>()
+                .toSet()
+          : const <AppScope>{},
+      organizationApproved: _readBool(
+        json['organizationApproved'],
+        fallback: false,
+      ),
+      membershipActive: _readBool(json['membershipActive'], fallback: true),
+    );
+  }
+
   static String? _asString(Object? value) =>
       value is String && value.isNotEmpty ? value : null;
 

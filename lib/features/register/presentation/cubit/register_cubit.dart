@@ -8,11 +8,9 @@ import '../../../login/data/repos/auth_repository.dart';
 import '../states/register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
-  RegisterCubit(
-    this._repository, {
-    OrganizationImageUploader? imageUploader,
-  })  : _imageUploader = imageUploader ?? const CloudinaryService(),
-        super(RegisterState.initial());
+  RegisterCubit(this._repository, {OrganizationImageUploader? imageUploader})
+    : _imageUploader = imageUploader ?? const CloudinaryService(),
+      super(RegisterState.initial());
 
   final AuthRepository _repository;
   final OrganizationImageUploader _imageUploader;
@@ -35,7 +33,12 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   void continueToDetails() {
     if (state.accountType == null) {
-      emit(state.copyWith(errorCode: 'account_type_required'));
+      emit(
+        state.copyWith(
+          status: RegisterStatus.failure,
+          errorCode: 'account_type_required',
+        ),
+      );
       return;
     }
     emit(
@@ -50,12 +53,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   void continueToCharityDetails(SignUpRequest request) {
     final error = request.commonValidationError();
     if (error != null) {
-      emit(
-        state.copyWith(
-          status: RegisterStatus.failure,
-          errorCode: error,
-        ),
-      );
+      emit(state.copyWith(status: RegisterStatus.failure, errorCode: error));
       return;
     }
     emit(
@@ -117,11 +115,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   }
 
   void confirmPasswordVisibilityToggled() {
-    emit(
-      state.copyWith(
-        obscureConfirmPassword: !state.obscureConfirmPassword,
-      ),
-    );
+    emit(state.copyWith(obscureConfirmPassword: !state.obscureConfirmPassword));
   }
 
   void interestToggled(String interestId) {
@@ -151,7 +145,9 @@ class RegisterCubit extends Cubit<RegisterState> {
   }
 
   Future<void> uploadOrganizationImage(XFile file) async {
-    emit(state.copyWith(status: RegisterStatus.uploadingImage, clearError: true));
+    emit(
+      state.copyWith(status: RegisterStatus.uploadingImage, clearError: true),
+    );
     try {
       final upload = await _imageUploader.uploadImage(file);
       if (!isClosed) {

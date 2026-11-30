@@ -7,6 +7,7 @@ import '../../../../core/widgets/auth_back_button.dart';
 import '../../../../core/widgets/auth_backdrop.dart';
 import '../../../../core/widgets/auth_button.dart';
 import '../../../../core/widgets/auth_card.dart';
+import '../../../../core/widgets/wasl_toast.dart';
 import '../../../login/data/repos/auth_repository.dart';
 import '../cubit/forgot_password_cubit.dart';
 import '../states/forgot_password_state.dart';
@@ -20,44 +21,60 @@ class ForgotPasswordView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<ForgotPasswordCubit>(
       create: (_) => ForgotPasswordCubit(context.read<AuthRepository>()),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF04100B),
-        body: AuthBackdrop(
-          child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 30),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: BlocBuilder<ForgotPasswordCubit, ForgotPasswordState>(
-                  builder: (context, state) {
-                    final strings = context.strings;
+      child: BlocListener<ForgotPasswordCubit, ForgotPasswordState>(
+        listenWhen: (previous, current) => previous.status != current.status,
+        listener: (context, state) {
+          final strings = context.strings;
+          if (state.status == ForgotPasswordStatus.success) {
+            showWaslToast(context, strings.passwordResetSent);
+          } else if (state.status == ForgotPasswordStatus.failure &&
+              state.errorCode != null) {
+            showWaslToast(
+              context,
+              strings.authError(state.errorCode!),
+              isError: true,
+            );
+          }
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFF04100B),
+          body: AuthBackdrop(
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 30),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: BlocBuilder<ForgotPasswordCubit, ForgotPasswordState>(
+                    builder: (context, state) {
+                      final strings = context.strings;
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            const AuthBackButton(),
-                            const SizedBox(width: 14),
-                            Text(
-                              strings.resetTitle,
-                              style: const TextStyle(
-                                color: Color(0xB3D7E3D6),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const AuthBackButton(),
+                              const SizedBox(width: 14),
+                              Text(
+                                strings.resetTitle,
+                                style: const TextStyle(
+                                  color: Color(0xB3D7E3D6),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 38),
-                        _Hero(state: state),
-                        const SizedBox(height: 28),
-                        state.status == ForgotPasswordStatus.success
-                            ? const _Success()
-                            : const AuthCard(child: ForgotPasswordForm()),
-                      ],
-                    );
-                  },
+                            ],
+                          ),
+                          const SizedBox(height: 38),
+                          _Hero(state: state),
+                          const SizedBox(height: 28),
+                          state.status == ForgotPasswordStatus.success
+                              ? const _Success()
+                              : const AuthCard(child: ForgotPasswordForm()),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

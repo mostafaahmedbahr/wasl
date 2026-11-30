@@ -48,8 +48,7 @@ class _RegisterFormState extends State<RegisterForm> {
       locale: locale,
     );
     if (picked != null && mounted) {
-      _draft.dateOfBirth.text =
-          '${picked.day}/${picked.month}/${picked.year}';
+      _draft.dateOfBirth.text = '${picked.day}/${picked.month}/${picked.year}';
       context.read<RegisterCubit>().dateOfBirthChanged(picked);
     }
   }
@@ -96,7 +95,13 @@ class _RegisterFormState extends State<RegisterForm> {
                   const Spacer(),
                   TextButton(
                     onPressed: state.isLoading ? null : cubit.backToAccountType,
-                    child: Text(strings.changeAccountType),
+                    child: Text(
+                      strings.changeAccountType,
+                      style: const TextStyle(
+                        color: WaslColors.accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -175,14 +180,19 @@ class _RegisterFormState extends State<RegisterForm> {
               ),
               const SizedBox(height: 14),
               _RegisterDropdown(
-                value: _draft.governorateId.isEmpty ? null : _draft.governorateId,
+                value: _draft.governorateId.isEmpty
+                    ? null
+                    : _draft.governorateId,
                 label: strings.governorate,
                 icon: Icons.map_outlined,
                 items: [
                   for (final option in RegistrationCatalog.governorates)
                     DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(option.label(isArabic)),
+                      child: Text(
+                        option.label(isArabic),
+                        style: const TextStyle(color: Color(0xFFFFF7E4)),
+                      ),
                     ),
                 ],
                 onChanged: (value) => setState(() {
@@ -201,17 +211,22 @@ class _RegisterFormState extends State<RegisterForm> {
                 icon: Icons.location_city_outlined,
                 enabled: _draft.governorateId.isNotEmpty,
                 items: [
-                  for (final option in RegistrationCatalog.areasByGovernorate[
-                          _draft.governorateId] ??
-                      const <CatalogOption>[])
+                  for (final option
+                      in RegistrationCatalog.areasByGovernorate[_draft
+                              .governorateId] ??
+                          const <CatalogOption>[])
                     DropdownMenuItem<String>(
                       value: option.id,
-                      child: Text(option.label(isArabic)),
+                      child: Text(
+                        option.label(isArabic),
+                        style: const TextStyle(color: Color(0xFFFFF7E4)),
+                      ),
                     ),
                 ],
                 onChanged: (value) => setState(() => _draft.areaId = value),
-                validator: (value) =>
-                    value == null || value.isEmpty ? strings.requiredArea : null,
+                validator: (value) => value == null || value.isEmpty
+                    ? strings.requiredArea
+                    : null,
               ),
               const SizedBox(height: 14),
               AuthTextField(
@@ -245,28 +260,6 @@ class _RegisterFormState extends State<RegisterForm> {
                 accepted: state.termsAccepted,
                 onChanged: cubit.termsAcceptedChanged,
               ),
-              if (state.errorCode != null) ...[
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 16,
-                      color: Color(0xFFFFB4AB),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        strings.registerError(state.errorCode!),
-                        style: const TextStyle(
-                          color: Color(0xFFFFB4AB),
-                          fontSize: 12.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 22),
               AuthButton(
                 label: state.isCharity
@@ -348,8 +341,20 @@ class _DonorFields extends StatelessWidget {
               onSelected: (_) => cubit.genderChanged(Gender.male),
               selectedColor: WaslColors.accent.withValues(alpha: 0.22),
               backgroundColor: Colors.white.withValues(alpha: 0.05),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-              labelStyle: const TextStyle(color: Color(0xFFE6F0E7), fontSize: 12),
+              side: BorderSide(
+                color: state.gender == Gender.male
+                    ? WaslColors.accent
+                    : Colors.white.withValues(alpha: 0.14),
+              ),
+              labelStyle: TextStyle(
+                color: state.gender == Gender.male
+                    ? WaslColors.accent
+                    : const Color(0xFFE6F0E7),
+                fontSize: 12,
+                fontWeight: state.gender == Gender.male
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+              ),
             ),
             ChoiceChip(
               label: Text(strings.female),
@@ -357,8 +362,20 @@ class _DonorFields extends StatelessWidget {
               onSelected: (_) => cubit.genderChanged(Gender.female),
               selectedColor: WaslColors.accent.withValues(alpha: 0.22),
               backgroundColor: Colors.white.withValues(alpha: 0.05),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-              labelStyle: const TextStyle(color: Color(0xFFE6F0E7), fontSize: 12),
+              side: BorderSide(
+                color: state.gender == Gender.female
+                    ? WaslColors.accent
+                    : Colors.white.withValues(alpha: 0.14),
+              ),
+              labelStyle: TextStyle(
+                color: state.gender == Gender.female
+                    ? WaslColors.accent
+                    : const Color(0xFFE6F0E7),
+                fontSize: 12,
+                fontWeight: state.gender == Gender.female
+                    ? FontWeight.w700
+                    : FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -384,10 +401,19 @@ class _DonorFields extends StatelessWidget {
                 backgroundColor: Colors.white.withValues(alpha: 0.05),
                 selectedColor: WaslColors.accent.withValues(alpha: 0.22),
                 checkmarkColor: WaslColors.accent,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-                labelStyle: const TextStyle(
-                  color: Color(0xFFE6F0E7),
+                side: BorderSide(
+                  color: state.selectedInterests.contains(option.id)
+                      ? WaslColors.accent
+                      : Colors.white.withValues(alpha: 0.14),
+                ),
+                labelStyle: TextStyle(
+                  color: state.selectedInterests.contains(option.id)
+                      ? WaslColors.accent
+                      : const Color(0xFFE6F0E7),
                   fontSize: 12,
+                  fontWeight: state.selectedInterests.contains(option.id)
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                 ),
               ),
           ],
@@ -466,10 +492,7 @@ class _TermsField extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 12),
               child: Text(
                 field.errorText ?? '',
-                style: const TextStyle(
-                  color: Color(0xFFFFB4AB),
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 12),
               ),
             ),
         ],

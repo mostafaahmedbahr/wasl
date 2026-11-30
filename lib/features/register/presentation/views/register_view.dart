@@ -5,10 +5,12 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/dependencies.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/theme/wasl_colors.dart';
 import '../../../../core/widgets/auth_back_button.dart';
 import '../../../../core/widgets/auth_backdrop.dart';
 import '../../../../core/widgets/auth_button.dart';
 import '../../../../core/widgets/auth_card.dart';
+import '../../../../core/widgets/wasl_toast.dart';
 import '../../../login/data/repos/auth_repository.dart';
 import '../cubit/register_cubit.dart';
 import '../state/register_draft.dart';
@@ -59,13 +61,22 @@ class _RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<RegisterCubit, RegisterState>(
-      listenWhen: (previous, current) =>
-          current.status == RegisterStatus.success &&
-          previous.status != RegisterStatus.success,
+      listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
-        // AuthGate listens to the same repository stream and switches to the
-        // signed-in surface once credentials are created.
-        Navigator.of(context).maybePop();
+        final strings = context.strings;
+        if (state.status == RegisterStatus.success) {
+          showWaslToast(context, strings.registrationSuccess);
+          // AuthGate listens to the same repository stream and switches to the
+          // signed-in surface once credentials are created.
+          Navigator.of(context).maybePop();
+        } else if (state.status == RegisterStatus.failure &&
+            state.errorCode != null) {
+          showWaslToast(
+            context,
+            strings.registerError(state.errorCode!),
+            isError: true,
+          );
+        }
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF04100B),
@@ -119,11 +130,12 @@ class _RegisterScreen extends StatelessWidget {
                         AuthCard(
                           child: switch (state.step) {
                             RegisterStep.accountType => _AccountTypeStep(
-                                state: state,
-                              ),
+                              state: state,
+                            ),
                             RegisterStep.details => RegisterForm(draft: draft),
-                            RegisterStep.charityDetails =>
-                              CharityDetailsForm(draft: draft),
+                            RegisterStep.charityDetails => CharityDetailsForm(
+                              draft: draft,
+                            ),
                             RegisterStep.charityDonationDetails =>
                               CharityDonationDetailsForm(draft: draft),
                           },
@@ -141,7 +153,13 @@ class _RegisterScreen extends StatelessWidget {
                             ),
                             TextButton(
                               onPressed: () => Navigator.of(context).maybePop(),
-                              child: Text(strings.backToSignIn),
+                              child: Text(
+                                strings.backToSignIn,
+                                style: const TextStyle(
+                                  color: WaslColors.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -175,16 +193,6 @@ class _AccountTypeStep extends StatelessWidget {
           selected: state.accountType,
           onSelected: cubit.accountTypeSelected,
         ),
-        if (state.errorCode != null) ...[
-          const SizedBox(height: 14),
-          Text(
-            strings.registerError(state.errorCode!),
-            style: const TextStyle(
-              color: Color(0xFFFFB4AB),
-              fontSize: 12.5,
-            ),
-          ),
-        ],
         const SizedBox(height: 24),
         AuthButton(
           label: strings.continueLabel,

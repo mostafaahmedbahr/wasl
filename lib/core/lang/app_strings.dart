@@ -44,6 +44,10 @@ class AppStrings {
   String get hidePassword => isArabic ? 'إخفاء كلمة المرور' : 'Hide password';
   String get welcome => isArabic ? 'مرحباً' : 'Welcome';
   String get signedInAs => isArabic ? 'مسجّل الدخول كـ' : 'Signed in as';
+  String get loginSuccess =>
+      isArabic ? 'تم تسجيل الدخول بنجاح' : 'Signed in successfully';
+  String get passwordResetSent =>
+      isArabic ? 'تم إرسال رابط إعادة التعيين' : 'Password reset link sent';
 
   String get invalidEmail => isArabic
       ? 'أدخل بريداً إلكترونياً صحيحاً'
@@ -134,23 +138,25 @@ class AppStrings {
       : 'Organization contact email (optional)';
   String get donorInterests =>
       isArabic ? 'اهتمامات التبرّع (اختياري)' : 'Donation interests (optional)';
-  String get showNameInDonations => isArabic
-      ? 'إظهار اسمي في التبرعات'
-      : 'Show my name on donations';
+  String get showNameInDonations =>
+      isArabic ? 'إظهار اسمي في التبرعات' : 'Show my name on donations';
   String get showNameInDonationsHint => isArabic
       ? 'عند الإخفاء يظهر اسم «متبرع».'
       : 'When hidden, donations display “Donor”.';
-  String get termsAccepted =>
-      isArabic ? 'أوافق على الشروط وسياسة الخصوصية' : 'I accept the terms and privacy policy';
-  String get requiredPhone => isArabic ? 'رقم الهاتف مطلوب' : 'Phone number is required';
+  String get termsAccepted => isArabic
+      ? 'أوافق على الشروط وسياسة الخصوصية'
+      : 'I accept the terms and privacy policy';
+  String get requiredPhone =>
+      isArabic ? 'رقم الهاتف مطلوب' : 'Phone number is required';
   String get invalidPhone => isArabic
       ? 'أدخل رقم هاتف مصري صحيح (11 رقماً)'
       : 'Enter a valid Egyptian phone number (11 digits)';
   String get requiredGovernorate =>
       isArabic ? 'المحافظة مطلوبة' : 'Governorate is required';
   String get requiredArea => isArabic ? 'المدينة مطلوبة' : 'City is required';
-  String get requiredTerms =>
-      isArabic ? 'يجب الموافقة على الشروط والخصوصية' : 'You must accept the terms and privacy policy';
+  String get requiredTerms => isArabic
+      ? 'يجب الموافقة على الشروط والخصوصية'
+      : 'You must accept the terms and privacy policy';
   String get requiredOrgName =>
       isArabic ? 'اسم الجمعية مطلوب' : 'Organization name is required';
   String get accountTypeRequired =>
@@ -180,8 +186,7 @@ class AppStrings {
       isArabic ? 'رقم إشهار الجمعية' : 'Publication number';
   String get organizationImage =>
       isArabic ? 'صورة الجمعية' : 'Organization image';
-  String get uploadOrganizationImage =>
-      isArabic ? 'رفع صورة' : 'Upload image';
+  String get uploadOrganizationImage => isArabic ? 'رفع صورة' : 'Upload image';
   String get changeOrganizationImage =>
       isArabic ? 'تغيير الصورة' : 'Change image';
   String get imageUploadedHint =>
@@ -204,9 +209,11 @@ class AppStrings {
   String get requiredAddressOrLocation => isArabic
       ? 'اكتب العنوان أو استخدم موقعك'
       : 'Enter an address or use your location';
-  String get websiteOrFacebook =>
-      isArabic ? 'الموقع الإلكتروني أو صفحة فيسبوك' : 'Website or Facebook page';
-  String get invalidUrl => isArabic ? 'أدخل رابطاً صحيحاً' : 'Enter a valid URL';
+  String get websiteOrFacebook => isArabic
+      ? 'الموقع الإلكتروني أو صفحة فيسبوك'
+      : 'Website or Facebook page';
+  String get invalidUrl =>
+      isArabic ? 'أدخل رابطاً صحيحاً' : 'Enter a valid URL';
   String get bankAccountNumber =>
       isArabic ? 'رقم الحساب البنكي' : 'Bank account number';
   String get bankName => isArabic ? 'اسم البنك' : 'Bank name';
@@ -227,8 +234,9 @@ class AppStrings {
   String get cloudinaryNotConfigured => isArabic
       ? 'رفع الصور غير مهيأ بعد'
       : 'Image upload is not configured yet';
-  String get cloudinaryUploadFailed =>
-      isArabic ? 'تعذّر رفع الصورة، حاول مرة أخرى' : 'Image upload failed, try again';
+  String get cloudinaryUploadFailed => isArabic
+      ? 'تعذّر رفع الصورة، حاول مرة أخرى'
+      : 'Image upload failed, try again';
 
   String get onboardingSkip => isArabic ? 'تخطي' : 'Skip';
   String get onboardingNext => isArabic ? 'التالي' : 'Next';
@@ -276,27 +284,28 @@ class AppStrings {
   String loginError(String code) => authError(code);
 
   String registerError(String code) => switch (code) {
-        'account_type_required' => accountTypeRequired,
-        'required_phone' => requiredPhone,
-        'invalid_phone' => invalidPhone,
-        'required_governorate' => requiredGovernorate,
-        'required_area' => requiredArea,
-        'terms_required' => requiredTerms,
-        'required_org_name' => requiredOrgName,
-        'required_date_of_birth' => requiredDateOfBirth,
-        'invalid_date_of_birth' => invalidDateOfBirth,
-        'required_gender' => requiredGender,
-        'required_organization_image' => requiredOrganizationImage,
-        'required_address_or_location' => requiredAddressOrLocation,
-        'invalid_url' => invalidUrl,
-        'invalid_bank_account' => invalidBankAccount,
-        'cloudinary_not_configured' => cloudinaryNotConfigured,
-        'cloudinary_upload_failed' => cloudinaryUploadFailed,
-        'profile_write_failed' => isArabic
-            ? 'تعذّر حفظ الملف الشخصي. حاول مرة أخرى.'
-            : 'Could not save the profile. Please try again.',
-        _ => authError(code),
-      };
+    'account_type_required' => accountTypeRequired,
+    'required_phone' => requiredPhone,
+    'invalid_phone' => invalidPhone,
+    'required_governorate' => requiredGovernorate,
+    'required_area' => requiredArea,
+    'terms_required' => requiredTerms,
+    'required_org_name' => requiredOrgName,
+    'required_date_of_birth' => requiredDateOfBirth,
+    'invalid_date_of_birth' => invalidDateOfBirth,
+    'required_gender' => requiredGender,
+    'required_organization_image' => requiredOrganizationImage,
+    'required_address_or_location' => requiredAddressOrLocation,
+    'invalid_url' => invalidUrl,
+    'invalid_bank_account' => invalidBankAccount,
+    'cloudinary_not_configured' => cloudinaryNotConfigured,
+    'cloudinary_upload_failed' => cloudinaryUploadFailed,
+    'profile_write_failed' =>
+      isArabic
+          ? 'تعذّر حفظ الملف الشخصي. حاول مرة أخرى.'
+          : 'Could not save the profile. Please try again.',
+    _ => authError(code),
+  };
 
   String get organizationsTitle => isArabic ? 'الجمعيات' : 'Organizations';
   String get staffTitle => isArabic ? 'الفريق' : 'Team';

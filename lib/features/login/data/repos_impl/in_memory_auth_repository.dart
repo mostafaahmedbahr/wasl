@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../../core/error/failure.dart';
+import '../../../../core/services/demo_session_storage.dart';
 import '../../../../core/services/permissions.dart';
 import '../models/app_user.dart';
 import '../models/sign_up_request.dart';
@@ -8,19 +9,31 @@ import '../repos/auth_repository.dart';
 
 /// Deterministic demo accounts documented in README.md. No Firebase required.
 class InMemoryAuthRepository implements AuthRepository {
-  InMemoryAuthRepository({AppUser? initialUser}) : _current = initialUser;
+  InMemoryAuthRepository({AppUser? initialUser, this.storage})
+    : _current = initialUser;
 
   final StreamController<AppUser?> _controller =
       StreamController<AppUser?>.broadcast();
-  final Map<String, _DemoAccount> _registered = <String, _DemoAccount>{};
+  final Map<String, DemoAccount> _registered = <String, DemoAccount>{};
+  final DemoSessionStorage? storage;
   AppUser? _current;
+
+  /// Restores accounts created on this device and the last active session.
+  /// Call once during dependency initialization, before the app is built.
+  Future<void> restoreSession() async {
+    final store = storage;
+    if (store == null) return;
+    _registered.addAll(store.readAccounts());
+    final user = store.readSession();
+    if (user != null) _current = user;
+  }
 
   /// Locally stored profile snapshots. Phone numbers are already masked here.
   final Map<String, Map<String, dynamic>> registeredProfiles =
       <String, Map<String, dynamic>>{};
 
-  static final Map<String, _DemoAccount> _accounts = {
-    'admin@wasl.eg': _DemoAccount(
+  static final Map<String, DemoAccount> _accounts = {
+    'admin@wasl.eg': DemoAccount(
       password: 'Admin123!',
       user: AppUser(
         uid: 'demo-admin',
@@ -29,7 +42,7 @@ class InMemoryAuthRepository implements AuthRepository {
         globalRole: GlobalRole.superAdmin,
       ),
     ),
-    'org@wasl.eg': _DemoAccount(
+    'org@wasl.eg': DemoAccount(
       password: 'Org123!',
       user: AppUser(
         uid: 'demo-org',
@@ -51,7 +64,7 @@ class InMemoryAuthRepository implements AuthRepository {
         },
       ),
     ),
-    'staff@wasl.eg': _DemoAccount(
+    'staff@wasl.eg': DemoAccount(
       password: 'Staff123!',
       user: AppUser(
         uid: 'demo-staff',
@@ -71,7 +84,7 @@ class InMemoryAuthRepository implements AuthRepository {
         },
       ),
     ),
-    'researcher@wasl.eg': _DemoAccount(
+    'researcher@wasl.eg': DemoAccount(
       password: 'Research123!',
       user: AppUser(
         uid: 'demo-researcher',
@@ -84,7 +97,7 @@ class InMemoryAuthRepository implements AuthRepository {
         scopes: const {AppScope.identitySearch},
       ),
     ),
-    'donor@wasl.eg': _DemoAccount(
+    'donor@wasl.eg': DemoAccount(
       password: 'Donor123!',
       user: AppUser(
         uid: 'demo-donor',
@@ -115,6 +128,7 @@ class InMemoryAuthRepository implements AuthRepository {
       throw const AuthenticationFailure('invalid_credentials');
     }
     _current = account.user;
+    await storage?.saveSession(account.user);
     _controller.add(_current);
     return account.user;
   }
@@ -126,7 +140,8 @@ class InMemoryAuthRepository implements AuthRepository {
     if (validationError != null) {
       throw ValidationFailure(validationError);
     }
-    if (_accounts.containsKey(normalized) || _registered.containsKey(normalized)) {
+    if (_accounts.containsKey(normalized) ||
+        _registered.containsKey(normalized)) {
       throw const AuthenticationFailure('email-already-in-use');
     }
 
@@ -149,8 +164,17 @@ class InMemoryAuthRepository implements AuthRepository {
       // always come from Admin SDK claims.
       globalRole: request.isDonor ? GlobalRole.donor : GlobalRole.none,
     );
-    _registered[normalized] = _DemoAccount(password: request.password, user: user);
+    _registered[normalized] = DemoAccount(
+      password: request.password,
+      user: user,
+    );
+    await storage?.saveAccount(
+      email: normalized,
+      password: request.password,
+      user: user,
+    );
     _current = user;
+    await storage?.saveSession(user);
     _controller.add(_current);
     return user;
   }
@@ -167,15 +191,9 @@ class InMemoryAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     _current = null;
+    await storage?.clearSession();
     _controller.add(null);
   }
 
   Future<void> close() => _controller.close();
-}
-
-class _DemoAccount {
-  const _DemoAccount({required this.password, required this.user});
-
-  final String password;
-  final AppUser user;
 }

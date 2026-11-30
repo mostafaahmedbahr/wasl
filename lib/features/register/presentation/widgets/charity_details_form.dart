@@ -9,6 +9,7 @@ import '../../../../core/lang/app_strings.dart';
 import '../../../../core/theme/wasl_colors.dart';
 import '../../../../core/widgets/auth_button.dart';
 import '../../../../core/widgets/auth_text_field.dart';
+import '../../../../core/widgets/wasl_toast.dart';
 import '../cubit/register_cubit.dart';
 import '../state/register_draft.dart';
 import '../states/register_state.dart';
@@ -27,17 +28,26 @@ class CharityDetailsForm extends StatefulWidget {
 class _CharityDetailsFormState extends State<CharityDetailsForm> {
   final _formKey = GlobalKey<FormState>();
   String? _locationMessage;
+  bool _locationMessageIsError = false;
   RegisterDraft get _draft => widget.draft;
 
   Future<void> _pickImage(RegisterState state) async {
     if (state.isLoading) return;
+    final strings = context.strings;
     final picker = ImagePicker();
     final file = await picker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 85,
     );
     if (file != null && mounted) {
-      await context.read<RegisterCubit>().uploadOrganizationImage(file);
+      final cubit = context.read<RegisterCubit>();
+      final previousUrl = cubit.state.organizationImageUrl;
+      await cubit.uploadOrganizationImage(file);
+      if (mounted &&
+          cubit.state.organizationImageUrl != null &&
+          cubit.state.organizationImageUrl != previousUrl) {
+        showWaslToast(context, strings.imageUploadedHint);
+      }
     }
   }
 
@@ -46,7 +56,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) {
-        _showMessage(strings.locationUnavailable);
+        _showMessage(strings.locationUnavailable, isError: true);
         return;
       }
       var permission = await Geolocator.checkPermission();
@@ -55,7 +65,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        _showMessage(strings.locationDenied);
+        _showMessage(strings.locationDenied, isError: true);
         return;
       }
 
@@ -83,13 +93,16 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
       }
       _showMessage(strings.locationFilled);
     } catch (_) {
-      _showMessage(strings.locationUnavailable);
+      _showMessage(strings.locationUnavailable, isError: true);
     }
   }
 
-  void _showMessage(String message) {
+  void _showMessage(String message, {bool isError = false}) {
     if (!mounted) return;
-    setState(() => _locationMessage = message);
+    setState(() {
+      _locationMessage = message;
+      _locationMessageIsError = isError;
+    });
   }
 
   @override
@@ -166,7 +179,9 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
                 keyboardType: TextInputType.streetAddress,
                 textInputAction: TextInputAction.next,
                 validator: (_) {
-                  final hasAddress = _draft.detailedAddress.text.trim().isNotEmpty;
+                  final hasAddress = _draft.detailedAddress.text
+                      .trim()
+                      .isNotEmpty;
                   final hasCoordinates =
                       _draft.latitude != null && _draft.longitude != null;
                   return hasAddress || hasCoordinates
@@ -201,19 +216,11 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
                 const SizedBox(height: 6),
                 Text(
                   _locationMessage!,
-                  style: const TextStyle(
-                    color: WaslColors.secondary,
+                  style: TextStyle(
+                    color: _locationMessageIsError
+                        ? const Color(0xFFFFB4AB)
+                        : WaslColors.secondary,
                     fontSize: 11.5,
-                  ),
-                ),
-              ],
-              if (state.errorCode != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  strings.registerError(state.errorCode!),
-                  style: const TextStyle(
-                    color: Color(0xFFFFB4AB),
-                    fontSize: 12.5,
                   ),
                 ),
               ],
@@ -234,6 +241,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
                 onPressed: state.isLoading ? null : cubit.backToDetails,
                 icon: const Icon(Icons.arrow_back_rounded, size: 16),
                 label: Text(strings.backToDetails),
+                style: TextButton.styleFrom(foregroundColor: WaslColors.accent),
               ),
             ],
           ),
@@ -272,9 +280,7 @@ class _ImagePickerTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: WaslColors.accent.withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: WaslColors.accent.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
@@ -339,7 +345,10 @@ class _ImagePickerTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     const Text(
                       '✓',
-                      style: TextStyle(color: WaslColors.secondary, fontSize: 14),
+                      style: TextStyle(
+                        color: WaslColors.secondary,
+                        fontSize: 14,
+                      ),
                     ),
                   ],
                 ],

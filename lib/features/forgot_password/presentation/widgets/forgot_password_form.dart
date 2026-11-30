@@ -53,28 +53,6 @@ class _ForgotPasswordFormState extends State<ForgotPasswordForm> {
                 : null,
             onChanged: cubit.emailChanged,
           ),
-          if (state.errorCode != null) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 16,
-                  color: Color(0xFFFFB4AB),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    strings.authError(state.errorCode!),
-                    style: const TextStyle(
-                      color: Color(0xFFFFB4AB),
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
           const SizedBox(height: 26),
           AuthButton(
             label: strings.sendResetLink,

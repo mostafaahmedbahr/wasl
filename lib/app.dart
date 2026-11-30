@@ -72,9 +72,16 @@ class WaslAppView extends StatelessWidget {
       builder: (context, child) =>
           Directionality(textDirection: lang.direction, child: child!),
       home: SplashView(
-        nextBuilder: (_) => OnboardingView(
-          nextBuilder: (_) => AuthGate(useFirebase: useFirebase),
-        ),
+        nextBuilder: (_) {
+          // A restored session goes straight to the app; only first-time
+          // visitors need the onboarding carousel.
+          if (context.read<LoginCubit>().state.isAuthenticated) {
+            return AuthGate(useFirebase: useFirebase);
+          }
+          return OnboardingView(
+            nextBuilder: (_) => AuthGate(useFirebase: useFirebase),
+          );
+        },
       ),
     );
   }

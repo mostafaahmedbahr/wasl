@@ -109,16 +109,6 @@ class _CharityDonationDetailsFormState
                 strings.bankDataHint,
                 style: const TextStyle(color: Color(0x8FD7E3D6), fontSize: 11),
               ),
-              if (state.errorCode != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  strings.registerError(state.errorCode!),
-                  style: const TextStyle(
-                    color: Color(0xFFFFB4AB),
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
               const SizedBox(height: 22),
               AuthButton(
                 label: strings.createAccount,
@@ -133,6 +123,7 @@ class _CharityDonationDetailsFormState
                 onPressed: state.isLoading ? null : cubit.backToCharityDetails,
                 icon: const Icon(Icons.arrow_back_rounded, size: 16),
                 label: Text(strings.backToCharityDetails),
+                style: TextButton.styleFrom(foregroundColor: WaslColors.accent),
               ),
             ],
           ),
@@ -165,7 +156,10 @@ class _BankDropdown extends StatelessWidget {
         for (final bank in RegistrationCatalog.banks)
           DropdownMenuItem<String>(
             value: bank.id,
-            child: Text(bank.label(isArabic)),
+            child: Text(
+              bank.label(isArabic),
+              style: const TextStyle(color: Color(0xFFFFF7E4)),
+            ),
           ),
       ],
       onChanged: onChanged,
@@ -197,6 +191,9 @@ class _BankDropdown extends StatelessWidget {
         border: _border(Colors.white.withValues(alpha: 0.14)),
         enabledBorder: _border(Colors.white.withValues(alpha: 0.14)),
         focusedBorder: _border(WaslColors.accent, width: 1.6),
+        errorBorder: _border(const Color(0xFFFFB4AB)),
+        focusedErrorBorder: _border(const Color(0xFFFFB4AB), width: 1.6),
+        errorStyle: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 12),
       ),
     );
   }
