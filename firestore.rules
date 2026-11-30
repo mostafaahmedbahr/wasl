@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===== Phase 1: Auth + Organizations + RBAC + Audit =====
+    // Default is deny. Writes are NEVER granted to the client: every mutation
+    // runs in a Cloud Function that re-checks authority and writes the audit.
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.globalRole == 'SUPER_ADMIN';
+    }
+
+    function isOrgAdmin(orgId) {
+      return signedIn()
+        && request.auth.token.get('orgRoles', {}).get(orgId, '') == 'ORG_ADMIN';
+    }
+
+    match /organizations/{orgId} {
+      // Public directory fields only. Sensitive fields move to a separate
+      // document before any of them are added.
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+
+    match /orgMemberships/{membershipId} {
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == resource.data.uid)
+        || isOrgAdmin(resource.data.orgId);
+      allow write: if false;
+    }
+
+    match /auditLogs/{eventId} {
+      // Org-admin views are delivered by a restricted callable in a later slice.
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // ===== Later phases: deny until their trusted functions ship =====
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
