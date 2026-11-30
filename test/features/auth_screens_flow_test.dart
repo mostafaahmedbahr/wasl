@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/app.dart';
 import 'package:wasl/core/di/dependencies.dart';
+import 'package:wasl/features/onboarding/data/repos_impl/in_memory_onboarding_repository.dart';
 
 void main() {
   testWidgets('splash, forgot password and registration flows work', (
     tester,
   ) async {
     final dependencies = Dependencies();
-    await dependencies.init(useFirebase: false);
+    await dependencies.init(
+      useFirebase: false,
+      onboardingRepository: InMemoryOnboardingRepository(completed: true),
+    );
 
     await tester.pumpWidget(WaslApp(dependencies: dependencies));
     await tester.pump(const Duration(milliseconds: 100));

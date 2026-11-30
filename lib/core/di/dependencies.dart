@@ -8,6 +8,8 @@ import '../../features/organizations/data/repos/membership_repository.dart';
 import '../../features/organizations/data/repos/organization_repository.dart';
 import '../../features/organizations/data/repos_impl/in_memory_membership_repository.dart';
 import '../../features/organizations/data/repos_impl/in_memory_organization_repository.dart';
+import '../../features/onboarding/data/repos/onboarding_repository.dart';
+import '../../features/onboarding/data/repos_impl/shared_preferences_onboarding_repository.dart';
 import '../config/app_config.dart';
 
 /// Single composition root.
@@ -17,10 +19,14 @@ class Dependencies {
   late final AuthRepository authRepository;
   late final OrganizationRepository organizationRepository;
   late final MembershipRepository membershipRepository;
+  late final OnboardingRepository onboardingRepository;
   FirebaseFirestore? firestore;
   FirebaseAuth? auth;
 
-  Future<void> init({bool? useFirebase}) async {
+  Future<void> init({
+    bool? useFirebase,
+    OnboardingRepository? onboardingRepository,
+  }) async {
     this.useFirebase = useFirebase ?? AppConfig.useFirebase;
 
     if (this.useFirebase) {
@@ -33,5 +39,8 @@ class Dependencies {
 
     organizationRepository = InMemoryOrganizationRepository();
     membershipRepository = InMemoryMembershipRepository();
+    this.onboardingRepository =
+        onboardingRepository ??
+        await SharedPreferencesOnboardingRepository.create();
   }
 }

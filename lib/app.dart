@@ -12,7 +12,6 @@ import 'core/theme/wasl_colors.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/widgets/brand_header.dart';
 import 'core/widgets/wasl_background.dart';
-import 'core/widgets/wasl_logo.dart';
 import 'features/login/data/models/app_user.dart';
 import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
@@ -20,6 +19,9 @@ import 'features/login/presentation/states/login_state.dart';
 import 'features/login/presentation/views/login_view.dart';
 import 'features/organizations/data/repos/membership_repository.dart';
 import 'features/splash/presentation/views/splash_view.dart';
+import 'features/onboarding/data/repos/onboarding_repository.dart';
+import 'features/onboarding/presentation/views/onboarding_gate.dart';
+import 'features/onboarding/presentation/views/onboarding_view.dart';
 import 'features/organizations/data/repos/organization_repository.dart';
 import 'features/organizations/presentation/cubit/organizations_cubit.dart';
 import 'features/organizations/presentation/views/organizations_view.dart';
@@ -40,6 +42,9 @@ class WaslApp extends StatelessWidget {
       ),
       RepositoryProvider<MembershipRepository>.value(
         value: dependencies.membershipRepository,
+      ),
+      RepositoryProvider<OnboardingRepository>.value(
+        value: dependencies.onboardingRepository,
       ),
     ];
 
@@ -91,7 +96,13 @@ class WaslAppView extends StatelessWidget {
       themeMode: themeMode,
       builder: (context, child) =>
           Directionality(textDirection: lang.direction, child: child!),
-      home: SplashView(nextBuilder: (_) => const AuthGate()),
+      home: SplashView(
+        nextBuilder: (_) => OnboardingGate(
+          onboardingBuilder: (_) =>
+              OnboardingView(nextBuilder: (_) => const AuthGate()),
+          homeBuilder: (_) => const AuthGate(),
+        ),
+      ),
     );
   }
 }
@@ -120,10 +131,7 @@ class AuthenticatedHome extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: WaslLogo(size: 32),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(strings.appName),
         actions: [
           IconButton(

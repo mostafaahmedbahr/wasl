@@ -90,6 +90,25 @@ class AppStrings {
   String get haveAccount =>
       isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?';
 
+  String get onboardingSkip => isArabic ? 'تخطي' : 'Skip';
+  String get onboardingNext => isArabic ? 'التالي' : 'Next';
+  String get onboardingGetStarted => isArabic ? 'ابدأ الآن' : 'Get started';
+  String get onboardingTitle1 =>
+      isArabic ? 'منصة واحدة تجمع الخير' : 'One platform for giving';
+  String get onboardingBody1 => isArabic
+      ? 'وصل تربط الجمعيات والمتبرعين والباحثين الميدانيين حول سجل موحّد للأسر.'
+      : 'WASL connects charities, donors and field researchers around one trusted household registry.';
+  String get onboardingTitle2 =>
+      isArabic ? 'خصوصية تحمي الأسر' : 'Privacy that protects families';
+  String get onboardingBody2 => isArabic
+      ? 'التطابق يتم بصمة مشفّرة، ولا يُحفظ الرقم القومي كاملاً في الجهاز أو التطبيق.'
+      : 'Matching uses a secure HMAC; full national IDs are never stored on the device or in the app.';
+  String get onboardingTitle3 =>
+      isArabic ? 'أثر واضح بثقة' : 'Clear impact, trusted';
+  String get onboardingBody3 => isArabic
+      ? 'تبرعاتك مرتبطة بإيصالات، ولا تتحرك العدّادات إلا بعد تأكيد الجمعية.'
+      : 'Donations are receipt-based, and counters move only after the charity confirms.';
+
   String authError(String code) => switch (code) {
     'invalid_credentials' =>
       isArabic ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password',
