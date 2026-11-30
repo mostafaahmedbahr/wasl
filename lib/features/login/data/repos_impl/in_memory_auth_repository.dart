@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../../core/error/failure.dart';
 import '../../../../core/services/permissions.dart';
 import '../models/app_user.dart';
+import '../models/sign_up_request.dart';
 import '../repos/auth_repository.dart';
 
 /// Deterministic demo accounts documented in README.md. No Firebase required.
@@ -11,7 +12,12 @@ class InMemoryAuthRepository implements AuthRepository {
 
   final StreamController<AppUser?> _controller =
       StreamController<AppUser?>.broadcast();
+  final Map<String, _DemoAccount> _registered = <String, _DemoAccount>{};
   AppUser? _current;
+
+  /// Locally stored profile snapshots. Phone numbers are already masked here.
+  final Map<String, Map<String, dynamic>> registeredProfiles =
+      <String, Map<String, dynamic>>{};
 
   static final Map<String, _DemoAccount> _accounts = {
     'admin@wasl.eg': _DemoAccount(
@@ -104,13 +110,49 @@ class InMemoryAuthRepository implements AuthRepository {
     required String password,
   }) async {
     final normalized = email.trim().toLowerCase();
-    final account = _accounts[normalized];
+    final account = _accounts[normalized] ?? _registered[normalized];
     if (account == null || account.password != password) {
       throw const AuthenticationFailure('invalid_credentials');
     }
     _current = account.user;
     _controller.add(_current);
     return account.user;
+  }
+
+  @override
+  Future<AppUser> signUp(SignUpRequest request) async {
+    final normalized = request.email.trim().toLowerCase();
+    final validationError = request.validationError();
+    if (validationError != null) {
+      throw ValidationFailure(validationError);
+    }
+    if (_accounts.containsKey(normalized) || _registered.containsKey(normalized)) {
+      throw const AuthenticationFailure('email-already-in-use');
+    }
+
+    final uid = 'demo-user-${_registered.length + 1}';
+    final now = DateTime.now();
+    registeredProfiles[normalized] = <String, dynamic>{
+      'user': request.toUserDocument(uid: uid, now: now),
+      if (!request.isDonor)
+        'organization': request.toOrganizationDocument(
+          createdByUid: uid,
+          now: now,
+        ),
+    };
+
+    final user = AppUser(
+      uid: uid,
+      email: normalized,
+      displayName: request.displayName.trim(),
+      // In demo mode the intent is reflected locally; in Firebase mode roles
+      // always come from Admin SDK claims.
+      globalRole: request.isDonor ? GlobalRole.donor : GlobalRole.none,
+    );
+    _registered[normalized] = _DemoAccount(password: request.password, user: user);
+    _current = user;
+    _controller.add(_current);
+    return user;
   }
 
   @override

@@ -14,6 +14,9 @@ class AuthTextField extends StatelessWidget {
     this.suffix,
     this.keyboardType,
     this.autofillHints,
+    this.textInputAction,
+    this.readOnly = false,
+    this.onTap,
     super.key,
   });
 
@@ -26,6 +29,9 @@ class AuthTextField extends StatelessWidget {
   final Widget? suffix;
   final TextInputType? keyboardType;
   final List<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +40,9 @@ class AuthTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      readOnly: readOnly,
+      onTap: onTap,
       validator: validator,
       onChanged: onChanged,
       style: const TextStyle(color: Color(0xFFFFF7E4), fontSize: 15),

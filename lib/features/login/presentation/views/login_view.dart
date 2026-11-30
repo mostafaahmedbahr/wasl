@@ -7,6 +7,7 @@ import '../../../../core/widgets/auth_backdrop.dart';
 import '../../../../core/widgets/auth_card.dart';
 import '../../../../core/widgets/wasl_logo.dart';
 import '../../../forgot_password/presentation/views/forgot_password_view.dart';
+import '../../../register/presentation/views/register_view.dart';
 import '../widgets/login_form.dart';
 
 /// Premium sign-in surface, shared visual language with splash/onboarding.
@@ -313,6 +314,33 @@ class _LoginPanel extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                copy.haveAccount,
+                style: const TextStyle(
+                  color: Color(0xAFD7E3D6),
+                  fontSize: 12.5,
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RegisterView(),
+                  ),
+                ),
+                child: Text(
+                  copy.createAccount,
+                  style: const TextStyle(
+                    color: WaslColors.accent,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

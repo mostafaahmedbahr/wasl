@@ -27,11 +27,12 @@ reports/{reportId}                     (مخرجات معتمدة)
 ## 2. تفاصيل المستندات
 
 ### `organizations/{orgId}`
-`nameAr`, `nameEn`, `status` (`pending|approved|suspended`), `approvalBy`, `approvedAt`, `governorate`, `area`, `logoUrl`, `contactEmail`, `createdAt`, `updatedAt`.
+`nameAr`, `nameEn`, `status` (`pending|approved|suspended`), `approvalBy`, `approvedAt`, `governorate`, `area`, `phoneMasked`, `phoneLast4`, `publicationNumber` (اختياري), `logoUrl`, `logoPublicId`, `addressDetails`, `coordinates` (`{lat, lng}` من جهاز المستخدم أو فارغ), `locationSource` (`device|manual`), `websiteUrl` (اختياري), `contactEmail` (اختياري), `bankAccountNumber` (اختياري), `bankId`/`bankName` (اختياري، من القائمة المغلقة `RegistrationCatalog.banks`، لا نص حر), `createdByUid`, `createdAt`, `updatedAt`.
+> لا يوجد حقل `registrationNumber` (أُلغي في REG-8). الصورة تُرفع إلى Cloudinary من العميل عبر unsigned preset (`WASL_CLOUDINARY_CLOUD_NAME` / `WASL_CLOUDINARY_UPLOAD_PRESET`)؛ لا secret في التطبيق. بيانات البنك تُعرض للمتبرعين بعد الاعتماد والمراجعة فقط (REG-10).
 
 ### `users/{uid}`
-`email`, `displayName`, `globalRole` (`SUPER_ADMIN|DONOR|NONE`), `status` (`active|suspended`), `phoneMasked`, `createdAt`, `lastLoginAt`.
-> لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships`.
+`email`, `displayName`, `globalRole` (`SUPER_ADMIN|DONOR|NONE`), `status` (`active|suspended`), `accountType` (`DONOR|CHARITY_ORG`), `governorate`, `area`, `phoneMasked`, `phoneLast4`, `donorInterests[]`, `showNameInDonations` (افتراضي `true`), `dob` (`YYYY-MM-DD`), `gender` (`MALE|FEMALE`), `termsAcceptedAt`, `createdAt`, `lastLoginAt`.
+> لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships`. الهاتف يُخزَّن مقنّعاً دائماً، ولا تُخزَّن كلمة المرور هنا. حقول المتبرع (`dob`, `gender`, `donorInterests`, `showNameInDonations`) لا تُكتب في مستند الجمعية.
 
 ### `orgMemberships/{membershipId}`
 `uid`, `orgId`, `role` (`ORG_ADMIN|ORG_STAFF|FIELD_RESEARCHER`), `scopes[]` مثل `registry_viewer`, `aid_writer`, `needs_manager`, `edit_requester`, `status`, `assignedBy`, `assignedAt`, `revokedAt`.

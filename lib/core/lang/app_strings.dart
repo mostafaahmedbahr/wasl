@@ -97,13 +97,138 @@ class AppStrings {
       : 'Enter your email and we will send a reset link.';
   String get sendResetLink => isArabic ? 'إرسال الرابط' : 'Send reset link';
   String get resetLinkSent => isArabic
-      ? 'تم إرسال رابط إعادة التعيين إلى بريدك.'
-      : 'A password reset link has been sent to your email.';
+      ? 'لو البريد مسجل في wasl، هيوصلك رابط إعادة تعيين كلمة المرور.'
+      : 'If the email is registered with wasl, a password reset link will be sent.';
   String get backToSignIn =>
       isArabic ? 'العودة لتسجيل الدخول' : 'Back to sign in';
   String get back => isArabic ? 'رجوع' : 'Back';
   String get haveAccount =>
       isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?';
+
+  // Registration (REG-1..REG-8).
+  String get accountTypeTitle => isArabic ? 'نوع الحساب' : 'Account type';
+  String get accountTypeHint => isArabic
+      ? 'اختر كيف تريد استخدام وصل؛ لكل نوع بياناته وواجهته.'
+      : 'Choose how you will use WASL; each type has its own fields.';
+  String get accountTypeDonor => isArabic ? 'متبرع' : 'Donor';
+  String get accountTypeDonorHint => isArabic
+      ? 'تصفّح الحالات وتابع تبرعاتك.'
+      : 'Browse cases and track your donations.';
+  String get accountTypeCharity => isArabic ? 'جمعية' : 'Charity';
+  String get accountTypeCharityHint => isArabic
+      ? 'اعتماد المنصة مطلوب قبل العمل على السجل.'
+      : 'Platform approval is required before registry access.';
+  String get continueLabel => isArabic ? 'متابعة' : 'Continue';
+  String get changeAccountType =>
+      isArabic ? 'تغيير نوع الحساب' : 'Change account type';
+  String get governorate => isArabic ? 'المحافظة' : 'Governorate';
+  String get area => isArabic ? 'المدينة / المنطقة' : 'City / Area';
+  String get phone => isArabic ? 'رقم الهاتف' : 'Phone number';
+  String get organizationNameAr =>
+      isArabic ? 'اسم الجمعية (بالعربية)' : 'Organization name (Arabic)';
+  String get organizationNameEn => isArabic
+      ? 'اسم الجمعية بالإنجليزية (اختياري)'
+      : 'Organization name in English (optional)';
+  String get organizationContactEmail => isArabic
+      ? 'بريد تواصل الجمعية (اختياري)'
+      : 'Organization contact email (optional)';
+  String get donorInterests =>
+      isArabic ? 'اهتمامات التبرّع (اختياري)' : 'Donation interests (optional)';
+  String get showNameInDonations => isArabic
+      ? 'إظهار اسمي في التبرعات'
+      : 'Show my name on donations';
+  String get showNameInDonationsHint => isArabic
+      ? 'عند الإخفاء يظهر اسم «متبرع».'
+      : 'When hidden, donations display “Donor”.';
+  String get termsAccepted =>
+      isArabic ? 'أوافق على الشروط وسياسة الخصوصية' : 'I accept the terms and privacy policy';
+  String get requiredPhone => isArabic ? 'رقم الهاتف مطلوب' : 'Phone number is required';
+  String get invalidPhone => isArabic
+      ? 'أدخل رقم هاتف مصري صحيح (11 رقماً)'
+      : 'Enter a valid Egyptian phone number (11 digits)';
+  String get requiredGovernorate =>
+      isArabic ? 'المحافظة مطلوبة' : 'Governorate is required';
+  String get requiredArea => isArabic ? 'المدينة مطلوبة' : 'City is required';
+  String get requiredTerms =>
+      isArabic ? 'يجب الموافقة على الشروط والخصوصية' : 'You must accept the terms and privacy policy';
+  String get requiredOrgName =>
+      isArabic ? 'اسم الجمعية مطلوب' : 'Organization name is required';
+  String get accountTypeRequired =>
+      isArabic ? 'اختر نوع الحساب أولاً' : 'Choose an account type first';
+  String get registrationSuccess =>
+      isArabic ? 'تم إنشاء حسابك' : 'Your account has been created';
+
+  // Donor specifics.
+  String get dateOfBirth => isArabic ? 'تاريخ الميلاد' : 'Date of birth';
+  String get gender => isArabic ? 'النوع' : 'Gender';
+  String get male => isArabic ? 'ذكر' : 'Male';
+  String get female => isArabic ? 'أنثى' : 'Female';
+  String get requiredDateOfBirth =>
+      isArabic ? 'تاريخ الميلاد مطلوب' : 'Date of birth is required';
+  String get invalidDateOfBirth =>
+      isArabic ? 'تاريخ الميلاد غير صالح' : 'Invalid date of birth';
+  String get requiredGender => isArabic ? 'اختر النوع' : 'Select a gender';
+
+  // Charity step 2.
+  String get charityDetailsTitle =>
+      isArabic ? 'بيانات الجمعية' : 'Organization details';
+  String get charityDetailsHint => isArabic
+      ? 'بيانات إضافية تظهر للمتبرعين بعد اعتماد الجمعية.'
+      : 'Additional details shown to donors after approval.';
+  String get optional => isArabic ? 'اختياري' : 'optional';
+  String get publicationNumber =>
+      isArabic ? 'رقم إشهار الجمعية' : 'Publication number';
+  String get organizationImage =>
+      isArabic ? 'صورة الجمعية' : 'Organization image';
+  String get uploadOrganizationImage =>
+      isArabic ? 'رفع صورة' : 'Upload image';
+  String get changeOrganizationImage =>
+      isArabic ? 'تغيير الصورة' : 'Change image';
+  String get imageUploadedHint =>
+      isArabic ? 'تم رفع الصورة بنجاح' : 'Image uploaded successfully';
+  String get requiredOrganizationImage =>
+      isArabic ? 'صورة الجمعية مطلوبة' : 'Organization image is required';
+  String get detailedAddress =>
+      isArabic ? 'العنوان بالتفصيل' : 'Detailed address';
+  String get detailedAddressHint => isArabic
+      ? 'أو اضغط »استخدم موقعي« لتعبئة الإحداثيات.'
+      : 'Or tap “Use my location” to fill in coordinates.';
+  String get useCurrentLocation =>
+      isArabic ? 'استخدم موقعي الحالي' : 'Use my current location';
+  String get locationFilled =>
+      isArabic ? 'تم تحديد موقعك' : 'Location detected';
+  String get locationDenied =>
+      isArabic ? 'تم رفض إذن الموقع' : 'Location permission denied';
+  String get locationUnavailable =>
+      isArabic ? 'تعذّر تحديد الموقع' : 'Location unavailable';
+  String get requiredAddressOrLocation => isArabic
+      ? 'اكتب العنوان أو استخدم موقعك'
+      : 'Enter an address or use your location';
+  String get websiteOrFacebook =>
+      isArabic ? 'الموقع الإلكتروني أو صفحة فيسبوك' : 'Website or Facebook page';
+  String get invalidUrl => isArabic ? 'أدخل رابطاً صحيحاً' : 'Enter a valid URL';
+  String get bankAccountNumber =>
+      isArabic ? 'رقم الحساب البنكي' : 'Bank account number';
+  String get bankName => isArabic ? 'اسم البنك' : 'Bank name';
+  String get bankDataHint => isArabic
+      ? 'يُعرض للمتبرعين بعد مراجعة الجمعية والإدارة.'
+      : 'Shown to donors after charity and admin review.';
+  String get invalidBankAccount =>
+      isArabic ? 'رقم الحساب غير صالح' : 'Invalid bank account number';
+  String get donationDetailsTitle =>
+      isArabic ? 'بيانات التبرّع' : 'Donation details';
+  String get donationDetailsHint => isArabic
+      ? 'كل الحقول هنا اختيارية، ويمكن إضافتها لاحقاً.'
+      : 'All fields here are optional and can be added later.';
+  String get backToCharityDetails =>
+      isArabic ? 'العودة لبيانات الجمعية' : 'Back to organization details';
+  String get backToDetails =>
+      isArabic ? 'العودة للبيانات الأساسية' : 'Back to basic details';
+  String get cloudinaryNotConfigured => isArabic
+      ? 'رفع الصور غير مهيأ بعد'
+      : 'Image upload is not configured yet';
+  String get cloudinaryUploadFailed =>
+      isArabic ? 'تعذّر رفع الصورة، حاول مرة أخرى' : 'Image upload failed, try again';
 
   String get onboardingSkip => isArabic ? 'تخطي' : 'Skip';
   String get onboardingNext => isArabic ? 'التالي' : 'Next';
@@ -143,6 +268,26 @@ class AppStrings {
   };
 
   String loginError(String code) => authError(code);
+
+  String registerError(String code) => switch (code) {
+        'account_type_required' => accountTypeRequired,
+        'required_phone' => requiredPhone,
+        'invalid_phone' => invalidPhone,
+        'required_governorate' => requiredGovernorate,
+        'required_area' => requiredArea,
+        'terms_required' => requiredTerms,
+        'required_org_name' => requiredOrgName,
+        'required_date_of_birth' => requiredDateOfBirth,
+        'invalid_date_of_birth' => invalidDateOfBirth,
+        'required_gender' => requiredGender,
+        'required_organization_image' => requiredOrganizationImage,
+        'required_address_or_location' => requiredAddressOrLocation,
+        'invalid_url' => invalidUrl,
+        'invalid_bank_account' => invalidBankAccount,
+        'cloudinary_not_configured' => cloudinaryNotConfigured,
+        'cloudinary_upload_failed' => cloudinaryUploadFailed,
+        _ => authError(code),
+      };
 
   String get organizationsTitle => isArabic ? 'الجمعيات' : 'Organizations';
   String get staffTitle => isArabic ? 'الفريق' : 'Team';
