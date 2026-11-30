@@ -45,6 +45,10 @@ class AppStrings {
 
   String get splashLoading =>
       isArabic ? 'جارٍ تجهيز وصل...' : 'Preparing WASL...';
+  String get splashReplay => isArabic ? 'إعادة تشغيل السبلاش' : 'Replay splash';
+  String get splashPreviewHint => isArabic
+      ? 'اكتمل العرض — هنا تظهر الشاشة التالية.'
+      : 'Intro finished — this is where the next screen goes.';
   String get createAccount => isArabic ? 'إنشاء حساب' : 'Create account';
   String get registerTitle => isArabic ? 'حساب جديد' : 'New account';
   String get registerHint => isArabic
