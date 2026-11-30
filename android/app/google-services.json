@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "978692654879",
+    "project_id": "wasl-24d2f",
+    "storage_bucket": "wasl-24d2f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:978692654879:android:24e939a94a61816c21922a",
+        "android_client_info": {
+          "package_name": "com.zerobugs.wasl"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAvm4lS_E3-ogNdK4NAOUML_A3Fz-dPJY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
