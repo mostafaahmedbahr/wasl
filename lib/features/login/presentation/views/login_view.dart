@@ -5,6 +5,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/lang/cubit/lang_cubit.dart';
 import '../../../../core/theme/cubit/theme_cubit.dart';
 import '../../../../core/widgets/brand_header.dart';
+import '../../../../core/widgets/wasl_logo.dart';
 import '../widgets/login_form.dart';
 
 class LoginView extends StatelessWidget {
@@ -16,6 +17,10 @@ class LoginView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: WaslLogo(size: 32),
+        ),
         title: Text(strings.appName),
         actions: [
           IconButton(

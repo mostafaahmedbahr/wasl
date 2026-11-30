@@ -11,6 +11,7 @@ import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/wasl_colors.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/widgets/brand_header.dart';
+import 'core/widgets/wasl_logo.dart';
 import 'features/login/data/models/app_user.dart';
 import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
@@ -115,6 +116,10 @@ class AuthenticatedHome extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: WaslLogo(size: 32),
+        ),
         title: Text(strings.appName),
         actions: [
           IconButton(

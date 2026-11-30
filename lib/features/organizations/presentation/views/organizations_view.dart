@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/lang/app_strings.dart';
 import '../../../../core/theme/cubit/theme_cubit.dart';
+import '../../../../core/widgets/wasl_logo.dart';
 import '../../../login/presentation/cubit/login_cubit.dart';
 import '../cubit/organizations_cubit.dart';
 import '../states/organizations_state.dart';
@@ -30,6 +31,10 @@ class OrganizationsView extends StatelessWidget {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
+            leading: const Padding(
+              padding: EdgeInsetsDirectional.only(start: 12),
+              child: WaslLogo(size: 32),
+            ),
             title: Text(strings.organizationsTitle),
             actions: [
               IconButton(
