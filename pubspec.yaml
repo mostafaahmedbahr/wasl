@@ -39,11 +39,10 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   flutter_bloc: ^9.1.1
-  # Pinned together: all four plugins must use firebase-ios-sdk 12.19.3 on iOS.
+  # Pinned together: all three plugins must use firebase-ios-sdk 12.19.3 on iOS.
   firebase_core: 4.15.2
   firebase_auth: 6.7.1
   cloud_firestore: 6.10.2
-  cloud_functions: 6.5.1
 
 dev_dependencies:
   flutter_test:

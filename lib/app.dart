@@ -1,11 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-
-import 'core/backend/backend_actions.dart';
 import 'core/config/app_config.dart';
 import 'core/di/dependencies.dart';
 import 'core/extensions/context_extensions.dart';
@@ -45,10 +42,6 @@ class WaslApp extends StatelessWidget {
       repositoryProviders.addAll([
         RepositoryProvider<FirebaseFirestore>.value(value: dependencies.firestore!),
         RepositoryProvider<FirebaseAuth>.value(value: dependencies.auth!),
-        RepositoryProvider<FirebaseFunctions>.value(value: dependencies.functions!),
-        RepositoryProvider<BackendActions>.value(
-          value: dependencies.backendActions!,
-        ),
       ]);
     }
 

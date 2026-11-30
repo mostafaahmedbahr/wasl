@@ -28,7 +28,7 @@ flutter analyze
 | `researcher@wasl.eg` | `Research123!` | FIELD_RESEARCHER |
 | `donor@wasl.eg` | `Donor123!` | DONOR |
 
-## التشغيل — وضع Firebase
+## التشغيل — وضع Firebase (Authentication فقط)
 
 ```bash
 flutter run --dart-define=WASL_USE_FIREBASE=true
@@ -37,25 +37,21 @@ flutter run --dart-define=WASL_USE_FIREBASE=true
 المتطلبات قبل التشغيل:
 
 1. ملفات إعداد المنصات (`google-services.json`, `GoogleService-Info.plist`) و`firebase_options.dart`.
-2. نشر القواعد والدوال: `firebase deploy --only firestore:rules,functions`.
-3. تفعيل App Check (الدوال تشترطه: `enforceAppCheck: true`).
-4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
+2. نشر القواعد: `firebase deploy --only firestore:rules`.
+3. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
 
-**قاعدة أمنية:** العميل يقرأ Firestore فقط. كل تعديل يمر عبر Cloud Function تعيد التحقق من الصلاحية وتكتب حدث Audit. القواعد في `firestore.rules` ترفض كل كتابة مباشرة.
+**ملاحظة:** لا توجد Cloud Functions في هذه النسخة. بيانات الجمعيات والفريق محلية (`in-memory`) في وضع العرض ووضع Firebase معاً. القواعد في `firestore.rules` ترفض كل كتابة مباشرة من العميل.
 
 ## هيكل الكود
 
 ```
 lib/
-  core/        config, theme, l10n, error, di, backend
+  core/          config, di, theme, lang, services, error, extensions, widgets
   features/
-    access/       أدوار وصلاحيات ونطاقات (محرك قرار نقي)
-    auth/         تسجيل الدخول + Cubit
-    organizations/ جمعيات + عضويات + Cubit
-    audit/        سجل عمليات للإضافة فقط
-functions/     دوال Phase 1 الموثوقة (Node)
+    login/         data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    organizations/ data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
 firestore.rules  قواعد الرفض الافتراضي
-test/          اختبارات إيجابية وسلبية للصلاحيات
+test/            اختبارات إيجابية وسلبية للصلاحيات
 ```
 
 المرحلة 1 تشمل: تسجيل الدخول، اعتماد الجمعية، إدارة أعضاء الجمعية، سجل Audit،
