@@ -19,6 +19,10 @@ import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
 import 'features/login/presentation/states/login_state.dart';
 import 'features/login/presentation/views/login_view.dart';
+import 'features/organizations/data/repos/membership_repository.dart';
+import 'features/organizations/data/repos/organization_repository.dart';
+import 'features/organizations/presentation/cubit/organizations_cubit.dart';
+import 'features/organizations/presentation/views/organizations_view.dart';
 
 class WaslApp extends StatelessWidget {
   const WaslApp({required this.dependencies, super.key});
@@ -29,6 +33,12 @@ class WaslApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final repositoryProviders = <RepositoryProvider>[
       RepositoryProvider<AuthRepository>.value(value: dependencies.authRepository),
+      RepositoryProvider<OrganizationRepository>.value(
+        value: dependencies.organizationRepository,
+      ),
+      RepositoryProvider<MembershipRepository>.value(
+        value: dependencies.membershipRepository,
+      ),
     ];
 
     if (dependencies.useFirebase) {
@@ -176,6 +186,23 @@ class AuthenticatedHome extends StatelessWidget {
                 FilledButton.tonal(
                   onPressed: () => context.read<LangCubit>().toggle(),
                   child: Text(strings.switchLanguage),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (routeContext) => BlocProvider<OrganizationsCubit>(
+                        create: (_) => OrganizationsCubit(
+                          organizations: routeContext.read<OrganizationRepository>(),
+                          memberships: routeContext.read<MembershipRepository>(),
+                          auth: routeContext.read<AuthRepository>(),
+                        ),
+                        child: const OrganizationsView(),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.apartment_outlined),
+                  label: Text(strings.openOrganizations),
                 ),
               ],
             ),

@@ -32,6 +32,7 @@ class PermissionResolver {
     if (permission == Permission.donate) return false;
 
     if (permission == Permission.approveOrganization ||
+        permission == Permission.suspendOrganization ||
         permission == Permission.manageAidTypes ||
         permission == Permission.transferOwnership) {
       return false;
@@ -70,6 +71,7 @@ class PermissionResolver {
       Permission.publishCase => scopes.contains(AppScope.needsManager),
       Permission.manageUsers => false,
       Permission.manageOrgStaff => false,
+      Permission.suspendOrganization => false,
       Permission.viewAudit => false,
       Permission.donate => false,
       Permission.approveOrganization ||

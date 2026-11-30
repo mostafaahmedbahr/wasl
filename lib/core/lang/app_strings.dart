@@ -49,6 +49,27 @@ class AppStrings {
         _ => isArabic ? 'تعذّر تسجيل الدخول' : 'Unable to sign in',
       };
 
+  String get organizationsTitle => isArabic ? 'الجمعيات' : 'Organizations';
+  String get staffTitle => isArabic ? 'الفريق' : 'Team';
+  String get approve => isArabic ? 'اعتماد' : 'Approve';
+  String get suspend => isArabic ? 'تعليق' : 'Suspend';
+  String get assign => isArabic ? 'تعيين' : 'Assign';
+  String get uidLabel => isArabic ? 'معرف المستخدم' : 'User UID';
+  String get approved => isArabic ? 'معتمدة' : 'Approved';
+  String get pending => isArabic ? 'قيد الاعتماد' : 'Pending';
+  String get suspended => isArabic ? 'معلّقة' : 'Suspended';
+  String get emptyOrganizations =>
+      isArabic ? 'لا توجد جمعيات لعرضها' : 'No organizations to show';
+  String get emptyTeam => isArabic ? 'لا يوجد أعضاء في الفريق' : 'No team members';
+  String get orgApproved => isArabic ? 'تم اعتماد الجمعية' : 'Organization approved';
+  String get orgSuspended => isArabic ? 'تم تعليق الجمعية' : 'Organization suspended';
+  String get membershipChanged =>
+      isArabic ? 'تم تحديث العضوية' : 'Membership updated';
+  String get noPermission => isArabic ? 'لا توجد صلاحية' : 'No permission';
+  String get backendError => isArabic ? 'تعذّر إكمال العملية' : 'Operation failed';
+  String get openOrganizations =>
+      isArabic ? 'إدارة الجمعيات والفريق' : 'Organizations and team';
+
   String roleLabel(String backendValue) => switch (backendValue) {
         'SUPER_ADMIN' => isArabic ? 'مدير المنصة' : 'Platform admin',
         'ORG_ADMIN' => isArabic ? 'مدير جمعية' : 'Organization admin',

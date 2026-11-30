@@ -18,6 +18,7 @@ enum AppScope {
 
 enum Permission {
   approveOrganization,
+  suspendOrganization,
   manageUsers,
   manageAidTypes,
   createHousehold,
