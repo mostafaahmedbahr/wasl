@@ -8,12 +8,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/backend/backend_actions.dart';
 import 'core/config/app_config.dart';
 import 'core/di/dependencies.dart';
-import 'core/lang/app_strings.dart';
+import 'core/extensions/context_extensions.dart';
 import 'core/lang/cubit/lang_cubit.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/wasl_colors.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/widgets/brand_header.dart';
+import 'features/login/data/models/app_user.dart';
+import 'features/login/data/repos/auth_repository.dart';
+import 'features/login/presentation/cubit/login_cubit.dart';
+import 'features/login/presentation/states/login_state.dart';
+import 'features/login/presentation/views/login_view.dart';
 
 class WaslApp extends StatelessWidget {
   const WaslApp({required this.dependencies, super.key});
@@ -22,17 +27,30 @@ class WaslApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final repositoryProviders = <RepositoryProvider>[
+      RepositoryProvider<AuthRepository>.value(value: dependencies.authRepository),
+    ];
+
+    if (dependencies.useFirebase) {
+      repositoryProviders.addAll([
+        RepositoryProvider<FirebaseFirestore>.value(value: dependencies.firestore!),
+        RepositoryProvider<FirebaseAuth>.value(value: dependencies.auth!),
+        RepositoryProvider<FirebaseFunctions>.value(value: dependencies.functions!),
+        RepositoryProvider<BackendActions>.value(
+          value: dependencies.backendActions!,
+        ),
+      ]);
+    }
+
     return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<FirebaseFirestore>.value(value: dependencies.firestore),
-        RepositoryProvider<FirebaseAuth>.value(value: dependencies.auth),
-        RepositoryProvider<FirebaseFunctions>.value(value: dependencies.functions),
-        RepositoryProvider<BackendActions>.value(value: dependencies.backendActions),
-      ],
+      providers: repositoryProviders,
       child: MultiBlocProvider(
         providers: [
           BlocProvider<LangCubit>(create: (_) => LangCubit()),
           BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+          BlocProvider<LoginCubit>(
+            create: (_) => LoginCubit(dependencies.authRepository),
+          ),
         ],
         child: const WaslAppView(),
       ),
@@ -47,7 +65,6 @@ class WaslAppView extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LangCubit>().state;
     final themeMode = context.watch<ThemeCubit>().state.mode;
-    final strings = AppStrings(lang.locale);
 
     return MaterialApp(
       title: AppConfig.appName,
@@ -66,18 +83,33 @@ class WaslAppView extends StatelessWidget {
         textDirection: lang.direction,
         child: child!,
       ),
-      home: FoundationView(strings: strings),
+      home: const AuthGate(),
     );
   }
 }
 
-class FoundationView extends StatelessWidget {
-  const FoundationView({required this.strings, super.key});
-
-  final AppStrings strings;
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<LoginCubit>().state;
+    if (state.status == LoginStatus.authenticated && state.user != null) {
+      return AuthenticatedHome(user: state.user!);
+    }
+    return const LoginView();
+  }
+}
+
+class AuthenticatedHome extends StatelessWidget {
+  const AuthenticatedHome({required this.user, super.key});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.appName),
@@ -86,6 +118,11 @@ class FoundationView extends StatelessWidget {
             tooltip: strings.switchTheme,
             icon: const Icon(Icons.brightness_6_outlined),
             onPressed: () => context.read<ThemeCubit>().toggle(),
+          ),
+          IconButton(
+            tooltip: strings.signOut,
+            icon: const Icon(Icons.logout_outlined),
+            onPressed: () => context.read<LoginCubit>().signOut(),
           ),
         ],
       ),
@@ -110,10 +147,22 @@ class FoundationView extends StatelessWidget {
                             const Icon(Icons.cloud_done_outlined,
                                 color: WaslColors.primary),
                             const SizedBox(width: 8),
-                            Text(strings.firebaseReady),
+                            Text(AppConfig.useFirebase
+                                ? strings.firebaseReady
+                                : strings.demoReady),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
+                        Text(strings.welcome,
+                            style: Theme.of(context).textTheme.titleLarge),
+                        const SizedBox(height: 6),
+                        Text(user.displayName ?? user.email),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${strings.signedInAs} ${strings.roleLabel(user.roleBackendValue)}',
+                          style: TextStyle(color: WaslColors.muted),
+                        ),
+                        const SizedBox(height: 12),
                         Text(
                           strings.coreHint,
                           textAlign: TextAlign.center,
