@@ -37,6 +37,7 @@ flutter run --dart-define=WASL_USE_FIREBASE=true
 المتطلبات قبل التشغيل:
 
 1. ملفات إعداد المنصات (`google-services.json`, `GoogleService-Info.plist`) و`firebase_options.dart`.
+   الحد الأدنى لـ iOS هو **15.0** (مطلوب من Firebase iOS SDK 12.19.3).
 2. نشر القواعد: `firebase deploy --only firestore:rules`.
 3. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
 
