@@ -74,9 +74,10 @@ class OrgShellView extends StatelessWidget {
         children: const [
           OrgHomeView(),
           OrgCasesView(),
+          OrgAddCaseView(),
           OrgReportsView(),
           OrgMoreView(),
-          OrgAddCaseView(),
+
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -94,11 +95,12 @@ class OrgShellView extends StatelessWidget {
           BottomNavigationBarItem(
               icon: const Icon(Icons.front_hand_outlined), label: ui.navCases),
           BottomNavigationBarItem(
+              icon: const Icon(Icons.add_circle_outline), label: ui.navAddCase),
+          BottomNavigationBarItem(
               icon: const Icon(Icons.bar_chart_outlined), label: ui.navReports),
           BottomNavigationBarItem(
               icon: const Icon(Icons.more_horiz), label: ui.navMore),
-          BottomNavigationBarItem(
-              icon: const Icon(Icons.add_circle_outline), label: ui.navAddCase),
+
         ],
       ),
     );

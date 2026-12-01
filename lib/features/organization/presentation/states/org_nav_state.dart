@@ -1,4 +1,4 @@
-enum OrgTab { home, cases, reports, more, addCase }
+enum OrgTab { home, cases, addCase, reports, more }
 
 class OrgNavState {
   const OrgNavState(this.tab);
