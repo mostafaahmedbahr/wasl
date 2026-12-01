@@ -37,9 +37,13 @@ class DemoSessionStorage {
 
   static Future<DemoSessionStorage> create() async {
     try {
-      return DemoSessionStorage(await SharedPreferences.getInstance());
+      // The platform call may never answer in an unconfigured test binding.
+      // Persistence is best effort, so do not block startup on it.
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(milliseconds: 800),
+      );
+      return DemoSessionStorage(prefs);
     } catch (_) {
-      // Persistence is best effort (e.g. unsupported platform/test binding).
       return DemoSessionStorage(null);
     }
   }

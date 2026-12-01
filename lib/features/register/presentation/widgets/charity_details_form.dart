@@ -33,7 +33,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
 
   Future<void> _pickImage(RegisterState state) async {
     if (state.isLoading) return;
-    final strings = context.strings;
+    final strings = context.stringsNow;
     final picker = ImagePicker();
     final file = await picker.pickImage(
       source: ImageSource.gallery,
@@ -52,7 +52,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
   }
 
   Future<void> _useCurrentLocation() async {
-    final strings = context.strings;
+    final strings = context.stringsNow;
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) {
@@ -109,7 +109,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
   Widget build(BuildContext context) {
     return BlocBuilder<RegisterCubit, RegisterState>(
       builder: (context, state) {
-        final strings = context.strings;
+        final strings = context.stringsNow;
         final cubit = context.read<RegisterCubit>();
         final isArabic = strings.isArabic;
 

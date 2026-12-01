@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/app.dart';
 import 'package:wasl/core/di/dependencies.dart';
+import 'package:wasl/features/organization/presentation/views/org_shell.dart';
 
 void main() {
   testWidgets('forgot password and demo login flows work end to end', (
@@ -50,8 +51,12 @@ void main() {
     await tester.tap(find.text('دخول'));
     await tester.pumpAndSettle();
 
-    expect(find.text('مرحباً'), findsOneWidget);
-    expect(find.text('موظف الجمعية'), findsOneWidget);
+    expect(find.byType(OrgShell), findsOneWidget);
+    expect(find.text('لوحة التحكم'), findsWidgets);
+    expect(
+      tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).items.length,
+      4,
+    );
 
     await tester.tap(find.byTooltip('خروج'));
     await tester.pumpAndSettle();

@@ -26,11 +26,11 @@ class Dependencies {
         FirebaseFirestore.instance,
       );
     } else {
-      final repository = InMemoryAuthRepository(
-        storage: await DemoSessionStorage.create(),
+      // Storage is initialized lazily by the repository so a slow platform
+      // call never delays the first frame.
+      authRepository = InMemoryAuthRepository(
+        storage: DemoSessionStorage.create(),
       );
-      await repository.restoreSession();
-      authRepository = repository;
     }
   }
 }

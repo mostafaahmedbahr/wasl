@@ -63,7 +63,7 @@ class _RegisterScreen extends StatelessWidget {
     return BlocListener<RegisterCubit, RegisterState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
-        final strings = context.strings;
+        final strings = context.stringsNow;
         if (state.status == RegisterStatus.success) {
           showWaslToast(context, strings.registrationSuccess);
           // AuthGate listens to the same repository stream and switches to the

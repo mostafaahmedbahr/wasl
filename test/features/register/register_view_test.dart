@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/app.dart';
 import 'package:wasl/core/di/dependencies.dart';
+import 'package:wasl/features/donor/presentation/views/donor_shell.dart';
 
 Finder field(String label) => find.ancestor(
       of: find.text(label),
@@ -101,8 +102,8 @@ void main() {
     await tester.tap(find.text('إنشاء حساب').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('مرحباً'), findsOneWidget);
-    expect(find.text('أحمد'), findsOneWidget);
+    expect(find.byType(DonorShell), findsOneWidget);
+    expect(find.textContaining('أحمد'), findsWidgets);
   });
 
   testWidgets('charity registration moves to a dedicated details step',

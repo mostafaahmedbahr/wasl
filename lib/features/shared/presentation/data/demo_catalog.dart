@@ -1,0 +1,575 @@
+import 'package:flutter/material.dart';
+
+import '../models/activity_item.dart';
+import '../models/aid_record.dart';
+import '../models/app_notification.dart';
+import '../models/category_item.dart';
+import '../models/donation.dart';
+import '../models/donor_case.dart';
+import '../models/document_info.dart';
+import '../models/family_member.dart';
+import '../models/household.dart';
+import '../models/modification_request.dart';
+import '../models/need_item.dart';
+import '../models/organization_case.dart';
+import '../models/report_datum.dart';
+
+/// In-memory UI fixtures. No domain or repository layer is involved.
+abstract final class DemoCatalog {
+  static const List<CategoryItem> categories = [
+    CategoryItem(key: 'all', icon: Icons.apps_outlined),
+    CategoryItem(key: 'food', icon: Icons.restaurant_outlined),
+    CategoryItem(key: 'shelter', icon: Icons.home_outlined),
+    CategoryItem(key: 'medical', icon: Icons.medical_services_outlined),
+    CategoryItem(key: 'education', icon: Icons.school_outlined),
+    CategoryItem(key: 'cash', icon: Icons.account_balance_wallet_outlined),
+  ];
+
+  static const List<DonorCase> donorCases = [
+    DonorCase(
+      id: 'C-1024',
+      title: 'إعادة بناء منزل أسرة بعد انهياره',
+      category: 'shelter',
+      city: 'أسيوط',
+      organization: 'جمعية الأمل للتنمية',
+      summary: 'أسرة من خمسة أفراد فقدت مسكنها وتعيش في مأوى مؤقت.',
+      story:
+          'رب الأسرة يعمل في مهنة موسمية وتوقفت دخوله بعد الحادث. تم توثيق الحالة من الباحث الميداني واعتمادها من الجمعية، والدعم سيُوجّه لبناء غرفتين وتأثيثهما.',
+      needs: ['مواد بناء', 'أثاث أساسي', 'بطانيات'],
+      raised: 18400,
+      target: 26000,
+      families: 1,
+      daysLeft: 12,
+      featured: true,
+      urgent: true,
+    ),
+    DonorCase(
+      id: 'C-1018',
+      title: 'توفير علاج شهرى لطفلين',
+      category: 'medical',
+      city: 'الجيزة',
+      organization: 'جمعية الرفق بالأسرة',
+      summary: 'العلاج الضروري لطفلين يعانيان من أمراض مزمنة.',
+      story:
+          'تم مراجعة التقارير الطبية بواسطة فريق الجمعية. التكلفة تشمل الأدوية والجلسات العلاجية لمدة ثلاثة أشهر، مع متابعة دورية من الباحث.',
+      needs: ['أدوية', 'جلسات علاج طبيعي'],
+      raised: 9100,
+      target: 12000,
+      families: 1,
+      daysLeft: 7,
+      featured: true,
+      urgent: true,
+    ),
+    DonorCase(
+      id: 'C-1009',
+      title: 'كفاية غذائية لعشر أسر',
+      category: 'food',
+      city: 'المنوفية',
+      organization: 'جمعية الخير والعيش',
+      summary: 'سلة غذائية شهرية تغطي الاحتياج الأساسي لعشر أسر.',
+      story:
+          'تم حصر الأسر وتأكيد عدم تكرار الدعم من جمعية أخرى. كل أسرة تحصل على سلة تحتوي على الحبوب والبقوليات والزيوت.',
+      needs: ['سلال غذائية', 'مياه شرب'],
+      raised: 13500,
+      target: 15000,
+      families: 10,
+      daysLeft: 18,
+      featured: true,
+      urgent: false,
+    ),
+    DonorCase(
+      id: 'C-0996',
+      title: 'مستلزمات مدرسية للأطفال',
+      category: 'education',
+      city: 'القليوبية',
+      organization: 'جمعية المستقبل',
+      summary: 'تجهيز 24 طفلاً بالمستلزمات المدرسية الأساسية.',
+      story:
+          'الأطفال مسجلون في مدارس حكومية قريبة من منازلهم. الدعم يشمل الحقائب والكتب والقرطاسية، ويُوزّع تحت إشراف الجمعية.',
+      needs: ['حقائب', 'كتب مدرسية', 'قرطاسية'],
+      raised: 4200,
+      target: 9600,
+      families: 8,
+      daysLeft: 24,
+      featured: false,
+      urgent: false,
+    ),
+    DonorCase(
+      id: 'C-0988',
+      title: 'دعم نقدي مؤقت لأسرة بلا مصدر دخل',
+      category: 'cash',
+      city: 'الشرقية',
+      organization: 'جمعية التكافل',
+      summary: 'دعم نقدي لثلاثة أشهر لحين توفّر عمل مناسب.',
+      story:
+          'تم التحقق من حالة الأسرة ومتابعة خطة التدريب المهني. الدعم يُصرف على دفعات موثقة ويُسجّل في ملف الأسرة.',
+      needs: ['دعم نقدي شهري'],
+      raised: 3000,
+      target: 9000,
+      families: 1,
+      daysLeft: 30,
+      featured: false,
+      urgent: true,
+    ),
+    DonorCase(
+      id: 'C-0975',
+      title: 'تأثيث غرفة لأسرة جديدة',
+      category: 'shelter',
+      city: 'بنى سويف',
+      organization: 'جمعية الأمل للتنمية',
+      summary: 'تأثيث غرفة نوم لأسرة تضم أربعة أفراد.',
+      story:
+          'الأسرة انتقلت إلى مسكن مناسب بعد ترميمه. يشمل الدعم سريراً ودولاباً وستائر مع توثيق الاستلام.',
+      needs: ['سرير', 'دولاب', 'ستائر'],
+      raised: 6800,
+      target: 7000,
+      families: 1,
+      daysLeft: 9,
+      featured: false,
+      urgent: false,
+    ),
+  ];
+
+  static const List<Donation> donations = [
+    Donation(
+      id: 'D-5501',
+      receiptNo: 'R-2026-1180',
+      caseTitle: 'إعادة بناء منزل أسرة بعد انهياره',
+      amount: 2000,
+      date: '2026-11-24',
+      status: 'verified',
+      method: 'تحويل بنكي',
+      impact: 'تم تخصيص المبلغ لشراء مواد البناء وتأكيد الاستلام.',
+    ),
+    Donation(
+      id: 'D-5490',
+      receiptNo: 'R-2026-1162',
+      caseTitle: 'توفير علاج شهرى لطفلين',
+      amount: 1000,
+      date: '2026-11-18',
+      status: 'verified',
+      method: 'بطاقة ائتمان',
+      impact: 'غطّى المبلغ جزءاً من الأدوية الشهرية للطفلين.',
+    ),
+    Donation(
+      id: 'D-5472',
+      receiptNo: 'R-2026-1139',
+      caseTitle: 'كفاية غذائية لعشر أسر',
+      amount: 750,
+      date: '2026-11-09',
+      status: 'pending',
+      method: 'تحويل بنكي',
+      impact: 'في انتظار اعتماد الإيصال من الجمعية.',
+    ),
+    Donation(
+      id: 'D-5444',
+      receiptNo: 'R-2026-1102',
+      caseTitle: 'مستلزمات مدرسية للأطفال',
+      amount: 500,
+      date: '2026-10-27',
+      status: 'verified',
+      method: 'بطاقة ائتمان',
+      impact: 'اشترى المبلغ حقائب وقرطاسية لستة أطفال.',
+    ),
+    Donation(
+      id: 'D-5401',
+      receiptNo: 'R-2026-1077',
+      caseTitle: 'دعم نقدي مؤقت لأسرة بلا مصدر دخل',
+      amount: 1200,
+      date: '2026-10-14',
+      status: 'verified',
+      method: 'تحويل بنكي',
+      impact: 'صُرفت الدفعة الأولى للأسرة وسُجّل الاستلام.',
+    ),
+  ];
+
+  static const List<Household> households = [
+    Household(
+      reference: 'HH-2041',
+      headName: 'أحمد عبد الرحمن',
+      idLast4: '4417',
+      city: 'أسيوط',
+      phone: '01•••••317',
+      membersCount: 5,
+      status: 'verified',
+      notes: 'تمت الزيارة الميدانية وتوثيق المستندات.',
+      members: [
+        FamilyMember(name: 'أحمد عبد الرحمن', relation: 'رب الأسرة', age: 42),
+        FamilyMember(name: 'سارة أحمد', relation: 'الزوجة', age: 38),
+        FamilyMember(name: 'محمد أحمد', relation: 'الابن', age: 14),
+        FamilyMember(name: 'نور أحمد', relation: 'الابنة', age: 9),
+        FamilyMember(name: 'ليلى أحمد', relation: 'الابنة', age: 5),
+      ],
+      documents: [
+        DocumentInfo(title: 'بطاقة الرقم القومي', verified: true),
+        DocumentInfo(title: 'إثبات محل الإقامة', verified: true),
+        DocumentInfo(title: 'شهادة ميلاد الأطفال', verified: true),
+      ],
+    ),
+    Household(
+      reference: 'HH-2036',
+      headName: 'منى خالد',
+      idLast4: '9082',
+      city: 'الجيزة',
+      phone: '01•••••082',
+      membersCount: 3,
+      status: 'pending',
+      notes: 'بانتظار مراجعة إثبات الدخل.',
+      members: [
+        FamilyMember(name: 'منى خالد', relation: 'رب الأسرة', age: 35),
+        FamilyMember(name: 'يوسف خالد', relation: 'الابن', age: 11),
+        FamilyMember(name: 'مريم خالد', relation: 'الابنة', age: 7),
+      ],
+      documents: [
+        DocumentInfo(title: 'بطاقة الرقم القومي', verified: true),
+        DocumentInfo(title: 'إثبات الدخل', verified: false),
+      ],
+    ),
+    Household(
+      reference: 'HH-2029',
+      headName: 'عبد الله سالم',
+      idLast4: '2265',
+      city: 'المنوفية',
+      phone: '01•••••265',
+      membersCount: 7,
+      status: 'verified',
+      notes: 'أسرة متعددة الأفراد وتحتاج متابعة دورية.',
+      members: [
+        FamilyMember(name: 'عبد الله سالم', relation: 'رب الأسرة', age: 50),
+        FamilyMember(name: 'فاطمة سالم', relation: 'الزوجة', age: 46),
+        FamilyMember(name: 'خالد عبد الله', relation: 'الابن', age: 20),
+      ],
+      documents: [
+        DocumentInfo(title: 'بطاقة الرقم القومي', verified: true),
+        DocumentInfo(title: 'إثبات محل الإقامة', verified: true),
+      ],
+    ),
+    Household(
+      reference: 'HH-2018',
+      headName: 'سامية النجار',
+      idLast4: '7731',
+      city: 'القليوبية',
+      phone: '01•••••731',
+      membersCount: 4,
+      status: 'verified',
+      notes: 'ملف مملوك لجمعية أخرى؛ طلب تعديل وارد.',
+      members: [
+        FamilyMember(name: 'سامية النجار', relation: 'رب الأسرة', age: 39),
+        FamilyMember(name: 'عمر النجار', relation: 'الابن', age: 13),
+      ],
+      documents: [
+        DocumentInfo(title: 'بطاقة الرقم القومي', verified: true),
+        DocumentInfo(title: 'شهادة ميلاد الأطفال', verified: true),
+      ],
+    ),
+    Household(
+      reference: 'HH-2007',
+      headName: 'مصطفى يوسف',
+      idLast4: '1150',
+      city: 'الشرقية',
+      phone: '01•••••150',
+      membersCount: 2,
+      status: 'pending',
+      notes: 'زيارة ميدانية مجدولة.',
+      members: [
+        FamilyMember(name: 'مصطفى يوسف', relation: 'رب الأسرة', age: 29),
+        FamilyMember(name: 'أمينة يوسف', relation: 'الزوجة', age: 27),
+      ],
+      documents: [
+        DocumentInfo(title: 'بطاقة الرقم القومي', verified: false),
+      ],
+    ),
+  ];
+
+  static const List<OrganizationCase> organizationCases = [
+    OrganizationCase(
+      id: 'C-1030',
+      title: 'مساعدة أسرة بعد حادث',
+      householdRef: 'HH-2036',
+      category: 'medical',
+      status: 'new',
+      createdAt: '2026-11-29',
+      needsCount: 3,
+      owner: 'جمعية الرفق بالأسرة',
+    ),
+    OrganizationCase(
+      id: 'C-1027',
+      title: 'ترميم سقف المنزل',
+      householdRef: 'HH-2041',
+      category: 'shelter',
+      status: 'review',
+      createdAt: '2026-11-26',
+      needsCount: 4,
+      owner: 'جمعية الأمل للتنمية',
+    ),
+    OrganizationCase(
+      id: 'C-1024',
+      title: 'إعادة بناء منزل أسرة',
+      householdRef: 'HH-2041',
+      category: 'shelter',
+      status: 'published',
+      createdAt: '2026-11-21',
+      needsCount: 3,
+      owner: 'جمعية الأمل للتنمية',
+    ),
+    OrganizationCase(
+      id: 'C-1018',
+      title: 'علاج طفلين',
+      householdRef: 'HH-2029',
+      category: 'medical',
+      status: 'approved',
+      createdAt: '2026-11-17',
+      needsCount: 2,
+      owner: 'جمعية الرفق بالأسرة',
+    ),
+    OrganizationCase(
+      id: 'C-1009',
+      title: 'سلال غذائية شهرية',
+      householdRef: 'HH-2029',
+      category: 'food',
+      status: 'published',
+      createdAt: '2026-11-12',
+      needsCount: 2,
+      owner: 'جمعية الخير والعيش',
+    ),
+    OrganizationCase(
+      id: 'C-0980',
+      title: 'دعم مدرسي موسمي',
+      householdRef: 'HH-2018',
+      category: 'education',
+      status: 'closed',
+      createdAt: '2026-09-30',
+      needsCount: 5,
+      owner: 'جمعية المستقبل',
+    ),
+  ];
+
+  static const List<NeedItem> needs = [
+    NeedItem(
+      id: 'N-8801',
+      title: 'مواد بناء للترميم',
+      category: 'shelter',
+      priority: 'high',
+      required: 18000,
+      collected: 12400,
+      householdRef: 'HH-2041',
+    ),
+    NeedItem(
+      id: 'N-8794',
+      title: 'أدوية شهرية',
+      category: 'medical',
+      priority: 'high',
+      required: 6000,
+      collected: 2100,
+      householdRef: 'HH-2036',
+    ),
+    NeedItem(
+      id: 'N-8770',
+      title: 'سلال غذائية',
+      category: 'food',
+      priority: 'medium',
+      required: 9000,
+      collected: 8100,
+      householdRef: 'HH-2029',
+    ),
+    NeedItem(
+      id: 'N-8755',
+      title: 'حقائب مدرسية',
+      category: 'education',
+      priority: 'medium',
+      required: 4800,
+      collected: 1200,
+      householdRef: 'HH-2018',
+    ),
+    NeedItem(
+      id: 'N-8731',
+      title: 'دعم نقدي مؤقت',
+      category: 'cash',
+      priority: 'low',
+      required: 5000,
+      collected: 5000,
+      householdRef: 'HH-2007',
+    ),
+  ];
+
+  static const List<AidRecord> aidRecords = [
+    AidRecord(
+      id: 'A-4401',
+      type: 'food',
+      householdRef: 'HH-2041',
+      value: '12 سلة غذائية',
+      date: '2026-11-28',
+      status: 'delivered',
+      beneficiaries: 5,
+      note: 'تم الاستلام بحضور رب الأسرة وتوثيق الصورة.',
+    ),
+    AidRecord(
+      id: 'A-4390',
+      type: 'cash',
+      householdRef: 'HH-2007',
+      value: '1,500 ج.م',
+      date: '2026-11-25',
+      status: 'inProgress',
+      beneficiaries: 2,
+      note: 'الدفعة الثانية بانتظار تأكيد التحويل.',
+    ),
+    AidRecord(
+      id: 'A-4371',
+      type: 'medical',
+      householdRef: 'HH-2036',
+      value: 'جلسات علاج طبيعي',
+      date: '2026-11-20',
+      status: 'planned',
+      beneficiaries: 1,
+      note: 'تنسيق الموعد مع مركز العلاج.',
+    ),
+    AidRecord(
+      id: 'A-4352',
+      type: 'education',
+      householdRef: 'HH-2018',
+      value: '24 حقيبة مدرسية',
+      date: '2026-11-14',
+      status: 'delivered',
+      beneficiaries: 4,
+      note: 'وُزّعت المستلزمات تحت إشراف الجمعية.',
+    ),
+  ];
+
+  static const List<ModificationRequest> requests = [
+    ModificationRequest(
+      id: 'MR-330',
+      householdRef: 'HH-2018',
+      direction: 'incoming',
+      field: 'عدد أفراد الأسرة',
+      oldValue: '3',
+      newValue: '4',
+      status: 'pending',
+      requester: 'جمعية المستقبل',
+      date: '2026-11-29',
+    ),
+    ModificationRequest(
+      id: 'MR-328',
+      householdRef: 'HH-2036',
+      direction: 'incoming',
+      field: 'رقم التواصل',
+      oldValue: '01•••••080',
+      newValue: '01•••••082',
+      status: 'pending',
+      requester: 'جمعية الرفق بالأسرة',
+      date: '2026-11-27',
+    ),
+    ModificationRequest(
+      id: 'MR-322',
+      householdRef: 'HH-2007',
+      direction: 'sent',
+      field: 'المدينة',
+      oldValue: 'الزقازيق',
+      newValue: 'الشرقية',
+      status: 'approved',
+      requester: 'جمعيتك',
+      date: '2026-11-19',
+    ),
+    ModificationRequest(
+      id: 'MR-318',
+      householdRef: 'HH-2029',
+      direction: 'sent',
+      field: 'ملاحظات الزيارة',
+      oldValue: 'زيارة أولى',
+      newValue: 'زيارة متابعة',
+      status: 'rejected',
+      requester: 'جمعيتك',
+      date: '2026-11-11',
+    ),
+  ];
+
+  static const List<ActivityItem> activities = [
+    ActivityItem(
+      id: 'AC-1',
+      title: 'اعتماد إيصال تبرع',
+      subtitle: 'D-5501 · جمعية الأمل للتنمية',
+      time: 'منذ 20 دقيقة',
+      icon: Icons.receipt_long_outlined,
+    ),
+    ActivityItem(
+      id: 'AC-2',
+      title: 'حالة جديدة قيد المراجعة',
+      subtitle: 'C-1030 · أسرة HH-2036',
+      time: 'منذ ساعتين',
+      icon: Icons.fact_check_outlined,
+    ),
+    ActivityItem(
+      id: 'AC-3',
+      title: 'تم تسليم مساعدة',
+      subtitle: 'A-4401 · 12 سلة غذائية',
+      time: 'أمس',
+      icon: Icons.delivery_dining_outlined,
+    ),
+    ActivityItem(
+      id: 'AC-4',
+      title: 'طلب تعديل وارد',
+      subtitle: 'MR-330 · عدد أفراد الأسرة',
+      time: 'أمس',
+      icon: Icons.edit_note_outlined,
+    ),
+  ];
+
+  static const Map<String, List<ReportDatum>> reportData = {
+    'families': [
+      ReportDatum(label: 'أسيوط', value: 42),
+      ReportDatum(label: 'الجيزة', value: 35),
+      ReportDatum(label: 'المنوفية', value: 28),
+      ReportDatum(label: 'الشرقية', value: 21),
+    ],
+    'aid': [
+      ReportDatum(label: 'غذاء', value: 64),
+      ReportDatum(label: 'علاج', value: 41),
+      ReportDatum(label: 'إيواء', value: 33),
+      ReportDatum(label: 'تعليم', value: 26),
+    ],
+    'needs': [
+      ReportDatum(label: 'مكتمل', value: 48),
+      ReportDatum(label: 'جاري', value: 37),
+      ReportDatum(label: 'مخطط', value: 19),
+    ],
+    'donations': [
+      ReportDatum(label: 'معتمد', value: 72),
+      ReportDatum(label: 'قيد الاعتماد', value: 24),
+      ReportDatum(label: 'مرفوض', value: 6),
+    ],
+  };
+
+  static const List<AppNotification> notifications = [
+    AppNotification(
+      id: 'NT-1',
+      title: 'حالة جديدة تحتاج مراجعة',
+      body: 'C-1030 · مساعدة أسرة بعد حادث',
+      time: 'منذ 10 دقائق',
+      icon: Icons.fact_check_outlined,
+      read: false,
+    ),
+    AppNotification(
+      id: 'NT-2',
+      title: 'طلب تعديل وارد',
+      body: 'MR-330 · تغيير عدد أفراد الأسرة',
+      time: 'منذ ساعة',
+      icon: Icons.edit_note_outlined,
+      read: false,
+    ),
+    AppNotification(
+      id: 'NT-3',
+      title: 'احتياج يقترب من الاكتمال',
+      body: 'N-8770 · سلال غذائية',
+      time: 'أمس',
+      icon: Icons.inventory_2_outlined,
+      read: false,
+    ),
+    AppNotification(
+      id: 'NT-4',
+      title: 'تم اعتماد إيصال تبرع',
+      body: 'D-5490 · 1,000 ج.م',
+      time: 'أمس',
+      icon: Icons.receipt_long_outlined,
+      read: true,
+    ),
+  ];
+}

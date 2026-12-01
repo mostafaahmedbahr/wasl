@@ -24,7 +24,7 @@ class ForgotPasswordView extends StatelessWidget {
       child: BlocListener<ForgotPasswordCubit, ForgotPasswordState>(
         listenWhen: (previous, current) => previous.status != current.status,
         listener: (context, state) {
-          final strings = context.strings;
+          final strings = context.stringsNow;
           if (state.status == ForgotPasswordStatus.success) {
             showWaslToast(context, strings.passwordResetSent);
           } else if (state.status == ForgotPasswordStatus.failure &&
