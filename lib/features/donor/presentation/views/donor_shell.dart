@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/widgets/logout_confirm_dialog.dart';
+import '../../../../core/widgets/wasl_toast.dart';
 import '../../../../core/lang/cubit/lang_cubit.dart';
 import '../../../../core/theme/wasl_colors.dart';
 import '../../../../core/widgets/wasl_logo.dart';
@@ -72,7 +74,13 @@ class DonorShellView extends StatelessWidget {
           IconButton(
             tooltip: context.strings.signOut,
             icon: const Icon(Icons.logout_outlined),
-            onPressed: () => context.read<LoginCubit>().signOut(),
+            onPressed: () async {
+              final confirmed = await showLogoutConfirmDialog(context);
+              if (confirmed && context.mounted) {
+                showWaslToast(context, context.stringsNow.signedOut);
+                context.read<LoginCubit>().signOut();
+              }
+            },
           ),
         ],
       ),

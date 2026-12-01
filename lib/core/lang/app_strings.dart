@@ -40,6 +40,7 @@ class AppStrings {
   String get password => isArabic ? 'كلمة المرور' : 'Password';
   String get signIn => isArabic ? 'دخول' : 'Sign in';
   String get signOut => isArabic ? 'خروج' : 'Sign out';
+  String get signedOut => isArabic ? 'تم تسجيل الخروج' : 'Signed out';
   String get showPassword => isArabic ? 'إظهار كلمة المرور' : 'Show password';
   String get hidePassword => isArabic ? 'إخفاء كلمة المرور' : 'Hide password';
   String get welcome => isArabic ? 'مرحباً' : 'Welcome';
