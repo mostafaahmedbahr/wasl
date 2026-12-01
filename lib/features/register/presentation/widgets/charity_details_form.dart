@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocode/geocode.dart';
@@ -29,6 +32,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
   final _formKey = GlobalKey<FormState>();
   String? _locationMessage;
   bool _locationMessageIsError = false;
+  XFile? _pickedImage;
   RegisterDraft get _draft => widget.draft;
 
   Future<void> _pickImage(RegisterState state) async {
@@ -40,6 +44,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
       imageQuality: 85,
     );
     if (file != null && mounted) {
+      setState(() => _pickedImage = file);
       final cubit = context.read<RegisterCubit>();
       final previousUrl = cubit.state.organizationImageUrl;
       await cubit.uploadOrganizationImage(file);
@@ -137,6 +142,7 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
               ),
               const SizedBox(height: 18),
               _ImagePickerTile(
+                file: _pickedImage,
                 url: state.organizationImageUrl,
                 isLoading: state.status == RegisterStatus.uploadingImage,
                 onTap: () => _pickImage(state),
@@ -253,12 +259,14 @@ class _CharityDetailsFormState extends State<CharityDetailsForm> {
 
 class _ImagePickerTile extends StatelessWidget {
   const _ImagePickerTile({
+    this.file,
     required this.url,
     required this.isLoading,
     required this.onTap,
     required this.strings,
   });
 
+  final XFile? file;
   final String? url;
   final bool isLoading;
   final VoidCallback onTap;
@@ -267,9 +275,39 @@ class _ImagePickerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = strings.organizationImage;
-    final action = url == null
-        ? strings.uploadOrganizationImage
-        : strings.changeOrganizationImage;
+    final hasImage = file != null || url != null;
+    final action = hasImage
+        ? strings.changeOrganizationImage
+        : strings.uploadOrganizationImage;
+
+    Widget preview;
+    if (file != null) {
+      preview = kIsWeb
+          ? Image.network(file!.path, width: 88, height: 88, fit: BoxFit.cover)
+          : Image.file(File(file!.path), width: 88, height: 88, fit: BoxFit.cover);
+    } else if (url != null) {
+      preview = Image.network(
+        url!,
+        width: 88,
+        height: 88,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const Icon(
+          Icons.broken_image_outlined,
+          color: WaslColors.accent,
+        ),
+      );
+    } else {
+      preview = Container(
+        width: 88,
+        height: 88,
+        color: Colors.white.withValues(alpha: 0.06),
+        child: const Icon(
+          Icons.add_photo_alternate_outlined,
+          color: WaslColors.accent,
+          size: 30,
+        ),
+      );
+    }
 
     return InkWell(
       onTap: isLoading ? null : onTap,
@@ -286,27 +324,7 @@ class _ImagePickerTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: url == null
-                  ? Container(
-                      width: 88,
-                      height: 88,
-                      color: Colors.white.withValues(alpha: 0.06),
-                      child: const Icon(
-                        Icons.add_photo_alternate_outlined,
-                        color: WaslColors.accent,
-                        size: 30,
-                      ),
-                    )
-                  : Image.network(
-                      url!,
-                      width: 88,
-                      height: 88,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.broken_image_outlined,
-                        color: WaslColors.accent,
-                      ),
-                    ),
+              child: preview,
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -341,7 +359,7 @@ class _ImagePickerTile extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  if (url != null && !isLoading) ...[
+                  if (hasImage && !isLoading) ...[
                     const SizedBox(height: 4),
                     const Text(
                       '✓',

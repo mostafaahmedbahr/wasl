@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/config/app_config.dart';
-import '../../../../core/di/dependencies.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/theme/wasl_colors.dart';
@@ -40,11 +39,10 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   Widget build(BuildContext context) {
-    final useFirebase = context.read<AuthMode>().useFirebase;
     return BlocProvider<RegisterCubit>(
       create: (_) => RegisterCubit(
         context.read<AuthRepository>(),
-        imageUploader: useFirebase || AppConfig.cloudinaryConfigured
+        imageUploader: AppConfig.cloudinaryConfigured
             ? const CloudinaryService()
             : const DemoOrganizationImageUploader(),
       ),
