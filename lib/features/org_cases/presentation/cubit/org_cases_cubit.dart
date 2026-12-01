@@ -10,11 +10,11 @@ class OrgCasesCubit extends Cubit<OrgCasesState> {
 
   final OrgCasesRepository _repository;
 
-  Future<void> load() async {
+  Future<void> load({String? orgId}) async {
     emit(state.copyWith(status: OrgCasesStatus.loading));
     try {
-      await _repository.fetch();
-      emit(state.copyWith(status: OrgCasesStatus.loaded));
+      final cases = await _repository.fetchCases(orgId: orgId);
+      emit(state.copyWith(status: OrgCasesStatus.loaded, cases: cases));
     } catch (_) {
       emit(state.copyWith(status: OrgCasesStatus.error));
     }

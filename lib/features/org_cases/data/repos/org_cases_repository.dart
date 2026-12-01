@@ -1,3 +1,5 @@
+import '../models/org_case.dart';
+
 abstract interface class OrgCasesRepository {
-  Future<void> fetch();
+  Future<List<OrgCase>> fetchCases({String? orgId});
 }
