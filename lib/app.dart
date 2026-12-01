@@ -95,7 +95,7 @@ class AuthGate extends StatelessWidget {
       return const LoginView();
     }
     final user = state.user!;
-    final isOrg = user.orgRole != null || user.globalRole == GlobalRole.superAdmin;
-    return isOrg ? OrgShell(user: user) : DonorShell(user: user);
+    final isDonor = user.globalRole == GlobalRole.donor;
+    return isDonor ? DonorShell(user: user) : OrgShell(user: user);
   }
 }
