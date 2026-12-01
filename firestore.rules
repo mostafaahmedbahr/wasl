@@ -61,6 +61,20 @@ service cloud.firestore {
     }
 
     // ===== Later phases: deny until their trusted functions ship =====
+    // Client-side case submission (no Cloud Functions in this build). Only
+    // creation is allowed; updates/deletes stay disabled.
+    match /households/{householdId} {
+      allow create: if signedIn();
+      allow read: if signedIn();
+      allow update, delete: if false;
+    }
+
+    match /publicCases/{caseId} {
+      allow create: if signedIn();
+      allow read: if true;
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,15 +1,22 @@
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/lang/app_strings.dart';
+import '../../../../core/services/cloudinary_service.dart';
 import '../../../../core/theme/wasl_colors.dart';
+
 import '../../../login/data/models/sign_up_request.dart';
+import '../../../login/presentation/cubit/login_cubit.dart';
 import '../../../shared/presentation/extensions/ui_context_extension.dart';
 import '../../../shared/presentation/lang/ui_strings.dart';
+import '../../../../core/di/dependencies.dart';
 
 class OrgAddCaseView extends StatefulWidget {
   const OrgAddCaseView({super.key});
@@ -209,14 +216,139 @@ class _OrgAddCaseViewState extends State<OrgAddCaseView> {
     if (!_validateCurrent()) return;
     final ui = context.uiNow;
     setState(() => _submitting = true);
-    // Demo persistence: simulate save.
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
-    setState(() => _submitting = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ui.caseSuccess), backgroundColor: WaslColors.primary),
-    );
-    _resetForm();
+    try {
+      final authMode = context.read<AuthMode>();
+      if (!authMode.useFirebase) {
+        // Demo mode: keep the previous simulated persistence.
+        await Future.delayed(const Duration(milliseconds: 600));
+      } else {
+        final user = context.read<LoginCubit>().state.user;
+        final uid = user?.uid;
+        final orgId = user?.orgId;
+
+        // Optional Cloudinary uploads for the attached documents.
+        String? nationalIdImageUrl;
+        String? nationalIdImagePublicId;
+        final additionalDocUrls = <String>[];
+        final additionalDocPublicIds = <String>[];
+        if (AppConfig.cloudinaryConfigured) {
+          if (_nationalIdImage != null) {
+            final upload = await CloudinaryService().uploadImage(_nationalIdImage!);
+            nationalIdImageUrl = upload.url;
+            nationalIdImagePublicId = upload.publicId;
+          }
+          for (final file in _additionalDocs) {
+            final upload = await CloudinaryService().uploadImage(file);
+            additionalDocUrls.add(upload.url);
+            additionalDocPublicIds.add(upload.publicId);
+          }
+        }
+
+        final phoneDigits = _phone.text.replaceAll(RegExp(r'\D'), '');
+        final phoneLast4 = phoneDigits.length >= 4
+            ? phoneDigits.substring(phoneDigits.length - 4)
+            : '';
+        final phoneMasked = phoneLast4.isEmpty ? '' : '•••••••$phoneLast4';
+
+        String dateOnly(DateTime date) =>
+            '${date.year.toString().padLeft(4, '0')}-'
+            '${date.month.toString().padLeft(2, '0')}-'
+            '${date.day.toString().padLeft(2, '0')}';
+
+        final estimatedCost = double.tryParse(_estimatedCost.text.trim()) ?? 0;
+
+        final householdData = <String, dynamic>{
+          'ownerOrgId': orgId,
+          'status': 'active',
+          'familySize': int.tryParse(_familySize.text.trim()) ?? 0,
+          'childrenCount': int.tryParse(_childrenCount.text.trim()) ?? 0,
+          'workingMembers': int.tryParse(_workingMembers.text.trim()) ?? 0,
+          'monthlyIncome': double.tryParse(_monthlyIncome.text.trim()) ?? 0,
+          'incomeSource': _incomeSource,
+          'address': <String, dynamic>{
+            'governorate': _governorateId,
+            'area': _areaId,
+            'details': _address.text.trim(),
+          },
+          'owner': <String, dynamic>{
+            'fullName': _ownerName.text.trim(),
+            'nationalIdLast4': _nationalId.text.trim().length >= 4
+                ? _nationalId.text.trim().substring(_nationalId.text.trim().length - 4)
+                : null,
+            'nationalIdMasked': _nationalId.text.trim().isEmpty
+                ? null
+                : '••••••••••${_nationalId.text.trim().length >= 4 ? _nationalId.text.trim().substring(_nationalId.text.trim().length - 4) : ''}',
+            'phoneMasked': phoneMasked,
+            'phoneLast4': phoneLast4,
+            'gender': _gender?.backendValue,
+            'dateOfBirth': _dateOfBirth == null ? null : dateOnly(_dateOfBirth!),
+            'maritalStatus': _maritalStatus,
+          },
+          'case': <String, dynamic>{
+            'type': _caseType,
+            'title': _caseTitle.text.trim(),
+            'description': _caseDescription.text.trim(),
+            'needLevel': _needLevel,
+          },
+          'need': <String, dynamic>{
+            'aidType': _aidType,
+            'description': _needDescription.text.trim(),
+            'requiredQuantity':
+                double.tryParse(_requiredQuantity.text.trim()),
+            'estimatedCost': estimatedCost,
+            'additionalNotes': _additionalNotes.text.trim(),
+          },
+          'documents': <String, dynamic>{
+            'nationalIdImage': nationalIdImageUrl,
+            'nationalIdImagePublicId': nationalIdImagePublicId,
+            'additionalDocs': additionalDocUrls,
+            'additionalDocsPublicIds': additionalDocPublicIds,
+          },
+          'createdBy': uid,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        };
+
+        final db = FirebaseFirestore.instance;
+        final householdRef = await db.collection('households').add(householdData);
+
+        final publicCaseData = <String, dynamic>{
+          'needId': householdRef.id,
+          'title': _caseTitle.text.trim(),
+          'category': _caseType,
+          'governorate': _governorateId,
+          'area': _areaId,
+          'requiredAmount': estimatedCost,
+          'collectedAmount': 0,
+          'remainingAmount': estimatedCost,
+          'acceptingDonations': true,
+          'story': _caseDescription.text.trim(),
+          'coverUrl': nationalIdImageUrl,
+          'status': 'published',
+          'publishedAt': FieldValue.serverTimestamp(),
+          'publishedBy': uid,
+          'orgId': orgId,
+          'createdAt': FieldValue.serverTimestamp(),
+        };
+        await db.collection('publicCases').add(publicCaseData);
+      }
+
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ui.caseSuccess), backgroundColor: WaslColors.primary),
+      );
+      _resetForm();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString()),
+          backgroundColor: WaslColors.error,
+        ),
+      );
+    }
   }
 
   void _resetForm() {
