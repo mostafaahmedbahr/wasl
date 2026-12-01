@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -224,23 +225,36 @@ class _OrgAddCaseViewState extends State<OrgAddCaseView> {
       } else {
         final user = context.read<LoginCubit>().state.user;
         final uid = user?.uid;
-        final orgId = user?.orgId;
+        // Fall back to the user's uid when no org claim is present, so cases
+        // created in Firebase mode are still owned and visible to their creator.
+        final orgId = user?.orgId ?? uid;
 
-        // Optional Cloudinary uploads for the attached documents.
+        // Upload attached documents. Prefer Cloudinary when configured; otherwise
+        // fall back to embedding the bytes as a data URL so they still persist
+        // in Firestore instead of being dropped.
         String? nationalIdImageUrl;
         String? nationalIdImagePublicId;
         final additionalDocUrls = <String>[];
         final additionalDocPublicIds = <String>[];
-        if (AppConfig.cloudinaryConfigured) {
-          if (_nationalIdImage != null) {
+        if (_nationalIdImage != null) {
+          if (AppConfig.cloudinaryConfigured) {
             final upload = await CloudinaryService().uploadImage(_nationalIdImage!);
             nationalIdImageUrl = upload.url;
             nationalIdImagePublicId = upload.publicId;
+          } else {
+            final bytes = await _nationalIdImage!.readAsBytes();
+            nationalIdImageUrl =
+                'data:image/jpeg;base64,${base64Encode(bytes)}';
           }
-          for (final file in _additionalDocs) {
+        }
+        for (final file in _additionalDocs) {
+          if (AppConfig.cloudinaryConfigured) {
             final upload = await CloudinaryService().uploadImage(file);
             additionalDocUrls.add(upload.url);
             additionalDocPublicIds.add(upload.publicId);
+          } else {
+            final bytes = await file.readAsBytes();
+            additionalDocUrls.add('data:image/jpeg;base64,${base64Encode(bytes)}');
           }
         }
 
@@ -256,6 +270,37 @@ class _OrgAddCaseViewState extends State<OrgAddCaseView> {
             '${date.day.toString().padLeft(2, '0')}';
 
         final estimatedCost = double.tryParse(_estimatedCost.text.trim()) ?? 0;
+
+        // Arabic labels for stored choice values (for clarity in Firebase).
+        String labelFor(List<_Option> options, String? id) {
+          if (id == null) return '';
+          for (final o in options) {
+            if (o.id == id) return o.ar;
+          }
+          return id;
+        }
+
+        final needLevelLabel = switch (_needLevel) {
+          'urgent' => 'عاجلة',
+          'medium' => 'متوسطة',
+          'normal' => 'عادية',
+          _ => _needLevel ?? '',
+        };
+        final maritalStatusLabel = switch (_maritalStatus) {
+          'married' => 'متزوج',
+          'single' => 'أعزب',
+          'widowed' => 'أرمل',
+          'divorced' => 'مطلق',
+          _ => _maritalStatus ?? '',
+        };
+        final genderLabel = _gender == Gender.male ? 'ذكر' : (_gender == Gender.female ? 'أنثى' : '');
+        final governorateLabel = labelFor(_governorates, _governorateId);
+        final areaLabel = _governorateId == null
+            ? ''
+            : labelFor(_areasByGovernorate[_governorateId] ?? const <_Option>[], _areaId);
+        final caseTypeLabel = labelFor(_caseTypes, _caseType);
+        final aidTypeLabel = labelFor(_aidTypes, _aidType);
+        final incomeSourceLabel = labelFor(_incomeSources, _incomeSource);
 
         final householdData = <String, dynamic>{
           'ownerOrgId': orgId,
@@ -304,6 +349,16 @@ class _OrgAddCaseViewState extends State<OrgAddCaseView> {
             'additionalDocs': additionalDocUrls,
             'additionalDocsPublicIds': additionalDocPublicIds,
           },
+          'labels': <String, dynamic>{
+            'gender': genderLabel,
+            'maritalStatus': maritalStatusLabel,
+            'governorate': governorateLabel,
+            'area': areaLabel,
+            'caseType': caseTypeLabel,
+            'aidType': aidTypeLabel,
+            'incomeSource': incomeSourceLabel,
+            'needLevel': needLevelLabel,
+          },
           'createdBy': uid,
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
@@ -316,8 +371,13 @@ class _OrgAddCaseViewState extends State<OrgAddCaseView> {
           'needId': householdRef.id,
           'title': _caseTitle.text.trim(),
           'category': _caseType,
+          'categoryLabel': caseTypeLabel,
           'governorate': _governorateId,
+          'governorateLabel': governorateLabel,
           'area': _areaId,
+          'areaLabel': areaLabel,
+          'needLevel': _needLevel,
+          'needLevelLabel': needLevelLabel,
           'requiredAmount': estimatedCost,
           'collectedAmount': 0,
           'remainingAmount': estimatedCost,

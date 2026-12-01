@@ -24,7 +24,7 @@ class OrgCasesView extends StatelessWidget {
         final repo = authMode.useFirebase
             ? FirebaseOrgCasesRepository(FirebaseFirestore.instance)
             : InMemoryOrgCasesRepository();
-        return OrgCasesCubit(repo)..load(orgId: user?.orgId);
+        return OrgCasesCubit(repo)..load(orgId: user?.orgId ?? user?.uid);
       },
       child: const _OrgCasesViewBody(),
     );
