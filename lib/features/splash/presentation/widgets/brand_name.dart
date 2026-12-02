@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/wasl_colors.dart';
 
 class BrandName extends StatelessWidget {
-  const BrandName({super.key,
+  const BrandName({
+    super.key,
     required this.name,
     required this.scale,
     required this.letterSpacing,

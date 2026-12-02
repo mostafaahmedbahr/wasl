@@ -1,11 +1,11 @@
 import 'dart:async';
+
 import '../../../../common_imports.dart';
-import '../widgets/brand_name.dart';
-import '../widgets/splash_ambient_glows.dart';
+import '../widgets/splash_background.dart';
 import '../widgets/splash_brand_mark.dart';
 import '../widgets/splash_loading_indicator.dart';
+import '../widgets/splash_wordmark.dart';
 import '../widgets/splash_motion.dart';
-import '../widgets/tag_line.dart';
 
 /// Premium branded launch screen.
 ///
@@ -82,99 +82,56 @@ class _SplashViewState extends State<SplashView>
         builder: (context, _) {
           final progress = _controller!.value;
 
-          return DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF06110C),
-                  Color(0xFF0C2A1D),
-                  Color(0xFF05100B),
-                ],
-              ),
-            ),
-            child: Stack(
-              children: [
-                SplashAmbientGlows(progress: progress),
-                SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 28 * scale,
-                        vertical: 24,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SplashBrandMark(progress: progress, scale: scale),
-                          SizedBox(height: 26 * scale),
-                          SplashFadeSlide(
-                            progress: splashWindow(progress, 0.16, 0.56),
-                            child: Text(
-                              'W A S L',
-                              style: TextStyle(
-                                color: WaslColors.accent.withValues(
-                                  alpha: 0.75,
-                                ),
-                                fontSize: 10 * scale,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 3.5,
-                              ),
+          return Stack(
+            children: [
+              SplashBackground(progress: progress),
+              SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 28 * scale,
+                      vertical: 24,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SplashBrandMark(progress: progress, scale: scale),
+                        SizedBox(height: 26 * scale),
+                        SplashWordmark(
+                          progress: progress,
+                          scale: scale,
+                          name: strings.appName,
+                          tagline: strings.tagline,
+                          letterSpacing: strings.isArabic ? 0 : 5,
+                        ),
+                        SizedBox(height: 38 * scale),
+                        SplashLoadingIndicator(
+                          progress: progress,
+                          label: strings.splashLoading,
+                          scale: scale,
+                        ),
+                        SizedBox(height: 34 * scale),
+                        Opacity(
+                          opacity: splashWindow(progress, 0.7, 1),
+                          child: Text(
+                            '${AppConfig.appName}  ·  v1.0.0',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.34),
+                              fontSize: 10 * scale,
+                              letterSpacing: 0.6,
                             ),
                           ),
-                          SizedBox(height: 8 * scale),
-                          SplashFadeSlide(
-                            progress: splashWindow(progress, 0.22, 0.62),
-                            child: BrandName(
-                              name: strings.appName,
-                              scale: scale,
-                              letterSpacing: strings.isArabic ? 0 : 5,
-                            ),
-                          ),
-                          SizedBox(height: 12 * scale),
-                          SplashFadeSlide(
-                            progress: splashWindow(progress, 0.36, 0.74),
-                            child: Tagline(
-                              text: strings.tagline,
-                              scale: scale,
-                            ),
-                          ),
-                          SizedBox(height: 38 * scale),
-                          SplashFadeSlide(
-                            progress: splashWindow(progress, 0.48, 0.82),
-                            child: SplashLoadingIndicator(
-                              progress: progress,
-                              label: strings.splashLoading,
-                              scale: scale,
-                            ),
-                          ),
-                          SizedBox(height: 34 * scale),
-                          Opacity(
-                            opacity: splashWindow(progress, 0.7, 1),
-                            child: Text(
-                              '${AppConfig.appName}  ·  v1.0.0',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.34),
-                                fontSize: 10 * scale,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 }
-
-
-

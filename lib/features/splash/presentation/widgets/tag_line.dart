@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wasl/features/splash/presentation/widgets/splash_motion.dart';
+import 'splash_motion.dart';
 
 class Tagline extends StatelessWidget {
   const Tagline({super.key, required this.text, required this.scale});
