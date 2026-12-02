@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
-import '../../../../core/theme/wasl_colors.dart';
+import '../widgets/onboarding_actions.dart';
 import '../widgets/onboarding_background.dart';
+import '../widgets/onboarding_header.dart';
 import '../widgets/onboarding_indicator.dart';
 import '../widgets/slide_giving.dart';
 import '../widgets/slide_impact.dart';
@@ -48,7 +48,6 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
     final isLast = _pageIndex == _slides.length - 1;
 
     return Scaffold(
@@ -58,36 +57,7 @@ class _OnboardingViewState extends State<OnboardingView> {
           SafeArea(
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        'W A S L',
-                        style: TextStyle(
-                          color: WaslColors.accent.withValues(alpha: 0.75),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 3,
-                        ),
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: _finish,
-                        child: Text(
-                          strings.onboardingSkip,
-                          style: const TextStyle(
-                            color: Color(0xFFD7E3D6),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                OnboardingHeader(onSkip: _finish),
                 Expanded(
                   child: PageView(
                     controller: _controller,
@@ -97,39 +67,12 @@ class _OnboardingViewState extends State<OnboardingView> {
                   ),
                 ),
                 OnboardingIndicator(index: _pageIndex, count: _slides.length),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 26),
-                  child: Row(
-                    children: [
-                      if (_pageIndex > 0)
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(96, 54),
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.28),
-                            ),
-                            foregroundColor: const Color(0xFFFFF7E4),
-                          ),
-                          onPressed: () => _goTo(_pageIndex - 1),
-                          child: Text(strings.back),
-                        ),
-                      const Spacer(),
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(140, 54),
-                          backgroundColor: WaslColors.accent,
-                          foregroundColor: const Color(0xFF0A1C12),
-                        ),
-                        onPressed: () =>
-                            isLast ? _finish() : _goTo(_pageIndex + 1),
-                        child: Text(
-                          isLast
-                              ? strings.onboardingGetStarted
-                              : strings.onboardingNext,
-                        ),
-                      ),
-                    ],
-                  ),
+                OnboardingActions(
+                  canGoBack: _pageIndex > 0,
+                  isLast: isLast,
+                  onBack: () => _goTo(_pageIndex - 1),
+                  onAdvance: () => _goTo(_pageIndex + 1),
+                  onFinish: _finish,
                 ),
               ],
             ),
