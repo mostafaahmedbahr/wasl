@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-
 import 'core/config/app_config.dart';
 import 'core/di/dependencies.dart';
 import 'core/lang/cubit/lang_cubit.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/wasl_theme.dart';
-import 'core/services/permissions.dart';
+import 'core/theme/wasl_colors.dart';
 import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
 import 'features/login/presentation/views/login_view.dart';
@@ -50,7 +49,6 @@ class WaslAppView extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.watch<LangCubit>().state;
     final themeMode = context.watch<ThemeCubit>().state.mode;
-
     return MaterialApp(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
@@ -92,10 +90,13 @@ class AuthGate extends StatelessWidget {
     if (!state.isAuthenticated) {
       return const LoginView();
     }
-    final user = state.user!;
-    final isDonor = user.globalRole == GlobalRole.donor;
-    return Text(",z");
-    // return   OrgShell(user: user);
-    // return isDonor ? DonorShell(user: user) : OrgShell(user: user);
+
+    // The donor/org workspace shells land in their own feature slices.
+    // Until they mount, keep an authenticated user on the dark auth canvas
+    // instead of rendering an empty/black surface.
+    return Scaffold(
+      backgroundColor: WaslColors.authBackground,
+      body: const SizedBox.shrink(),
+    );
   }
 }

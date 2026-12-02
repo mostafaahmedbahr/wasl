@@ -28,6 +28,7 @@ class AuthBackdrop extends StatelessWidget {
         ),
       ),
       child: Stack(
+        fit: StackFit.passthrough,
         children: [
           const Positioned.fill(child: _Orbits()),
           const Positioned(

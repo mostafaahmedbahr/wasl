@@ -24,6 +24,8 @@ class _LoginFormState extends State<LoginForm> {
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
 
+  static final RegExp _emailRegExp = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
   @override
   void initState() {
     super.initState();
@@ -45,7 +47,7 @@ class _LoginFormState extends State<LoginForm> {
   String? _emailError(String? value) {
     final email = (value ?? '').trim();
     if (email.isEmpty) return context.strings.requiredEmail;
-    if (!email.contains('@')) return context.strings.invalidEmail;
+    if (!_emailRegExp.hasMatch(email)) return context.strings.invalidEmail;
     return null;
   }
 

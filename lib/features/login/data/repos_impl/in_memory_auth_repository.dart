@@ -42,7 +42,7 @@ class InMemoryAuthRepository implements AuthRepository {
   }
 
   /// Locally stored profile snapshots. Phone numbers are already masked here.
-  final Map<String, Map<String, dynamic>> registeredProfiles =
+  final Map<String, Map<String, dynamic>> _registeredProfiles =
       <String, Map<String, dynamic>>{};
 
   static final Map<String, DemoAccount> _accounts = {
@@ -210,7 +210,7 @@ class InMemoryAuthRepository implements AuthRepository {
 
     final uid = 'demo-user-${_registered.length + 1}';
     final now = DateTime.now();
-    registeredProfiles[normalized] = <String, dynamic>{
+    _registeredProfiles[normalized] = <String, dynamic>{
       'user': request.toUserDocument(uid: uid, now: now),
       if (!request.isDonor)
         'organization': request.toOrganizationDocument(
