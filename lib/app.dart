@@ -12,8 +12,7 @@ import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
 import 'features/login/presentation/views/login_view.dart';
 import 'features/onboarding/presentation/views/onboarding_view.dart';
-import 'features/organization/presentation/views/org_shell.dart';
-import 'features/splash/presentation/views/splash_view.dart';
+ import 'features/splash/presentation/views/splash_view.dart';
 
 /// App shell: splash → onboarding → auth gate → donor or organization layout.
 class WaslApp extends StatelessWidget {
@@ -95,7 +94,8 @@ class AuthGate extends StatelessWidget {
     }
     final user = state.user!;
     final isDonor = user.globalRole == GlobalRole.donor;
-    return   OrgShell(user: user);
+    return Text(",z");
+    // return   OrgShell(user: user);
     // return isDonor ? DonorShell(user: user) : OrgShell(user: user);
   }
 }

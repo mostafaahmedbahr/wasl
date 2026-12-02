@@ -6,9 +6,7 @@ import '../../../../core/theme/wasl_colors.dart';
 import '../../../../core/widgets/auth_backdrop.dart';
 import '../../../../core/widgets/auth_card.dart';
 import '../../../../core/widgets/wasl_logo.dart';
-import '../../../forgot_password/presentation/views/forgot_password_view.dart';
-import '../../../register/presentation/views/register_view.dart';
-import '../widgets/login_form.dart';
+ import '../widgets/login_form.dart';
 
 /// Premium sign-in surface, shared visual language with splash/onboarding.
 class LoginView extends StatelessWidget {
@@ -298,23 +296,23 @@ class _LoginPanel extends StatelessWidget {
           const SizedBox(height: 26),
           const LoginForm(),
           const SizedBox(height: 12),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ForgotPasswordView(),
-                ),
-              ),
-              child: Text(
-                copy.forgotPassword,
-                style: const TextStyle(
-                  color: WaslColors.accent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
+          // Align(
+          //   alignment: AlignmentDirectional.centerEnd,
+          //   child: TextButton(
+          //     onPressed: () => Navigator.of(context).push(
+          //       MaterialPageRoute<void>(
+          //         builder: (_) => const ForgotPasswordView(),
+          //       ),
+          //     ),
+          //     child: Text(
+          //       copy.forgotPassword,
+          //       style: const TextStyle(
+          //         color: WaslColors.accent,
+          //         fontWeight: FontWeight.w700,
+          //       ),
+          //     ),
+          //   ),
+          // ),
           const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -326,18 +324,18 @@ class _LoginPanel extends StatelessWidget {
                   fontSize: 12.5,
                 ),
               ),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const RegisterView()),
-                ),
-                child: Text(
-                  copy.createAccount,
-                  style: const TextStyle(
-                    color: WaslColors.accent,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
+              // TextButton(
+              //   onPressed: () => Navigator.of(context).push(
+              //     MaterialPageRoute<void>(builder: (_) => const RegisterView()),
+              //   ),
+              //   child: Text(
+              //     copy.createAccount,
+              //     style: const TextStyle(
+              //       color: WaslColors.accent,
+              //       fontWeight: FontWeight.w800,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         ],
