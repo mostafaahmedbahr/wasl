@@ -20,4 +20,5 @@ abstract final class AppColors {
   static const Color onSplash = Color(0xFFFFF7E4);
   static const Color onSplashMuted = Color(0xB3D7E3D6);
   static const Color onSplashError = Color(0xFFFFB4AB);
+  static const Color onAccent = Color(0xFF0A1C12);
 }

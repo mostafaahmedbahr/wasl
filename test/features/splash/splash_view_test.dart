@@ -2,16 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/app.dart';
 
 void main() {
-  testWidgets('splash renders the brand and settles on screen', (tester) async {
+  testWidgets('splash hands off to the onboarding carousel', (tester) async {
     await tester.pumpWidget(const WaslApp());
     await tester.pump();
 
     expect(find.text('وصل'), findsOneWidget);
-    expect(find.textContaining('جارٍ تجهيز وصل'), findsOneWidget);
+    expect(find.text('منصة واحدة تجمع الخير'), findsNothing);
 
-    // No next screen is configured yet, so the splash stays mounted after the
-    // intro and the bootstrap timer completes.
     await tester.pump(const Duration(milliseconds: 2600));
-    expect(find.text('وصل'), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('منصة واحدة تجمع الخير'), findsOneWidget);
   });
 }

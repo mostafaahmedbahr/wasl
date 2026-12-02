@@ -7,6 +7,7 @@ import 'core/lang/app_strings.dart';
 import 'core/lang/cubit/lang_cubit.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/cubit/theme_cubit.dart';
+import 'features/onboarding/presentation/views/onboarding_view.dart';
 import 'features/splash/presentation/views/splash_view.dart';
 
 /// App shell. Screens are added as their features come online.
@@ -50,7 +51,7 @@ class _WaslAppView extends StatelessWidget {
         textDirection: lang.direction,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const SplashView(),
+      home: SplashView(nextBuilder: (_) => const OnboardingView()),
     );
   }
 }
