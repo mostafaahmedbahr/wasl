@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+
+/// WASL brand tokens and the dark canvas used by the splash screen.
+abstract final class AppColors {
+  // Brand palette.
+  static const Color primary = Color(0xFF2E7D32);
+  static const Color secondary = Color(0xFFA5C66B);
+  static const Color accent = Color(0xFFD4AF37);
+  static const Color background = Color(0xFFF8F7F1);
+  static const Color surface = Colors.white;
+  static const Color text = Color(0xFF252D2A);
+  static const Color muted = Color(0xFF6B756F);
+  static const Color border = Color(0xFFE2E6DF);
+  static const Color error = Color(0xFFB3261E);
+
+  // Deep emerald canvas reserved for launch and authentication surfaces.
+  static const Color splashTop = Color(0xFF06110C);
+  static const Color splashMiddle = Color(0xFF0C2A1D);
+  static const Color splashBottom = Color(0xFF05100B);
+  static const Color onSplash = Color(0xFFFFF7E4);
+  static const Color onSplashMuted = Color(0xB3D7E3D6);
+  static const Color onSplashError = Color(0xFFFFB4AB);
+}
