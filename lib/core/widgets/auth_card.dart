@@ -13,7 +13,7 @@ class AuthCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 26),
       decoration: BoxDecoration(
-        color: const Color(0xF20B1D15),
+        color: WaslColors.authSurface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: WaslColors.accent.withValues(alpha: 0.24)),
         boxShadow: const [

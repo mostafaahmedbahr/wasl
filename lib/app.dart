@@ -8,7 +8,6 @@ import 'core/lang/cubit/lang_cubit.dart';
 import 'core/theme/cubit/theme_cubit.dart';
 import 'core/theme/wasl_theme.dart';
 import 'core/services/permissions.dart';
-import 'features/donor/presentation/views/donor_shell.dart';
 import 'features/login/data/repos/auth_repository.dart';
 import 'features/login/presentation/cubit/login_cubit.dart';
 import 'features/login/presentation/views/login_view.dart';
@@ -96,6 +95,7 @@ class AuthGate extends StatelessWidget {
     }
     final user = state.user!;
     final isDonor = user.globalRole == GlobalRole.donor;
-    return isDonor ? DonorShell(user: user) : OrgShell(user: user);
+    return   OrgShell(user: user);
+    // return isDonor ? DonorShell(user: user) : OrgShell(user: user);
   }
 }

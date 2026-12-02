@@ -37,6 +37,8 @@ class AppStrings {
       ? 'أدخل بيانات حسابك للمتابعة إلى منصة وصل.'
       : 'Enter your account details to continue to WASL.';
   String get email => isArabic ? 'البريد الإلكتروني' : 'Email';
+  String get requiredEmail =>
+      isArabic ? 'البريد الإلكتروني مطلوب' : 'Email is required';
   String get password => isArabic ? 'كلمة المرور' : 'Password';
   String get signIn => isArabic ? 'دخول' : 'Sign in';
   String get signOut => isArabic ? 'خروج' : 'Sign out';

@@ -19,7 +19,7 @@ class LoginView extends StatelessWidget {
     final strings = context.strings;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF04100B),
+      backgroundColor: WaslColors.authBackground,
       body: AuthBackdrop(
         child: SafeArea(
           child: LayoutBuilder(
@@ -62,7 +62,7 @@ class LoginView extends StatelessWidget {
                       const SizedBox(height: 34),
                       _Hero(strings: strings),
                       const SizedBox(height: 28),
-                      const _LoginPanel(),
+                      _LoginPanel(strings: strings),
                       const SizedBox(height: 24),
                       const _Tagline(),
                     ],
@@ -112,7 +112,7 @@ class _BrandBar extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               strings.tagline,
-              style: const TextStyle(color: Color(0xB3D7E3D6), fontSize: 11),
+              style: TextStyle(color: WaslColors.authTextMuted, fontSize: 11),
             ),
           ],
         ),
@@ -162,7 +162,7 @@ class _Hero extends StatelessWidget {
         Text(
           strings.authWelcome,
           style: const TextStyle(
-            color: Color(0xFFFFF7E4),
+            color: WaslColors.authText,
             fontSize: 30,
             fontWeight: FontWeight.w800,
             height: 1.2,
@@ -264,13 +264,13 @@ class _ArtCard extends StatelessWidget {
 }
 
 class _LoginPanel extends StatelessWidget {
-  const _LoginPanel({this.strings});
+  const _LoginPanel({required this.strings});
 
-  final AppStrings? strings;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final copy = strings ?? context.strings;
+    final copy = strings;
 
     return AuthCard(
       child: Column(
@@ -280,7 +280,7 @@ class _LoginPanel extends StatelessWidget {
             copy.loginTitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Color(0xFFFFF7E4),
+              color: WaslColors.authText,
               fontSize: 22,
               fontWeight: FontWeight.w800,
             ),
@@ -328,9 +328,7 @@ class _LoginPanel extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const RegisterView(),
-                  ),
+                  MaterialPageRoute<void>(builder: (_) => const RegisterView()),
                 ),
                 child: Text(
                   copy.createAccount,

@@ -20,7 +20,11 @@ class AuthBackdrop extends StatelessWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF04100B), Color(0xFF0B2519), Color(0xFF05130D)],
+          colors: [
+            WaslColors.authBackground,
+            const Color(0xFF0B2519),
+            const Color(0xFF05130D),
+          ],
         ),
       ),
       child: Stack(

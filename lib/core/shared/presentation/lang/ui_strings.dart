@@ -86,4 +86,18 @@ class UiStrings {
   String get caseInvalidPhone => _t('أدخل رقم هاتف صحيح', 'Enter a valid phone number');
   String get caseRequiredImage => _t('صورة بطاقة الرقم القومي مطلوبة', 'National ID image is required');
   String get caseMaxFilesError => _t('لا يمكن اختيار أكثر من ٣ ملفات', 'Cannot select more than 3 files');
+
+  // Case details
+  String get caseDetailsTitle => _t('تفاصيل الحالة', 'Case details');
+  String get caseLocation => _t('الموقع', 'Location');
+  String get caseStory => _t('قصة الحالة', 'Case story');
+  String get caseProgress => _t('التقدم', 'Progress');
+  String get caseRequired => _t('المطلوب', 'Required');
+  String get caseCollected => _t('المُجمَّع', 'Collected');
+  String get caseRemaining => _t('المتبقي', 'Remaining');
+  String get caseAcceptingDonations => _t('يقبل التبرعات', 'Accepting donations');
+  String get caseClosedForDonations => _t('مغلق للتبرعات', 'Closed for donations');
+  String get caseDonateNow => _t('تبرع الآن', 'Donate now');
+  String get caseNoStory => _t('لا يوجد وصف متاح', 'No description available');
+  String get casePublishedAt => _t('تاريخ النشر', 'Published');
 }

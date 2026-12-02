@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../theme/wasl_colors.dart';
 
 /// Input styled for the dark authentication surfaces.
+///
+/// Validates live (after the first user interaction) and forwards the keyboard
+/// action to the next field so the auth flows can move forward field by field.
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
     required this.controller,
@@ -17,6 +20,9 @@ class AuthTextField extends StatelessWidget {
     this.textInputAction,
     this.readOnly = false,
     this.onTap,
+    this.focusNode,
+    this.onFieldSubmitted,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
     super.key,
   });
 
@@ -32,6 +38,9 @@ class AuthTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final bool readOnly;
   final VoidCallback? onTap;
+  final FocusNode? focusNode;
+  final ValueChanged<String>? onFieldSubmitted;
+  final AutovalidateMode autovalidateMode;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +54,11 @@ class AuthTextField extends StatelessWidget {
       onTap: onTap,
       validator: validator,
       onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted == null
+          ? null
+          : (value) => onFieldSubmitted!(value),
+      focusNode: focusNode,
+      autovalidateMode: autovalidateMode,
       style: const TextStyle(color: Color(0xFFFFF7E4), fontSize: 15),
       decoration: InputDecoration(
         labelText: label,

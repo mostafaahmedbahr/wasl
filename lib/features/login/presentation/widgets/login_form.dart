@@ -8,6 +8,8 @@ import '../../../../core/widgets/wasl_toast.dart';
 import '../cubit/login_cubit.dart';
 import '../states/login_state.dart';
 
+/// Email + password sign-in card. Validation is live per field and the
+/// keyboard/submit actions move the user forward through the fields.
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
 
@@ -17,6 +19,8 @@ class LoginForm extends StatefulWidget {
 
 class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
 
@@ -31,9 +35,43 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   void dispose() {
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  String? _emailError(String? value) {
+    final email = (value ?? '').trim();
+    if (email.isEmpty) return context.strings.requiredEmail;
+    if (!email.contains('@')) return context.strings.invalidEmail;
+    return null;
+  }
+
+  String? _passwordError(String? value) =>
+      (value ?? '').isEmpty ? context.strings.requiredPassword : null;
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) {
+      _focusFirstInvalid();
+      return;
+    }
+    final cubit = context.read<LoginCubit>();
+    cubit.submit(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+  }
+
+  void _focusFirstInvalid() {
+    if (_emailError(_emailController.text) != null) {
+      _emailFocusNode.requestFocus();
+      return;
+    }
+    if (_passwordError(_passwordController.text) != null) {
+      _passwordFocusNode.requestFocus();
+    }
   }
 
   @override
@@ -67,10 +105,11 @@ class _LoginFormState extends State<LoginForm> {
               icon: Icons.email_outlined,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              validator: (value) => value == null || !value.contains('@')
-                  ? strings.invalidEmail
-                  : null,
+              focusNode: _emailFocusNode,
+              textInputAction: TextInputAction.next,
+              onFieldSubmitted: (_) => _passwordFocusNode.requestFocus(),
               onChanged: cubit.emailChanged,
+              validator: _emailError,
             ),
             const SizedBox(height: 16),
             AuthTextField(
@@ -79,9 +118,10 @@ class _LoginFormState extends State<LoginForm> {
               icon: Icons.lock_outlined,
               obscureText: state.obscurePassword,
               autofillHints: const [AutofillHints.password],
-              validator: (value) => value == null || value.isEmpty
-                  ? strings.requiredPassword
-                  : null,
+              focusNode: _passwordFocusNode,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              validator: _passwordError,
               suffix: IconButton(
                 tooltip: state.obscurePassword
                     ? strings.showPassword
@@ -100,13 +140,7 @@ class _LoginFormState extends State<LoginForm> {
             AuthButton(
               label: strings.signIn,
               isLoading: state.isLoading,
-              onPressed: () {
-                if (!_formKey.currentState!.validate()) return;
-                cubit.submit(
-                  email: _emailController.text,
-                  password: _passwordController.text,
-                );
-              },
+              onPressed: _submit,
             ),
           ],
         ),
