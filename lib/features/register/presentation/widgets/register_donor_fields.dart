@@ -8,6 +8,7 @@ import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
+import 'package:wasl/core/widgets/app_selectable_chip.dart';
 import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
 import 'package:wasl/features/register/presentation/states/register_form_state.dart';
@@ -122,14 +123,18 @@ class _GenderField extends StatelessWidget {
             SizedBox(height: 8.sp),
             Wrap(
               spacing: 8.r,
+              runSpacing: 8.r,
               children: [
                 for (final gender in Gender.values)
-                  _choiceChip(
+                  AppSelectableChip(
                     label: gender == Gender.male
                         ? strings.authMale
                         : strings.authFemale,
+                    icon: gender == Gender.male
+                        ? Icons.male_rounded
+                        : Icons.female_rounded,
                     selected: field.value == gender,
-                    onSelected: () {
+                    onTap: () {
                       field.didChange(gender);
                       onSelect(gender);
                     },
@@ -151,31 +156,6 @@ class _GenderField extends StatelessWidget {
       },
     );
   }
-
-  Widget _choiceChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onSelected,
-  }) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onSelected(),
-      backgroundColor: Colors.white.withValues(alpha: 0.04),
-      selectedColor: AppColors.accent,
-      side: BorderSide(
-        color: selected
-            ? AppColors.accent
-            : Colors.white.withValues(alpha: 0.12),
-      ),
-      labelStyle: TextStyle(
-        color: selected ? AppColors.onAccent : AppColors.onSplashMuted,
-        fontSize: 13.sp,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
 }
 
 class _InterestsField extends StatelessWidget {
@@ -183,6 +163,16 @@ class _InterestsField extends StatelessWidget {
 
   final RegisterFormState selections;
   final RegisterFormCubit cubit;
+
+  Widget _interestChip(String id, String label) {
+    final selected = selections.interests.contains(id);
+    return AppSelectableChip(
+      label: label,
+      selected: selected,
+      fontSize: 12.5,
+      onTap: () => cubit.toggleInterest(id, selected: !selected),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,39 +202,10 @@ class _InterestsField extends StatelessWidget {
           runSpacing: 8.r,
           children: [
             for (final option in RegistrationCatalog.aidTypes)
-              _interestChip(
-                label: option.label(strings.isArabic),
-                selected: selections.interests.contains(option.id),
-                onSelected: (selected) =>
-                    cubit.toggleInterest(option.id, selected: selected),
-              ),
+              _interestChip(option.id, option.label(strings.isArabic)),
           ],
         ),
       ],
-    );
-  }
-
-  Widget _interestChip({
-    required String label,
-    required bool selected,
-    required ValueChanged<bool> onSelected,
-  }) {
-    return FilterChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: onSelected,
-      backgroundColor: Colors.white.withValues(alpha: 0.04),
-      selectedColor: AppColors.accent,
-      side: BorderSide(
-        color: selected
-            ? AppColors.accent
-            : Colors.white.withValues(alpha: 0.12),
-      ),
-      labelStyle: TextStyle(
-        color: selected ? AppColors.onAccent : AppColors.onSplashMuted,
-        fontSize: 12.5.sp,
-      ),
     );
   }
 }
