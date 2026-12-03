@@ -103,8 +103,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Registered charity lands on the shell with the operations-focused nav.
-    expect(find.text('تسجيل الخروج'), findsOneWidget);
     expect(find.text('التقارير'), findsOneWidget);
+    await tester.tap(find.text('المزيد'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('تسجيل الخروج'), 300);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
     expect(repository.lastDraft?.isCharity, isTrue);
     expect(repository.lastDraft?.organizationNameAr, 'جمعية الخير');
     expect(repository.lastDraft?.organizationWebsiteUrl, 'https://alkhair.org');

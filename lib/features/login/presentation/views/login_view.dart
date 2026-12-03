@@ -112,8 +112,10 @@ class _LoginScreenState extends State<_LoginScreen> {
     // Signed-in accounts land on the WASL shell; its bottom nav items are
     // driven by the account type until each tab ships its own feature.
     return BottomNavView(
-      accountType: state.user!.accountType,
+      user: state.user!,
       onSignOut: context.read<LoginCubit>().signOut,
+      isSigningOut: state.isSigningOut,
+      signOutErrorCode: state.errorCode,
     );
   }
 

@@ -444,6 +444,10 @@ abstract final class RegistrationCatalog {
   static List<CatalogOption> areasFor(String? governorateId) =>
       areasByGovernorate[governorateId] ?? const <CatalogOption>[];
 
+  /// Localized donation-interest label for a stored ID.
+  static String aidTypeLabel(String? id, bool isArabic) =>
+      _labelFor(aidTypes, id, isArabic);
+
   /// Localized bank label for a stored ID.
   static String bankLabel(String? id, bool isArabic) =>
       _labelFor(banks, id, isArabic);

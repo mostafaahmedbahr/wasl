@@ -7,6 +7,7 @@ import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
+import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
@@ -94,8 +95,11 @@ Widget authTestApp(Widget child, {FakeAuthRepository? repositories}) {
       RepositoryProvider<RegisterRepository>.value(value: fake),
       RepositoryProvider<ResetPasswordRepository>.value(value: fake),
     ],
-    child: BlocProvider(
-      create: (_) => LangCubit(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider<LangCubit>(create: (_) => LangCubit()),
+        BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+      ],
       child: MaterialApp(
         locale: const Locale('ar'),
         supportedLocales: AppStrings.supportedLocales,

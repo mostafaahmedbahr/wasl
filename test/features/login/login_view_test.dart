@@ -28,6 +28,10 @@ void main() {
     // Signed-in donor accounts land on the shell with the giving-focused nav.
     expect(find.text('المزيد'), findsOneWidget);
     expect(find.text('التبرعات'), findsOneWidget);
+
+    await tester.tap(find.text('المزيد'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('تسجيل الخروج'), 300);
     expect(find.text('تسجيل الخروج'), findsOneWidget);
   });
 

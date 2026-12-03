@@ -140,8 +140,10 @@ class _RegisterScreenState extends State<_RegisterScreen> {
         builder: (context, state) {
           if (state.isAuthenticated) {
             return BottomNavView(
-              accountType: state.user!.accountType,
+              user: state.user!,
               onSignOut: context.read<RegisterCubit>().signOut,
+              isSigningOut: state.isSigningOut,
+              signOutErrorCode: state.errorCode,
             );
           }
 
