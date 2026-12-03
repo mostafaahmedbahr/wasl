@@ -1,6 +1,8 @@
 /// Pure, locale-independent input checks shared by every form.
 library;
 
+import 'package:wasl/core/validators/password_policy.dart';
+
 /// Keeps only ASCII digits from a user-entered value.
 String digitsOnly(String value) => value.replaceAll(RegExp(r'\D'), '');
 
@@ -19,15 +21,7 @@ bool looksLikeHttpUrl(String value) {
 
 /// Strong password: at least 8 characters with an uppercase letter, a
 /// lowercase letter, a digit and a special character.
-bool isStrongPassword(String value) {
-  final password = value.trim();
-  if (password.length < 8) return false;
-  if (!RegExp(r'[A-Z]').hasMatch(password)) return false;
-  if (!RegExp(r'[a-z]').hasMatch(password)) return false;
-  if (!RegExp(r'[0-9]').hasMatch(password)) return false;
-  if (!RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(password)) return false;
-  return true;
-}
+bool isStrongPassword(String value) => PasswordCheck(value).isValid;
 
 /// Bank account numbers are stored as digits and need at least 8 of them.
 String normalizeBankAccountNumber(String value) => digitsOnly(value);

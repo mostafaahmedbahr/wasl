@@ -218,8 +218,8 @@ extension AuthStringsX on AppStrings {
   String get authPasswordRequired =>
       isArabic ? 'كلمة المرور مطلوبة' : 'Password is required';
   String get authPasswordShort => isArabic
-      ? 'كلمة المرور ضعيفة (6 أحرف على الأقل)'
-      : 'Weak password (at least 6 characters)';
+      ? 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل مع حرف كبير وصغير ورقم ورمز.'
+      : 'Weak password. Use 8+ characters with upper and lower case, a number and a symbol.';
   String get authPasswordMismatch =>
       isArabic ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
   String get authPasswordValidator =>

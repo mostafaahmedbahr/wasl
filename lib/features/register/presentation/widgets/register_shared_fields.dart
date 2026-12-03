@@ -10,10 +10,10 @@ import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/widgets/obscure_toggle_builder.dart';
+import 'package:wasl/core/widgets/password_strength_checklist.dart';
 import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
 import 'package:wasl/features/register/presentation/states/register_form_state.dart';
-import 'package:wasl/features/register/presentation/widgets/register_password_requirements.dart';
 
 /// Shared sign-up fields: identity, location and credentials (REG-3).
 class RegisterSharedFields extends StatelessWidget {
@@ -95,14 +95,14 @@ class RegisterSharedFields extends StatelessWidget {
             validator: (value) {
               if ((value ?? '').isEmpty) return strings.authPasswordRequired;
               if (!isStrongPassword(value!)) {
-                return strings.authPasswordValidator;
+                return strings.passwordPolicyError;
               }
               return null;
             },
           ),
         ),
         SizedBox(height: 4.sp),
-        RegisterPasswordRequirements(password: selections.password),
+        PasswordStrengthChecklist(check: selections.passwordCheck),
         SizedBox(height: 12.sp),
         ObscureToggleBuilder(
           builder: (context, obscure, toggle) => AppTextField(

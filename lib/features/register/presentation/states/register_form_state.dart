@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/validators/password_policy.dart';
 
 /// Non-text selections of the sign-up form (dropdowns, chips, switches).
 ///
@@ -40,6 +41,9 @@ class RegisterFormState {
   final String password;
 
   bool get hasLocation => latitude != null && longitude != null;
+
+  /// Live result of the password policy for the checklist under the field.
+  PasswordCheck get passwordCheck => PasswordCheck(password);
 
   RegisterFormState copyWith({
     String? governorate,
