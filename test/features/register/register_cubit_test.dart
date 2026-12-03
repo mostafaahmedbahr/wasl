@@ -74,6 +74,69 @@ void main() {
       cubit.close();
     });
 
+    test('donor path has three steps and no confirmation', () {
+      final cubit = RegisterCubit(FakeAuthRepository())
+        ..selectAccountType(AccountType.donor)
+        ..continueToAccount()
+        ..continueToDetails();
+
+      expect(cubit.state.steps, const [
+        RegisterStep.accountType,
+        RegisterStep.account,
+        RegisterStep.details,
+      ]);
+      expect(cubit.state.totalSteps, 3);
+      expect(cubit.state.stepNumber, 3);
+      expect(cubit.state.isLastStep, isTrue);
+
+      cubit.continueToConfirmation();
+      expect(cubit.state.step, RegisterStep.details);
+      cubit.close();
+    });
+
+    test('charity path has four steps ending in confirmation', () {
+      final cubit = RegisterCubit(FakeAuthRepository())
+        ..selectAccountType(AccountType.charityOrg)
+        ..continueToAccount()
+        ..continueToDetails();
+
+      expect(cubit.state.totalSteps, 4);
+      expect(cubit.state.isLastStep, isFalse);
+
+      cubit.continueToConfirmation();
+      expect(cubit.state.step, RegisterStep.confirmation);
+      expect(cubit.state.stepNumber, 4);
+      expect(cubit.state.isLastStep, isTrue);
+
+      cubit.back();
+      expect(cubit.state.step, RegisterStep.details);
+      cubit.close();
+    });
+
+    test('a failed charity submit stays on the confirmation step', () async {
+      final cubit = RegisterCubit(FakeAuthRepository(errorCode: 'email_in_use'))
+        ..selectAccountType(AccountType.charityOrg)
+        ..continueToAccount()
+        ..continueToDetails()
+        ..continueToConfirmation();
+
+      await cubit.submit(_donorDraft().copyWithType(AccountType.charityOrg));
+
+      expect(cubit.state.step, RegisterStep.confirmation);
+      expect(cubit.state.status, RegisterStatus.failure);
+      cubit.close();
+    });
+
+    test('before a type is picked the shared three steps are shown', () {
+      const state = RegisterState();
+      expect(state.totalSteps, 3);
+      expect(state.stepNumber, 1);
+      expect(
+        registerStepsFor(AccountType.charityOrg).last,
+        RegisterStep.confirmation,
+      );
+    });
+
     test('changing the account type returns to the first step', () {
       final cubit = RegisterCubit(FakeAuthRepository())
         ..selectAccountType(AccountType.donor)

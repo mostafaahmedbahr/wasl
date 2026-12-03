@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
@@ -6,8 +7,8 @@ import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/auth_panel.dart';
 import 'package:wasl/core/widgets/auth_primary_button.dart';
+import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
-import 'package:wasl/features/register/presentation/states/register_state.dart';
 import 'package:wasl/features/register/presentation/widgets/register_login_prompt.dart';
 import 'package:wasl/features/register/presentation/widgets/register_section_label.dart';
 import 'package:wasl/features/register/presentation/widgets/register_shared_fields.dart';
@@ -28,13 +29,14 @@ class RegisterAccountStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
+    final progress = context.watch<RegisterCubit>().state;
 
     return Column(
       key: const ValueKey('register-account'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          strings.authStepOf(2, RegisterState.totalSteps),
+          strings.authStepOf(progress.stepNumber, progress.totalSteps),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,

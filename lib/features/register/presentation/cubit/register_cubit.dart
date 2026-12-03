@@ -29,50 +29,26 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   void continueToAccount() {
     if (!state.canContinue) return;
-    emit(
-      state.copyWith(
-        step: RegisterStep.account,
-        status: RegisterStatus.idle,
-        clearError: true,
-      ),
-    );
+    _advanceFrom(RegisterStep.accountType);
   }
 
-  void continueToDetails() {
-    if (state.step != RegisterStep.account) return;
-    emit(
-      state.copyWith(
-        step: RegisterStep.details,
-        status: RegisterStatus.idle,
-        clearError: true,
-      ),
-    );
+  void continueToDetails() => _advanceFrom(RegisterStep.account);
+
+  /// Charity-only: donors have no confirmation step, so this is a no-op.
+  void continueToConfirmation() => _advanceFrom(RegisterStep.details);
+
+  /// Moves to the next step of the account type's path, only from [from].
+  void _advanceFrom(RegisterStep from) {
+    final next = state.nextStep;
+    if (state.step != from || next == null) return;
+    _goTo(next);
   }
 
-  void continueToConfirmation() {
-    if (state.step != RegisterStep.details) return;
-    emit(
-      state.copyWith(
-        step: RegisterStep.confirmation,
-        status: RegisterStatus.idle,
-        clearError: true,
-      ),
-    );
-  }
+  void back() => _goTo(state.previousStep ?? state.steps.first);
 
-  void back() {
-    final previous = switch (state.step) {
-      RegisterStep.confirmation => RegisterStep.details,
-      RegisterStep.details => RegisterStep.account,
-      RegisterStep.account => RegisterStep.accountType,
-      RegisterStep.accountType => RegisterStep.accountType,
-    };
+  void _goTo(RegisterStep step) {
     emit(
-      state.copyWith(
-        step: previous,
-        status: RegisterStatus.idle,
-        clearError: true,
-      ),
+      state.copyWith(step: step, status: RegisterStatus.idle, clearError: true),
     );
   }
 
@@ -120,13 +96,7 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   Future<void> submit(RegistrationDraft draft) async {
     if (state.isSubmitting) return;
-    emit(
-      state.copyWith(
-        step: RegisterStep.details,
-        status: RegisterStatus.submitting,
-        clearError: true,
-      ),
-    );
+    emit(state.copyWith(status: RegisterStatus.submitting, clearError: true));
 
     try {
       final user = await _repository.register(draft);

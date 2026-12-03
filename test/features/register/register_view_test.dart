@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/features/register/presentation/views/register_view.dart';
+import 'package:wasl/features/register/presentation/widgets/register_stepper.dart';
 
 import '../../support/auth_test_harness.dart';
 
@@ -37,7 +38,72 @@ Future<void> _continue(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Finder _stepLabel(String label) => find.descendant(
+  of: find.byType(RegisterStepper),
+  matching: find.text(label),
+);
+
+void _expectStepper(List<String> labels, {required bool hasConfirmation}) {
+  for (final label in labels) {
+    expect(_stepLabel(label), findsOneWidget);
+  }
+  expect(
+    _stepLabel('التأكيد'),
+    hasConfirmation ? findsOneWidget : findsNothing,
+  );
+}
+
 void main() {
+  testWidgets('donor stepper shows exactly the three donor steps', (
+    tester,
+  ) async {
+    await pumpAuthApp(tester, RegisterView(repository: FakeAuthRepository()));
+
+    await _chooseType(tester, 'متبرع');
+    _expectStepper([
+      'نوع الحساب',
+      'الحساب',
+      'التفاصيل',
+    ], hasConfirmation: false);
+    expect(find.text('الخطوة 2 من 3'), findsOneWidget);
+
+    await _fillAccount(tester);
+    await _continue(tester);
+
+    // The details step is the donor's last step: it submits.
+    expect(find.text('الخطوة 3 من 3'), findsOneWidget);
+    expect(find.text('إنشاء الحساب'), findsOneWidget);
+    _expectStepper([
+      'نوع الحساب',
+      'الحساب',
+      'التفاصيل',
+    ], hasConfirmation: false);
+  });
+
+  testWidgets('charity stepper shows four steps including confirmation', (
+    tester,
+  ) async {
+    await pumpAuthApp(tester, RegisterView(repository: FakeAuthRepository()));
+
+    await _chooseType(tester, 'جمعية');
+    _expectStepper(['نوع الحساب', 'الحساب', 'التفاصيل'], hasConfirmation: true);
+    expect(find.text('الخطوة 2 من 4'), findsOneWidget);
+
+    await _fillAccount(tester);
+    await _continue(tester);
+    expect(find.text('الخطوة 3 من 4'), findsOneWidget);
+
+    final details = find.byType(TextFormField);
+    await tester.enterText(details.at(0), 'جمعية الخير');
+    await tester.enterText(details.at(1), 'Al Khair Charity');
+    await tester.enterText(details.at(2), 'charity@example.com');
+    await tester.enterText(details.at(3), 'شارع النيل، القاهرة');
+    await _continue(tester);
+
+    expect(find.text('الخطوة 4 من 4'), findsOneWidget);
+    expect(find.text('إنشاء الحساب'), findsOneWidget);
+  });
+
   testWidgets('selects an account type then reveals the account step', (
     tester,
   ) async {

@@ -21,8 +21,8 @@ import 'package:wasl/features/register/presentation/widgets/register_type_step.d
 
 import '../widgets/register_confirmation_step.dart';
 
-/// Four-step sign-up: account type (REG-1), account (REG-2), details (REG-3),
-/// then confirmation (REG-4).
+/// Sign-up: account type (REG-1), account (REG-2), details (REG-3), and for
+/// charities a confirmation step (REG-4). See [registerStepsFor].
 class RegisterView extends StatelessWidget {
   const RegisterView({this.repository, this.imageUploader, super.key});
 
@@ -163,10 +163,7 @@ class _RegisterScreenState extends State<_RegisterScreen> {
               children: [
                 AuthTopBar(onBack: _back),
                 SizedBox(height: 16.sp),
-                RegisterStepper(
-                  currentStep: state.step,
-                  accountType: state.accountType,
-                ),
+                RegisterStepper(steps: state.steps, currentStep: state.step),
                 SizedBox(height: 18.sp),
                 Form(
                   key: _formKey,

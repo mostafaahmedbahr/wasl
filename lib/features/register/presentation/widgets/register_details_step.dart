@@ -63,7 +63,7 @@ class RegisterDetailsStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          strings.authStepOf(3, RegisterState.totalSteps),
+          strings.authStepOf(state.stepNumber, state.totalSteps),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,

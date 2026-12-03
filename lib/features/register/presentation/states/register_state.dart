@@ -7,7 +7,27 @@ enum RegisterStatus { idle, submitting, authenticated, failure }
 
 enum RegisterStep { accountType, account, details, confirmation }
 
-/// State for the three-step sign-up flow.
+/// Steps each account type walks through, in order. The single source of
+/// truth for navigation, the stepper rail and "step N of M".
+///
+/// Donors finish at [RegisterStep.details]; charity organizers continue into
+/// [RegisterStep.confirmation]. Before a type is picked only the shared
+/// steps are known, so the donor path is shown.
+List<RegisterStep> registerStepsFor(AccountType? type) => switch (type) {
+  AccountType.charityOrg => const [
+    RegisterStep.accountType,
+    RegisterStep.account,
+    RegisterStep.details,
+    RegisterStep.confirmation,
+  ],
+  AccountType.donor || null => const [
+    RegisterStep.accountType,
+    RegisterStep.account,
+    RegisterStep.details,
+  ],
+};
+
+/// State for the sign-up flow (3 steps for donors, 4 for charities).
 @immutable
 class RegisterState {
   const RegisterState({
@@ -40,11 +60,22 @@ class RegisterState {
   bool get isCharity => accountType == AccountType.charityOrg;
   bool get canContinue => accountType != null;
 
-  static const int totalSteps = 4;
-
-  int get stepNumber => step.index + 1;
-  bool get isFirstStep => step == RegisterStep.accountType;
+  /// The steps for the selected account type.
+  List<RegisterStep> get steps => registerStepsFor(accountType);
+  int get totalSteps => steps.length;
+  int get stepIndex => steps.indexOf(step);
+  int get stepNumber => stepIndex + 1;
+  bool get isFirstStep => step == steps.first;
+  bool get isLastStep => step == steps.last;
   bool get isDetailsStep => step == RegisterStep.details;
+
+  /// The step after [step] for this account type, or null on the last one.
+  RegisterStep? get nextStep =>
+      isLastStep || stepIndex < 0 ? null : steps[stepIndex + 1];
+
+  /// The step before [step], or null on the first one.
+  RegisterStep? get previousStep =>
+      stepIndex <= 0 ? null : steps[stepIndex - 1];
 
   RegisterState copyWith({
     RegisterStep? step,
