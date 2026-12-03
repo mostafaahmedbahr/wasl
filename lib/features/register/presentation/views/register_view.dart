@@ -4,9 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
-import 'package:wasl/core/widgets/auth_panel.dart';
-import 'package:wasl/core/widgets/auth_signed_in_panel.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
+import 'package:wasl/features/bottom_nav/presentation/views/bottom_nav_view.dart';
 import 'package:wasl/features/login/presentation/views/login_view.dart';
 import 'package:wasl/features/register/data/repos/register_repository.dart';
 import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
@@ -140,21 +139,9 @@ class _RegisterScreenState extends State<_RegisterScreen> {
       child: BlocBuilder<RegisterCubit, RegisterState>(
         builder: (context, state) {
           if (state.isAuthenticated) {
-            return AuthPage(
-              child: Column(
-                children: [
-                  const AuthTopBar(),
-                  SizedBox(height: screen.sp(26)),
-                  AuthPanel(
-                    child: AuthSignedInPanel(
-                      user: state.user!,
-                      isSigningOut: state.isSigningOut,
-                      errorCode: state.errorCode,
-                      onSignOut: context.read<RegisterCubit>().signOut,
-                    ),
-                  ),
-                ],
-              ),
+            return BottomNavView(
+              accountType: state.user!.accountType,
+              onSignOut: context.read<RegisterCubit>().signOut,
             );
           }
 

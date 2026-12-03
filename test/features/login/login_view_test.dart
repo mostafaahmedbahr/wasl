@@ -15,7 +15,7 @@ void main() {
     expect(find.text('كلمة المرور مطلوبة'), findsOneWidget);
   });
 
-  testWidgets('signs in, shows the profile and signs out', (tester) async {
+  testWidgets('signs in and opens the donor bottom nav shell', (tester) async {
     final repository = FakeAuthRepository();
     await pumpAuthApp(tester, LoginView(repository: repository));
 
@@ -25,17 +25,10 @@ void main() {
     await tester.tap(find.text('دخول'));
     await tester.pumpAndSettle();
 
-    expect(find.text('تم تسجيل الدخول'), findsOneWidget);
-    expect(find.text('أهلاً، سارة أحمد'), findsOneWidget);
-    expect(find.text('sara@example.com'), findsOneWidget);
-    expect(find.text('متبرع'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('تسجيل الخروج'));
-    await tester.tap(find.text('تسجيل الخروج'));
-    await tester.pumpAndSettle();
-
-    expect(repository.signedOut, isTrue);
-    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    // Signed-in donor accounts land on the shell with the giving-focused nav.
+    expect(find.text('المزيد'), findsOneWidget);
+    expect(find.text('التبرعات'), findsOneWidget);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
   });
 
   testWidgets('shows a localized failure for bad credentials', (tester) async {

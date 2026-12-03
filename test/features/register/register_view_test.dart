@@ -102,8 +102,9 @@ void main() {
     await tester.tap(find.text('إنشاء الحساب'));
     await tester.pumpAndSettle();
 
-    expect(find.text('تم تسجيل الدخول'), findsOneWidget);
-    expect(find.text('الجمعية قيد الاعتماد'), findsOneWidget);
+    // Registered charity lands on the shell with the operations-focused nav.
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
+    expect(find.text('التقارير'), findsOneWidget);
     expect(repository.lastDraft?.isCharity, isTrue);
     expect(repository.lastDraft?.organizationNameAr, 'جمعية الخير');
     expect(repository.lastDraft?.organizationWebsiteUrl, 'https://alkhair.org');
