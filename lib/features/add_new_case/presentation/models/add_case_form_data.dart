@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:wasl/core/auth/data/registration_catalog.dart';
+import 'package:wasl/core/cases/data/models/case_documents.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
-import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/family_member.dart';
+import 'package:wasl/core/cases/data/models/need.dart';
 
 enum CaseImageSlot {
   idFront,
@@ -24,8 +26,8 @@ class FamilyMemberInput {
   EducationStatus? education;
   EmploymentStatus? employment;
 
-  FamilyMemberDraft toDraft() {
-    return FamilyMemberDraft(
+  FamilyMember toDraft() {
+    return FamilyMember(
       name: name.text.trim(),
       relation: relation ?? MemberRelation.other,
       age: parseCount(age.text) ?? 0,
@@ -49,10 +51,9 @@ class NeedInput {
   NeedUnit? unit;
   NeedPriority? priority;
 
-  NeedDraft toDraft() {
-    return NeedDraft(
-      typeId: typeId ?? '',
-      typeNameAr: RegistrationCatalog.aidTypeLabel(typeId, true),
+  Need toDraft() {
+    return Need(
+      type: NeedType.fromBackend(typeId),
       description: description.text.trim(),
       quantity: parseAmount(quantity.text) ?? 0,
       unit: unit ?? NeedUnit.piece,

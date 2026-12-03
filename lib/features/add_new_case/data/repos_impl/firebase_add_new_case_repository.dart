@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
-import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 
 /// Firestore-backed case creation.

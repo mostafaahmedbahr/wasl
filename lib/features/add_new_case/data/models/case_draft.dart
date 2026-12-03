@@ -1,85 +1,10 @@
 import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
-import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
-
-/// Uploaded document URLs for one household case.
-class CaseDocumentUrls {
-  const CaseDocumentUrls({
-    this.idCardFrontUrl,
-    this.idCardBackUrl,
-    this.personalPhotoUrl,
-    this.medicalDocumentUrl,
-    this.socialResearchUrl,
-  });
-
-  final String? idCardFrontUrl;
-  final String? idCardBackUrl;
-  final String? personalPhotoUrl;
-  final String? medicalDocumentUrl;
-  final String? socialResearchUrl;
-
-  bool get hasIdCard =>
-      (idCardFrontUrl ?? '').isNotEmpty && (idCardBackUrl ?? '').isNotEmpty;
-
-  Map<String, dynamic> toMap() => <String, dynamic>{
-    'idCardFrontUrl': idCardFrontUrl,
-    'idCardBackUrl': idCardBackUrl,
-    'personalPhotoUrl': personalPhotoUrl,
-    'medicalDocumentUrl': medicalDocumentUrl,
-    'socialResearchUrl': socialResearchUrl,
-  };
-}
-
-class FamilyMemberDraft {
-  const FamilyMemberDraft({
-    required this.name,
-    required this.relation,
-    required this.age,
-    this.education,
-    this.employment,
-  });
-
-  final String name;
-  final MemberRelation relation;
-  final int age;
-  final EducationStatus? education;
-  final EmploymentStatus? employment;
-
-  Map<String, dynamic> toMap() => <String, dynamic>{
-    'name': name.trim(),
-    'relation': relation.backendValue,
-    'age': age,
-    'education': education?.backendValue,
-    'employment': employment?.backendValue,
-  };
-}
-
-class NeedDraft {
-  const NeedDraft({
-    required this.typeId,
-    required this.typeNameAr,
-    required this.description,
-    required this.quantity,
-    required this.unit,
-    required this.priority,
-  });
-
-  final String typeId;
-  final String typeNameAr;
-  final String description;
-  final double quantity;
-  final NeedUnit unit;
-  final NeedPriority priority;
-
-  Map<String, dynamic> toMap() => <String, dynamic>{
-    'typeId': typeId,
-    'typeNameAr': typeNameAr,
-    'description': description.trim(),
-    'quantity': quantity,
-    'unit': unit.backendValue,
-    'priority': priority.backendValue,
-  };
-}
+import 'package:wasl/core/cases/data/models/case_documents.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/family_member.dart';
+import 'package:wasl/core/cases/data/models/need.dart';
+import 'package:wasl/core/cases/data/models/social_assessment.dart';
 
 /// Everything the add-case form sends to the data layer.
 ///
@@ -121,7 +46,7 @@ class CaseDraft {
     this.researcherNotes,
     this.visitDate,
     this.visitResult,
-    this.familyMembers = const <FamilyMemberDraft>[],
+    this.familyMembers = const <FamilyMember>[],
     this.lastAidDate,
     this.lastAidValue,
     this.lastAidDescription,
@@ -146,7 +71,7 @@ class CaseDraft {
   final int elderlyCount;
   final int disabledCount;
   final int studentsCount;
-  final List<FamilyMemberDraft> familyMembers;
+  final List<FamilyMember> familyMembers;
 
   final CaseClassification classification;
   final String detailedSocialStatus;
@@ -162,7 +87,7 @@ class CaseDraft {
   final DateTime? visitDate;
   final String? visitResult;
 
-  final List<NeedDraft> needs;
+  final List<Need> needs;
   final bool receivedAidBefore;
   final DateTime? lastAidDate;
   final double? lastAidValue;
@@ -170,6 +95,22 @@ class CaseDraft {
 
   final CaseDocumentUrls documents;
   final String employeeName;
+
+  SocialAssessment get assessment => SocialAssessment(
+    classification: classification,
+    socialStatusDetails: detailedSocialStatus,
+    incomeSource: incomeSource,
+    monthlyIncome: monthlyIncome,
+    monthlyExpenses: monthlyExpenses,
+    hasDebts: hasDebts,
+    debtsAmount: debtsAmount,
+    hasBreadwinner: hasBreadwinner,
+    hasHealthIssues: hasHealthIssues,
+    healthDetails: healthDetails,
+    notes: researcherNotes,
+    visitDate: visitDate,
+    visitResult: visitResult,
+  );
 
   String get nationalIdLast4 => nationalIdLast4Of(nationalId);
 
@@ -220,23 +161,7 @@ class CaseDraft {
             .map((member) => member.toMap())
             .toList(growable: false),
       },
-      'assessment': <String, dynamic>{
-        'classification': classification.backendValue,
-        'socialStatusDetails': detailedSocialStatus.trim(),
-        'incomeSource': incomeSource.trim(),
-        'monthlyIncome': monthlyIncome,
-        'monthlyExpenses': monthlyExpenses,
-        'hasDebts': hasDebts,
-        'debtsAmount': debtsAmount,
-        'hasBreadwinner': hasBreadwinner,
-        'hasHealthIssues': hasHealthIssues,
-        'healthDetails': healthDetails?.trim() ?? '',
-        'notes': researcherNotes?.trim() ?? '',
-        'visit': <String, dynamic>{
-          'date': formatDateOnly(visitDate),
-          'result': visitResult?.trim() ?? '',
-        },
-      },
+      'assessment': assessment.toMap(),
       'needs': needs.map((need) => need.toMap()).toList(growable: false),
       'previousAid': <String, dynamic>{
         'received': receivedAidBefore,

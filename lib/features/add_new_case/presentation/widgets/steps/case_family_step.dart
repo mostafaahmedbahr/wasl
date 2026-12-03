@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/validators/input_validators.dart';
-import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
