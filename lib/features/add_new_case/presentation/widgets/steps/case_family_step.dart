@@ -1,16 +1,17 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_dropdown_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 3: household counts and optional member details.
 class CaseFamilyStep extends StatelessWidget {
@@ -137,7 +138,8 @@ class CaseFamilyStep extends StatelessWidget {
     FormFieldValidator<String>? validator,
   }) {
     final strings = context.strings;
-    return CaseTextField(
+    return AppTextField(
+      tone: AppInputTone.light,
       controller: controller,
       label: label,
       prefixIcon: icon,
@@ -238,7 +240,8 @@ class _MemberCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 8.r),
-            CaseTextField(
+            AppTextField(
+              tone: AppInputTone.light,
               controller: member.name,
               label: strings.addCaseMemberName,
               prefixIcon: Icons.person_outline_rounded,
@@ -253,9 +256,11 @@ class _MemberCard extends StatelessWidget {
             ),
             SizedBox(height: 10.r),
             CaseResponsiveRow(
-              first: CaseDropdownField<MemberRelation>(
+              first: AppDropdownField<MemberRelation>(
+                tone: AppInputTone.light,
+                syncWithValue: true,
                 label: strings.addCaseRelation,
-                value: member.relation,
+                initialValue: member.relation,
                 prefixIcon: Icons.family_restroom_rounded,
                 hint: strings.addCaseRelation,
                 items: [
@@ -272,7 +277,8 @@ class _MemberCard extends StatelessWidget {
                 validator: (value) =>
                     value == null ? strings.addCaseRelationRequired : null,
               ),
-              second: CaseTextField(
+              second: AppTextField(
+                tone: AppInputTone.light,
                 controller: member.age,
                 label: strings.addCaseAge,
                 prefixIcon: Icons.cake_outlined,
@@ -290,9 +296,11 @@ class _MemberCard extends StatelessWidget {
             ),
             SizedBox(height: 10.r),
             CaseResponsiveRow(
-              first: CaseDropdownField<EducationStatus>(
+              first: AppDropdownField<EducationStatus>(
+                tone: AppInputTone.light,
+                syncWithValue: true,
                 label: strings.addCaseEducation,
-                value: member.education,
+                initialValue: member.education,
                 prefixIcon: Icons.school_outlined,
                 hint: strings.addCaseOptional,
                 items: [
@@ -307,9 +315,11 @@ class _MemberCard extends StatelessWidget {
                   onChanged();
                 },
               ),
-              second: CaseDropdownField<EmploymentStatus>(
+              second: AppDropdownField<EmploymentStatus>(
+                tone: AppInputTone.light,
+                syncWithValue: true,
                 label: strings.addCaseEmployment,
-                value: member.employment,
+                initialValue: member.employment,
                 prefixIcon: Icons.work_outline_rounded,
                 hint: strings.addCaseOptional,
                 items: [

@@ -1,3 +1,4 @@
+import 'package:wasl/core/widgets/app_error_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -6,7 +7,6 @@ import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/core/widgets/auth_error_banner.dart';
 
 /// Post-auth confirmation panel. Shown inline so signing out returns to the
 /// same form without leaving the auth flow.
@@ -133,7 +133,7 @@ class AuthSignedInPanel extends StatelessWidget {
         ],
         if (errorCode != null) ...[
           SizedBox(height: 14.sp),
-          AuthErrorBanner(message: strings.authError(errorCode)),
+          AppErrorBanner(message: strings.authError(errorCode)),
         ],
         SizedBox(height: 22.sp),
         OutlinedButton.icon(

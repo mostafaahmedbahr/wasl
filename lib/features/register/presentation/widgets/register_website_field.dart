@@ -1,8 +1,8 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
-import '../../../../core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import '../../../../core/auth/presentation/auth_strings.dart';
-import '../../../../core/widgets/auth_text_field.dart';
 import '../models/register_form_data.dart';
 
 /// Widget for organization website URL field.
@@ -14,7 +14,7 @@ class RegisterWebsiteUrl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return AuthTextField(
+    return AppTextField(
       controller: form.organizationWebsiteUrl,
       label: '${strings.authWebsiteUrl} (${strings.authOptional})',
       hint: strings.authWebsiteUrlHint,

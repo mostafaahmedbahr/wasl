@@ -1,15 +1,16 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/inputs/app_date_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_date_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_dropdown_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_switch_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 4: social/economic assessment and field-visit notes.
 class CaseAssessmentStep extends StatelessWidget {
@@ -32,9 +33,11 @@ class CaseAssessmentStep extends StatelessWidget {
       subtitle: strings.addCaseAssessmentSubtitle,
       icon: Icons.analytics_outlined,
       children: [
-        CaseDropdownField<CaseClassification>(
+        AppDropdownField<CaseClassification>(
+          tone: AppInputTone.light,
+          syncWithValue: true,
           label: strings.addCaseClassification,
-          value: form.classification,
+          initialValue: form.classification,
           prefixIcon: Icons.label_important_outline_rounded,
           hint: strings.addCaseClassification,
           items: [
@@ -51,7 +54,8 @@ class CaseAssessmentStep extends StatelessWidget {
           validator: (value) =>
               value == null ? strings.addCaseClassificationRequired : null,
         ),
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.socialStatusDetails,
           label: strings.addCaseSocialStatusDetails,
           hint: strings.addCaseSocialStatusHint,
@@ -66,7 +70,8 @@ class CaseAssessmentStep extends StatelessWidget {
             return null;
           },
         ),
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.incomeSource,
           label: strings.addCaseIncomeSource,
           hint: strings.addCaseIncomeSourceHint,
@@ -80,7 +85,8 @@ class CaseAssessmentStep extends StatelessWidget {
           },
         ),
         CaseResponsiveRow(
-          first: CaseTextField(
+          first: AppTextField(
+            tone: AppInputTone.light,
             controller: form.monthlyIncome,
             label: strings.addCaseMonthlyIncome,
             prefixIcon: Icons.trending_up_rounded,
@@ -94,7 +100,8 @@ class CaseAssessmentStep extends StatelessWidget {
               return null;
             },
           ),
-          second: CaseTextField(
+          second: AppTextField(
+            tone: AppInputTone.light,
             controller: form.monthlyExpenses,
             label: strings.addCaseMonthlyExpenses,
             prefixIcon: Icons.trending_down_rounded,
@@ -118,7 +125,8 @@ class CaseAssessmentStep extends StatelessWidget {
           },
         ),
         if (form.hasDebts)
-          CaseTextField(
+          AppTextField(
+            tone: AppInputTone.light,
             controller: form.debtsAmount,
             label: '${strings.addCaseDebtsAmount} (${strings.addCaseOptional})',
             prefixIcon: Icons.request_quote_outlined,
@@ -150,7 +158,8 @@ class CaseAssessmentStep extends StatelessWidget {
           },
         ),
         if (form.hasHealthIssues)
-          CaseTextField(
+          AppTextField(
+            tone: AppInputTone.light,
             controller: form.healthDetails,
             label: strings.addCaseHealthDetails,
             prefixIcon: Icons.medical_information_outlined,
@@ -164,7 +173,8 @@ class CaseAssessmentStep extends StatelessWidget {
               return null;
             },
           ),
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.researcherNotes,
           label:
               '${strings.addCaseResearcherNotes} (${strings.addCaseOptional})',
@@ -175,18 +185,21 @@ class CaseAssessmentStep extends StatelessWidget {
           textCapitalization: TextCapitalization.sentences,
         ),
         CaseSubsectionTitle(strings.addCaseVisitSection),
-        CaseDateField(
+        AppDateField(
+          tone: AppInputTone.light,
           label: strings.addCaseVisitDate,
           value: form.visitDate,
           hint: 'DD/MM/YYYY',
           clearable: true,
+          clearTooltip: context.strings.addCaseRemove,
           lastDate: DateTime.now(),
           onChanged: (value) {
             form.visitDate = value;
             onFormChanged();
           },
         ),
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.visitResult,
           label: strings.addCaseVisitResult,
           hint: strings.addCaseVisitResultHint,

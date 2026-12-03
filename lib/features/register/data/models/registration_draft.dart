@@ -1,4 +1,4 @@
-import 'package:wasl/core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 
 /// Payload collected by the sign-up flow and written to Firebase.

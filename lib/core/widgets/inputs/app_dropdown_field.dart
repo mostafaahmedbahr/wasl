@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/core/widgets/auth_input_style.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 
-/// Dark dropdown that shares the text-field decoration.
-class AuthDropdownField<T> extends StatelessWidget {
-  const AuthDropdownField({
+/// Dropdown that shares [AppInputStyle] with the text fields.
+///
+/// `DropdownButtonFormField` only reads [initialValue] once; set
+/// [syncWithValue] when the value can change from outside (for example a
+/// parent clearing a dependent field) so the field is rebuilt.
+class AppDropdownField<T> extends StatelessWidget {
+  const AppDropdownField({
     required this.initialValue,
     required this.items,
     required this.onChanged,
     required this.label,
+    this.tone = AppInputTone.dark,
     this.hint,
     this.validator,
     this.prefixIcon,
     this.enabled = true,
+    this.syncWithValue = false,
     super.key,
   });
 
@@ -22,37 +27,35 @@ class AuthDropdownField<T> extends StatelessWidget {
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?>? onChanged;
   final String label;
+  final AppInputTone tone;
   final String? hint;
   final FormFieldValidator<T>? validator;
   final IconData? prefixIcon;
   final bool enabled;
+  final bool syncWithValue;
 
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<T>(
+      key: syncWithValue ? ValueKey('$label-$initialValue-$enabled') : null,
       initialValue: initialValue,
       items: items,
       onChanged: enabled ? onChanged : null,
       isExpanded: true,
-      dropdownColor: const Color(0xFF0E2418),
-      borderRadius: BorderRadius.circular(16.r),
+      menuMaxHeight: 360.r,
+      dropdownColor: AppInputStyle.menuColor(tone),
+      borderRadius: BorderRadius.circular(AppInputStyle.radius(tone)),
       icon: Icon(
         Icons.expand_more_rounded,
-        color: AppColors.onSplashMuted.withValues(alpha: 0.7),
+        color: AppInputStyle.iconColor(tone),
         size: 20.r,
       ),
-      style: authInputTextStyle(context),
+      style: AppInputStyle.textStyle(tone),
       hint: hint == null
           ? null
-          : Text(
-              hint!,
-              style: TextStyle(
-                color: AppColors.onSplashMuted.withValues(alpha: 0.38),
-                fontSize: 13.5.sp,
-              ),
-            ),
-      decoration: authInputDecoration(
-        context: context,
+          : Text(hint!, style: AppInputStyle.hintStyle(tone)),
+      decoration: AppInputStyle.decoration(
+        tone: tone,
         label: label,
         prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 19.r),
       ),

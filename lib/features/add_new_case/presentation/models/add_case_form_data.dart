@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 

@@ -1,14 +1,15 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_dropdown_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 2: governorate, city, housing type and rent.
 class CaseAddressStep extends StatelessWidget {
@@ -33,9 +34,11 @@ class CaseAddressStep extends StatelessWidget {
       icon: Icons.home_work_outlined,
       children: [
         CaseResponsiveRow(
-          first: CaseDropdownField<String>(
+          first: AppDropdownField<String>(
+            tone: AppInputTone.light,
+            syncWithValue: true,
             label: strings.addCaseGovernorate,
-            value: form.governorate,
+            initialValue: form.governorate,
             prefixIcon: Icons.map_outlined,
             hint: strings.addCaseGovernorate,
             items: [
@@ -52,10 +55,12 @@ class CaseAddressStep extends StatelessWidget {
             validator: (value) =>
                 value == null ? strings.addCaseGovernorateRequired : null,
           ),
-          second: CaseDropdownField<String>(
+          second: AppDropdownField<String>(
+            tone: AppInputTone.light,
+            syncWithValue: true,
             key: ValueKey('city-${form.governorate}'),
             label: strings.addCaseCity,
-            value: form.city,
+            initialValue: form.city,
             prefixIcon: Icons.location_city_outlined,
             hint: form.governorate == null
                 ? strings.addCaseGovernorateRequired
@@ -76,7 +81,8 @@ class CaseAddressStep extends StatelessWidget {
                 value == null ? strings.addCaseCityRequired : null,
           ),
         ),
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.addressDetails,
           label:
               '${strings.addCaseAddressDetails} (${strings.addCaseOptional})',
@@ -85,9 +91,11 @@ class CaseAddressStep extends StatelessWidget {
           textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.sentences,
         ),
-        CaseDropdownField<HousingType>(
+        AppDropdownField<HousingType>(
+          tone: AppInputTone.light,
+          syncWithValue: true,
           label: strings.addCaseHousingType,
-          value: form.housingType,
+          initialValue: form.housingType,
           prefixIcon: Icons.apartment_rounded,
           hint: strings.addCaseHousingType,
           items: [
@@ -102,7 +110,8 @@ class CaseAddressStep extends StatelessWidget {
               value == null ? strings.addCaseHousingRequired : null,
         ),
         if (form.housingType == HousingType.rented)
-          CaseTextField(
+          AppTextField(
+            tone: AppInputTone.light,
             controller: form.rentAmount,
             label: strings.addCaseRentAmount,
             hint: strings.addCaseRentAmountHint,

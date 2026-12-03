@@ -1,18 +1,19 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/inputs/app_date_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_date_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_dropdown_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_switch_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 5: one or more support needs plus previous-aid history.
 class CaseNeedsStep extends StatelessWidget {
@@ -76,11 +77,13 @@ class CaseNeedsStep extends StatelessWidget {
           },
         ),
         if (form.receivedAidBefore) ...[
-          CaseDateField(
+          AppDateField(
+            tone: AppInputTone.light,
             label: strings.addCaseLastAidDate,
             value: form.lastAidDate,
             hint: 'DD/MM/YYYY',
             clearable: true,
+            clearTooltip: context.strings.addCaseRemove,
             lastDate: DateTime.now(),
             onChanged: (value) {
               form.lastAidDate = value;
@@ -88,7 +91,8 @@ class CaseNeedsStep extends StatelessWidget {
             },
           ),
           CaseResponsiveRow(
-            first: CaseTextField(
+            first: AppTextField(
+              tone: AppInputTone.light,
               controller: form.lastAidValue,
               label: strings.addCaseLastAidValue,
               prefixIcon: Icons.payments_outlined,
@@ -105,7 +109,8 @@ class CaseNeedsStep extends StatelessWidget {
                 return null;
               },
             ),
-            second: CaseTextField(
+            second: AppTextField(
+              tone: AppInputTone.light,
               controller: form.lastAidDescription,
               label: strings.addCaseLastAidDescription,
               prefixIcon: Icons.receipt_long_outlined,
@@ -194,9 +199,11 @@ class _NeedCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 8.r),
-          CaseDropdownField<String>(
+          AppDropdownField<String>(
+            tone: AppInputTone.light,
+            syncWithValue: true,
             label: strings.addCaseNeedType,
-            value: need.typeId,
+            initialValue: need.typeId,
             prefixIcon: Icons.category_outlined,
             hint: strings.addCaseNeedType,
             items: [
@@ -214,7 +221,8 @@ class _NeedCard extends StatelessWidget {
                 value == null ? strings.addCaseNeedTypeRequired : null,
           ),
           SizedBox(height: 10.r),
-          CaseTextField(
+          AppTextField(
+            tone: AppInputTone.light,
             controller: need.description,
             label: strings.addCaseNeedDescription,
             hint: strings.addCaseNeedDescriptionHint,
@@ -231,7 +239,8 @@ class _NeedCard extends StatelessWidget {
           ),
           SizedBox(height: 10.r),
           CaseResponsiveRow(
-            first: CaseTextField(
+            first: AppTextField(
+              tone: AppInputTone.light,
               controller: need.quantity,
               label: strings.addCaseQuantity,
               prefixIcon: Icons.numbers_rounded,
@@ -246,9 +255,11 @@ class _NeedCard extends StatelessWidget {
                 return null;
               },
             ),
-            second: CaseDropdownField<NeedUnit>(
+            second: AppDropdownField<NeedUnit>(
+              tone: AppInputTone.light,
+              syncWithValue: true,
               label: strings.addCaseUnit,
-              value: need.unit,
+              initialValue: need.unit,
               prefixIcon: Icons.straighten_rounded,
               hint: strings.addCaseUnit,
               items: [
@@ -267,9 +278,11 @@ class _NeedCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 10.r),
-          CaseDropdownField<NeedPriority>(
+          AppDropdownField<NeedPriority>(
+            tone: AppInputTone.light,
+            syncWithValue: true,
             label: strings.addCasePriority,
-            value: need.priority,
+            initialValue: need.priority,
             prefixIcon: Icons.flag_outlined,
             hint: strings.addCasePriority,
             items: [

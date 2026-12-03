@@ -1,3 +1,5 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -5,7 +7,9 @@ import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
+import 'package:wasl/core/utils/date_formatters.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
@@ -13,7 +17,6 @@ import 'package:wasl/features/add_new_case/presentation/states/add_case_state.da
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_review_section.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 6: document attachments, employee data and final review.
 class CaseReviewStep extends StatelessWidget {
@@ -364,7 +367,8 @@ class CaseReviewStep extends StatelessWidget {
           title: strings.addCaseReviewRegistration,
           icon: Icons.assignment_turned_in_outlined,
           children: [
-            CaseTextField(
+            AppTextField(
+              tone: AppInputTone.light,
               controller: form.employeeName,
               label: strings.addCaseEmployeeName,
               prefixIcon: Icons.person_pin_outlined,

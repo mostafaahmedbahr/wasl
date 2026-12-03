@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:wasl/core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/features/register/data/models/registration_draft.dart';

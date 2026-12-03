@@ -1,3 +1,5 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/app_error_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,8 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/core/widgets/auth_error_banner.dart';
-import 'package:wasl/core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
 import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
@@ -19,7 +20,6 @@ import 'package:wasl/features/register/presentation/widgets/register_section_lab
 import 'package:wasl/features/register/presentation/widgets/register_terms_field.dart';
 import '../../../../core/widgets/auth_panel.dart';
 import '../../../../core/widgets/auth_primary_button.dart';
-import '../../../../core/widgets/auth_text_field.dart';
 
 /// Third sign-up step: organization details (logo, name, email, address) for
 /// charity organizers, or personal donation details (date of birth, gender,
@@ -106,7 +106,7 @@ class RegisterDetailsStep extends StatelessWidget {
                 ),
                 SizedBox(height: 16.sp),
                 RegisterSectionLabel(strings.authCharitySection),
-                AuthTextField(
+                AppTextField(
                   controller: form.organizationNameAr,
                   label: strings.authOrgNameAr,
                   hint: strings.authOrgNameArHint,
@@ -121,7 +121,7 @@ class RegisterDetailsStep extends StatelessWidget {
                   },
                 ),
                 SizedBox(height: 12.sp),
-                AuthTextField(
+                AppTextField(
                   controller: form.organizationNameEn,
                   label: '${strings.authOrgNameEn} (${strings.authOptional})',
                   prefixIcon: Icons.translate_rounded,
@@ -129,7 +129,7 @@ class RegisterDetailsStep extends StatelessWidget {
                   textCapitalization: TextCapitalization.words,
                 ),
                 SizedBox(height: 12.sp),
-                AuthTextField(
+                AppTextField(
                   controller: form.email,
                   label: strings.authEmail,
                   hint: strings.authEmailHint,
@@ -146,7 +146,7 @@ class RegisterDetailsStep extends StatelessWidget {
                   },
                 ),
                 SizedBox(height: 12.sp),
-                AuthTextField(
+                AppTextField(
                   controller: form.organizationAddress,
                   label: strings.authOrgAddress,
                   hint: strings.authOrgAddressHint,
@@ -175,7 +175,7 @@ class RegisterDetailsStep extends StatelessWidget {
 
               if (state.errorCode != null) ...[
                 SizedBox(height: 12.sp),
-                AuthErrorBanner(message: strings.authError(state.errorCode)),
+                AppErrorBanner(message: strings.authError(state.errorCode)),
               ],
               SizedBox(height: 16.sp),
               if (state.isCharity) ...[

@@ -1,3 +1,6 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/app_error_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,13 +12,10 @@ import 'package:wasl/features/register/presentation/widgets/register_login_promp
 import 'package:wasl/features/register/presentation/widgets/register_section_label.dart';
 import 'package:wasl/features/register/presentation/widgets/register_website_field.dart';
 
-import '../../../../core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import '../../../../core/auth/data/registration_catalog.dart';
-import '../../../../core/widgets/auth_dropdown_field.dart';
-import '../../../../core/widgets/auth_error_banner.dart';
 import '../../../../core/widgets/auth_panel.dart';
 import '../../../../core/widgets/auth_primary_button.dart';
-import '../../../../core/widgets/auth_text_field.dart';
 import '../cubit/register_form_cubit.dart';
 import '../models/register_form_data.dart';
 import '../states/register_state.dart';
@@ -90,7 +90,7 @@ class RegisterConfirmationStep extends StatelessWidget {
 
               // Donation/bank account fields
               RegisterSectionLabel(strings.authDonationSection),
-              AuthTextField(
+              AppTextField(
                 controller: form.organizationBankAccountNumber,
                 label:
                     '${strings.authBankAccountNumber} (${strings.authOptional})',
@@ -113,7 +113,7 @@ class RegisterConfirmationStep extends StatelessWidget {
               SizedBox(height: 12.sp),
 
               // Bank name (simplified - always shown)
-              AuthDropdownField<String>(
+              AppDropdownField<String>(
                 key: ValueKey('bank-${bankId ?? 'none'}'),
                 initialValue: bankId,
                 label: '${strings.authBankName} (${strings.authOptional})',
@@ -140,7 +140,7 @@ class RegisterConfirmationStep extends StatelessWidget {
               SizedBox(height: 16.sp),
               if (state.errorCode != null) ...[
                 SizedBox(height: 12.sp),
-                AuthErrorBanner(message: strings.authError(state.errorCode)),
+                AppErrorBanner(message: strings.authError(state.errorCode)),
               ],
               SizedBox(height: 16.sp),
               AuthPrimaryButton(

@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_input_style.dart';
-
-import '../add_case_strings.dart';
+import 'package:wasl/core/utils/date_formatters.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 
 /// Date picker field that participates in [Form] validation.
-class CaseDateField extends StatelessWidget {
-  const CaseDateField({
+class AppDateField extends StatelessWidget {
+  const AppDateField({
     required this.label,
     required this.value,
     required this.onChanged,
+    this.tone = AppInputTone.dark,
     this.hint,
     this.helperText,
     this.validator,
     this.enabled = true,
     this.clearable = false,
+    this.clearTooltip,
     this.firstDate,
     this.lastDate,
     super.key,
@@ -27,11 +25,13 @@ class CaseDateField extends StatelessWidget {
   final String label;
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
+  final AppInputTone tone;
   final String? hint;
   final String? helperText;
   final FormFieldValidator<DateTime>? validator;
   final bool enabled;
   final bool clearable;
+  final String? clearTooltip;
   final DateTime? firstDate;
   final DateTime? lastDate;
 
@@ -58,23 +58,25 @@ class CaseDateField extends StatelessWidget {
           onChanged(picked);
         }
 
+        void clear() {
+          field.didChange(null);
+          onChanged(null);
+        }
+
         return InkWell(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(AppInputStyle.radius(tone)),
           onTap: pick,
           child: InputDecorator(
-            decoration: caseInputDecoration(
-              context: context,
+            decoration: AppInputStyle.decoration(
+              tone: tone,
               label: label,
               hint: hint,
               helperText: helperText,
               prefixIcon: Icon(Icons.calendar_month_outlined, size: 19.r),
               suffixIcon: clearable && field.value != null
                   ? IconButton(
-                      tooltip: context.strings.addCaseRemove,
-                      onPressed: () {
-                        field.didChange(null);
-                        onChanged(null);
-                      },
+                      tooltip: clearTooltip,
+                      onPressed: clear,
                       icon: Icon(Icons.close_rounded, size: 18.r),
                     )
                   : null,
@@ -83,12 +85,9 @@ class CaseDateField extends StatelessWidget {
               field.value == null
                   ? (hint ?? '')
                   : formatDisplayDate(field.value),
-              style: TextStyle(
-                color: field.value == null
-                    ? AppColors.muted.withValues(alpha: 0.55)
-                    : AppColors.text,
-                fontSize: 14.sp,
-              ),
+              style: field.value == null
+                  ? AppInputStyle.hintStyle(tone)
+                  : AppInputStyle.textStyle(tone),
             ),
           ),
         );

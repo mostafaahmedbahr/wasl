@@ -1,13 +1,14 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
+import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/core/widgets/auth_dropdown_field.dart';
-import 'package:wasl/core/widgets/auth_text_field.dart';
 import 'package:wasl/core/widgets/obscure_toggle_builder.dart';
 import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
@@ -28,7 +29,7 @@ class RegisterSharedFields extends StatelessWidget {
 
     return Column(
       children: [
-        AuthTextField(
+        AppTextField(
           controller: form.displayName,
           label: strings.authFullName,
           hint: strings.authFullNameHint,
@@ -43,7 +44,7 @@ class RegisterSharedFields extends StatelessWidget {
           },
         ),
         SizedBox(height: 12.sp),
-        AuthTextField(
+        AppTextField(
           controller: form.email,
           label: strings.authEmail,
           hint: strings.authEmailHint,
@@ -60,7 +61,7 @@ class RegisterSharedFields extends StatelessWidget {
           },
         ),
         SizedBox(height: 12.sp),
-        AuthTextField(
+        AppTextField(
           controller: form.phone,
           label: strings.authPhone,
           hint: strings.authPhoneHint,
@@ -80,7 +81,7 @@ class RegisterSharedFields extends StatelessWidget {
         _LocationFields(selections: selections, cubit: cubit),
         SizedBox(height: 12.sp),
         ObscureToggleBuilder(
-          builder: (context, obscure, toggle) => AuthTextField(
+          builder: (context, obscure, toggle) => AppTextField(
             controller: form.password,
             label: strings.authPassword,
             hint: strings.authPasswordHint,
@@ -104,7 +105,7 @@ class RegisterSharedFields extends StatelessWidget {
         RegisterPasswordRequirements(password: selections.password),
         SizedBox(height: 12.sp),
         ObscureToggleBuilder(
-          builder: (context, obscure, toggle) => AuthTextField(
+          builder: (context, obscure, toggle) => AppTextField(
             controller: form.confirmPassword,
             label: strings.authConfirmPassword,
             prefixIcon: Icons.lock_reset_rounded,
@@ -141,7 +142,7 @@ class _LocationFields extends StatelessWidget {
 
     return Column(
       children: [
-        AuthDropdownField<String>(
+        AppDropdownField<String>(
           initialValue: selections.governorate,
           label: strings.authGovernorate,
           hint: strings.authGovernorate,
@@ -158,7 +159,7 @@ class _LocationFields extends StatelessWidget {
               value == null ? strings.authGovernorateRequired : null,
         ),
         SizedBox(height: 12.sp),
-        AuthDropdownField<String>(
+        AppDropdownField<String>(
           key: ValueKey('city-${selections.governorate ?? 'none'}'),
           initialValue: selections.area,
           label: strings.authCity,

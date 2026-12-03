@@ -1,3 +1,4 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,7 +8,6 @@ import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/core/widgets/auth_text_field.dart';
 import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
 import 'package:wasl/features/register/presentation/states/register_form_state.dart';
@@ -44,7 +44,7 @@ class RegisterDonorFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         RegisterSectionLabel(strings.authDonorSection),
-        AuthTextField(
+        AppTextField(
           controller: form.dateOfBirthText,
           label: strings.authDateOfBirth,
           prefixIcon: Icons.cake_outlined,

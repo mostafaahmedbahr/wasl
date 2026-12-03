@@ -1,19 +1,19 @@
+import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/core/widgets/inputs/app_dropdown_field.dart';
+import 'package:wasl/core/widgets/inputs/app_date_field.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/auth/data/auth_validators.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/features/add_new_case/data/case_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_date_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_dropdown_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_duplicate_banner.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_text_field.dart';
 
 /// Stage 1: identity, contact details, birth date and ID images.
 class CaseBasicsStep extends StatelessWidget {
@@ -47,7 +47,8 @@ class CaseBasicsStep extends StatelessWidget {
       subtitle: strings.addCaseBasicsSubtitle,
       icon: Icons.badge_outlined,
       children: [
-        CaseTextField(
+        AppTextField(
+          tone: AppInputTone.light,
           controller: form.fullName,
           label: strings.addCaseFullName,
           hint: strings.addCaseFullNameHint,
@@ -66,7 +67,8 @@ class CaseBasicsStep extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CaseTextField(
+            AppTextField(
+              tone: AppInputTone.light,
               controller: form.nationalId,
               label: strings.addCaseNationalId,
               hint: strings.addCaseNationalIdHint,
@@ -94,7 +96,8 @@ class CaseBasicsStep extends StatelessWidget {
           ],
         ),
         CaseResponsiveRow(
-          first: CaseTextField(
+          first: AppTextField(
+            tone: AppInputTone.light,
             controller: form.primaryPhone,
             label: strings.addCasePrimaryPhone,
             hint: strings.addCasePrimaryPhoneHint,
@@ -109,7 +112,8 @@ class CaseBasicsStep extends StatelessWidget {
               return null;
             },
           ),
-          second: CaseTextField(
+          second: AppTextField(
+            tone: AppInputTone.light,
             controller: form.alternatePhone,
             label:
                 '${strings.addCaseAlternatePhone} (${strings.addCaseOptional})',
@@ -128,7 +132,8 @@ class CaseBasicsStep extends StatelessWidget {
           ),
         ),
         CaseResponsiveRow(
-          first: CaseDateField(
+          first: AppDateField(
+            tone: AppInputTone.light,
             label: strings.addCaseDateOfBirth,
             value: form.dateOfBirth,
             hint: 'DD/MM/YYYY',
@@ -142,9 +147,11 @@ class CaseBasicsStep extends StatelessWidget {
               return null;
             },
           ),
-          second: CaseDropdownField<MaritalStatus>(
+          second: AppDropdownField<MaritalStatus>(
+            tone: AppInputTone.light,
+            syncWithValue: true,
             label: strings.addCaseMaritalStatus,
-            value: form.maritalStatus,
+            initialValue: form.maritalStatus,
             prefixIcon: Icons.family_restroom_rounded,
             hint: strings.addCaseMaritalStatus,
             items: [

@@ -1,3 +1,5 @@
+import 'package:wasl/core/widgets/app_error_banner.dart';
+import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +17,6 @@ import 'package:wasl/features/add_new_case/presentation/cubit/add_case_form_cubi
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_bottom_bar.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_error_banner.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_header.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_success_panel.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_address_step.dart';
@@ -215,7 +216,9 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (state.errorCode != null)
-                              CaseErrorBanner(
+                              AppErrorBanner(
+                                tone: AppInputTone.light,
+                                margin: EdgeInsets.only(bottom: 12.r),
                                 message: context.strings.addCaseError(
                                   state.errorCode,
                                 ),
