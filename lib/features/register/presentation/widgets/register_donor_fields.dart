@@ -101,15 +101,15 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
                           setState(() => _form.gender = gender);
                         },
                         backgroundColor: Colors.white.withValues(alpha: 0.04),
-                        selectedColor: AppColors.accent.withValues(alpha: 0.22),
+                        selectedColor: AppColors.accent,
                         side: BorderSide(
                           color: field.value == gender
-                              ? AppColors.accent.withValues(alpha: 0.7)
+                              ? AppColors.accent
                               : Colors.white.withValues(alpha: 0.12),
                         ),
                         labelStyle: TextStyle(
                           color: field.value == gender
-                              ? AppColors.onSplash
+                              ? AppColors.onAccent
                               : AppColors.onSplashMuted,
                           fontSize: screen.sp(13),
                           fontWeight: FontWeight.w600,
@@ -165,15 +165,15 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
                   }
                 }),
                 backgroundColor: Colors.white.withValues(alpha: 0.04),
-                selectedColor: AppColors.accent.withValues(alpha: 0.2),
+                selectedColor: AppColors.accent,
                 side: BorderSide(
                   color: _form.interests.contains(option.id)
-                      ? AppColors.accent.withValues(alpha: 0.65)
+                      ? AppColors.accent
                       : Colors.white.withValues(alpha: 0.12),
                 ),
                 labelStyle: TextStyle(
                   color: _form.interests.contains(option.id)
-                      ? AppColors.onSplash
+                      ? AppColors.onAccent
                       : AppColors.onSplashMuted,
                   fontSize: screen.sp(12.5),
                 ),

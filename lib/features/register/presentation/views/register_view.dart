@@ -163,7 +163,10 @@ class _RegisterScreenState extends State<_RegisterScreen> {
               children: [
                 AuthTopBar(onBack: _back),
                 SizedBox(height: screen.sp(16)),
-                RegisterStepper(currentStep: state.step),
+                RegisterStepper(
+                  currentStep: state.step,
+                  accountType: state.accountType,
+                ),
                 SizedBox(height: screen.sp(18)),
                 Form(
                   key: _formKey,
@@ -198,12 +201,12 @@ class _RegisterScreenState extends State<_RegisterScreen> {
                       RegisterStep.confirmation => RegisterConfirmationStep(
                         form: _form,
                         state: state,
-                        onContinue: _submit,
+                        onContinue: _continueToConfirmation,
+                        onSubmit: _submit,
                         onChangeType: context
                             .read<RegisterCubit>()
                             .backToAccountType,
                         onLogin: _goToLogin,
-                        onSubmit: () {  },
                       ),
                     },
                   ),
