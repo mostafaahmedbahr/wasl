@@ -55,10 +55,11 @@ flutter run --dart-define=WASL_USE_FIREBASE=false
 ```
 lib/
   core/          config, di, theme, lang, services, error, extensions, widgets
+    auth/        النماذج والمحوّلات المشتركة بين شاشات الحساب (AppUser، enums، strings)
   features/
     login/          data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
-    register/       تسجيل متبرع أو جمعية + رفع شعار الجمعية
-    forgot_password/presentation(cubit/states/widgets/views) — عبر AuthRepository
+    register/       data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
+    forgot_password/data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
     splash/         presentation/views
     onboarding/     presentation/views + widgets
 firestore.rules  قواعد الرفض الافتراضي

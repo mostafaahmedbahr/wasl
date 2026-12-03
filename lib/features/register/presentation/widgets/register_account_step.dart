@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import 'package:wasl/core/auth/presentation/auth_strings.dart';
+import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/theme/app_colors.dart';
+import 'package:wasl/core/widgets/auth_panel.dart';
+import 'package:wasl/core/widgets/auth_primary_button.dart';
+import 'package:wasl/features/register/presentation/models/register_form_data.dart';
+import 'package:wasl/features/register/presentation/states/register_state.dart';
+import 'package:wasl/features/register/presentation/widgets/register_login_prompt.dart';
+import 'package:wasl/features/register/presentation/widgets/register_section_label.dart';
+import 'package:wasl/features/register/presentation/widgets/register_shared_fields.dart';
+
+/// Second sign-up step: identity, location and credentials (REG-3).
+class RegisterAccountStep extends StatelessWidget {
+  const RegisterAccountStep({
+    required this.form,
+    required this.onContinue,
+    required this.onLogin,
+    super.key,
+  });
+
+  final RegisterFormData form;
+  final VoidCallback onContinue;
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = context.screen;
+    final strings = context.strings;
+
+    return Column(
+      key: const ValueKey('register-account'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          strings.authStepOf(2, RegisterState.totalSteps),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.accent,
+            fontSize: screen.sp(12),
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+        SizedBox(height: screen.sp(6)),
+        Text(
+          strings.authDetailsTitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.onSplash,
+            fontSize: screen.sp(24),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        SizedBox(height: screen.sp(6)),
+        Text(
+          strings.authDetailsSubtitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.onSplashMuted.withValues(alpha: 0.8),
+            fontSize: screen.sp(13),
+            height: 1.5,
+          ),
+        ),
+        SizedBox(height: screen.sp(18)),
+        AuthPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RegisterSectionLabel(strings.authAccountSection),
+              RegisterSharedFields(form: form),
+              SizedBox(height: screen.sp(16)),
+              AuthPrimaryButton(
+                label: strings.authContinue,
+                icon: Icons.arrow_forward_rounded,
+                onPressed: onContinue,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: screen.sp(16)),
+        RegisterLoginPrompt(onPressed: onLogin),
+      ],
+    );
+  }
+}

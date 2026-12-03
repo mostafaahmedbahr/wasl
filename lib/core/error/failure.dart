@@ -1,0 +1,21 @@
+/// User-facing failures. Messages are resolved from stable codes by the
+/// presentation layer, so nothing backend-specific or personal leaks into UI.
+sealed class Failure implements Exception {
+  const Failure(this.code);
+
+  /// Stable, translatable error key (for example `invalid_credentials`).
+  final String code;
+
+  @override
+  String toString() => code;
+}
+
+/// A failure raised by authentication or profile persistence.
+final class AuthFailure extends Failure {
+  const AuthFailure(super.code);
+}
+
+/// A failure raised while uploading the organization logo.
+final class ImageUploadFailure extends Failure {
+  const ImageUploadFailure(super.code);
+}

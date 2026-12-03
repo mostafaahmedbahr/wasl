@@ -1,8 +1,23 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const WaslApp());
+  final firebaseReady = await _initializeFirebase();
+  runApp(WaslApp(firebaseReady: firebaseReady));
+}
+
+/// Firebase reads the native Android/iOS configs. A failure here (for example
+/// on an unsupported desktop target) must not stop the branded app from
+/// launching; auth surfaces show a localized "not configured" error instead.
+Future<bool> _initializeFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    return true;
+  } catch (error) {
+    debugPrint('Firebase initialization failed: $error');
+    return false;
+  }
 }

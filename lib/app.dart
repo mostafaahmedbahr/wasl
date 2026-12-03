@@ -2,26 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'core/config/app_config.dart';
-import 'core/lang/app_strings.dart';
-import 'core/lang/cubit/lang_cubit.dart';
-import 'core/theme/app_theme.dart';
-import 'core/theme/cubit/theme_cubit.dart';
-import 'features/onboarding/presentation/views/onboarding_view.dart';
-import 'features/splash/presentation/views/splash_view.dart';
+import 'package:wasl/core/config/app_config.dart';
+import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/lang/cubit/lang_cubit.dart';
+import 'package:wasl/core/theme/app_theme.dart';
+import 'package:wasl/core/theme/cubit/theme_cubit.dart';
+import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
+import 'package:wasl/features/forgot_password/data/reset_password_dependencies.dart';
+import 'package:wasl/features/login/data/login_dependencies.dart';
+import 'package:wasl/features/login/data/repos/login_repository.dart';
+import 'package:wasl/features/login/presentation/views/login_view.dart';
+import 'package:wasl/features/onboarding/presentation/views/onboarding_view.dart';
+import 'package:wasl/features/register/data/register_dependencies.dart';
+import 'package:wasl/features/register/data/repos/register_repository.dart';
+import 'package:wasl/features/splash/presentation/views/splash_view.dart';
 
 /// App shell. Screens are added as their features come online.
 class WaslApp extends StatelessWidget {
-  const WaslApp({super.key});
+  const WaslApp({this.firebaseReady = false, super.key});
+
+  /// Passed from `main` after Firebase.initializeApp succeeds.
+  final bool firebaseReady;
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
+    return MultiRepositoryProvider(
       providers: [
-        BlocProvider<LangCubit>(create: (_) => LangCubit()),
-        BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+        RepositoryProvider<LoginRepository>(
+          create: (_) => createLoginRepository(firebaseReady: firebaseReady),
+        ),
+        RepositoryProvider<RegisterRepository>(
+          create: (_) => createRegisterRepository(firebaseReady: firebaseReady),
+        ),
+        RepositoryProvider<ResetPasswordRepository>(
+          create: (_) =>
+              createResetPasswordRepository(firebaseReady: firebaseReady),
+        ),
       ],
-      child: const _WaslAppView(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<LangCubit>(create: (_) => LangCubit()),
+          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+        ],
+        child: const _WaslAppView(),
+      ),
     );
   }
 }
@@ -51,7 +75,10 @@ class _WaslAppView extends StatelessWidget {
         textDirection: lang.direction,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: SplashView(nextBuilder: (_) => const OnboardingView()),
+      home: SplashView(
+        nextBuilder: (_) =>
+            OnboardingView(nextBuilder: (_) => const LoginView()),
+      ),
     );
   }
 }

@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/app.dart';
 
 void main() {
-  testWidgets('splash hands off to the onboarding carousel', (tester) async {
+  testWidgets('splash leads through onboarding to the login screen', (
+    tester,
+  ) async {
     await tester.pumpWidget(const WaslApp());
     await tester.pump();
 
@@ -13,5 +15,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('منصة واحدة تجمع الخير'), findsOneWidget);
+
+    await tester.tap(find.text('تخطي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
   });
 }
