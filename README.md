@@ -24,7 +24,14 @@ flutter analyze
    الحد الأدنى لـ iOS هو **15.0** (مطلوب من Firebase iOS SDK 12.19.3).
 2. تفعيل مزوّد **Email/Password** في Firebase Console ← Authentication ← Sign-in method.
 3. نشر القواعد: `firebase deploy --only firestore:rules`.
-4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً.
+4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً. أدوار الجمعية: `ORG_ADMIN`, `REGISTRATION_CLERK`, `SOCIAL_RESEARCHER`, `CASE_REVIEWER`, `AID_OFFICER`, `VIEWER` (القيم القديمة `ORG_STAFF`/`FIELD_RESEARCHER` تُقرأ كـ `REGISTRATION_CLERK`/`SOCIAL_RESEARCHER`). تسجيل حالة يتطلب `orgId` في الـ claims.
+5. تمرير مفتاح تجزئة الرقم القومي: `flutter run --dart-define=WASL_ID_PEPPER=<secret>` (بدونه يرفض التطبيق البحث عن التكرار وحفظ الحالات).
+
+## خصوصية الرقم القومي (حل مؤقت)
+
+لا يُخزَّن الرقم القومي الخام في Firestore. يُخزَّن `nationalIdHash` = HMAC-SHA256 للأرقام الـ14 بعد التطبيع بمفتاح `WASL_ID_PEPPER`، مع `nationalIdLast4` و`nationalIdKeyVersion`، ويتم البحث عن التكرار بالـ hash فقط (`NationalIdHasher` في `lib/core/security`).
+
+> ⚠️ **هذا حل مؤقت من جهة العميل.** التصميم المعتمد في [docs/04-identity-matching.md](docs/04-identity-matching.md) يحسب الـ HMAC داخل Cloud Function بمفتاح في Secret Manager. المفتاح المُمرَّر بـ `--dart-define` موجود داخل التطبيق ويمكن استخراجه، لذلك يجب نقل التجزئة للخادم وتغيير `keyVersion` قبل الإنتاج. أي حالات قديمة تحتوي حقل `nationalId` خام تحتاج ترحيلاً (حساب الـ hash ثم حذف الحقل) عبر Admin SDK.
 
 مسار الدخول: `Splash → Onboarding → Login`، ويمكن فتح `Forgot Password` لإرسال رابط إعادة التعيين عبر Firebase Auth. عند إنشاء حساب جديد يُنشأ credential في Auth ويُكتب ملف `users/{uid}`؛ **لا يحصل الحساب على أي دور إلى أن يعيّنه مدير المنصة عبر custom claims**. بيانات الجمعية المُدخلة أثناء التسجيل تُحفظ داخل ملف المستخدم نفسه (`organizationProfile`) بحالة `pending` لمراجعتها لاحقاً عبر Cloud Function؛ مجموعات `organizations` و`orgMemberships` تبقى للكتابة الموثوقة فقط.
 
@@ -54,8 +61,14 @@ flutter run --dart-define=WASL_USE_FIREBASE=false
 
 ```
 lib/
-  core/          config, di, theme, lang, services, error, extensions, widgets
-    auth/        النماذج والمحوّلات المشتركة بين شاشات الحساب (AppUser، enums، strings)
+  core/          config, di (get_it), theme, lang, services, error, extensions, widgets
+    auth/        AppUser، enums، الأدوار (app_role) والصلاحيات (role_permissions)
+    cases/       نماذج الحالة: HouseholdCase، CaseStatus، Need، AidRecord، FieldVisit…
+    catalog/     EgyptLocations: محافظة ← مدينة/مركز ← حي (27 محافظة)
+    validators/  مدخلات عامة + الرقم القومي والموبايل المصري
+    security/    NationalIdHasher (حل مؤقت)
+    responsive/  إعداد flutter_screenutil (تصميم 390×844)
+    widgets/inputs/ AppTextField، AppDropdownField، AppDateField بنمطين dark/light
   features/
     login/          data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)
     register/       data(models/repos/repos_impl) + presentation(cubit/states/widgets/views)

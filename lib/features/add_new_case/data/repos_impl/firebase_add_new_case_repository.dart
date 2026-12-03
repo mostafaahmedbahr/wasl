@@ -1,34 +1,40 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/error/failure.dart';
-import 'package:wasl/core/validators/input_validators.dart';
+import 'package:wasl/core/security/national_id_hasher.dart';
+import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 
 /// Firestore-backed case creation.
 ///
-/// The current build has no Cloud Functions, so the rules allow a signed-in
-/// client to create a `households` document. A counter document allocates the
-/// sequential case code inside the same transaction as the case write.
+/// The current build has no Cloud Functions, so the rules allow an org member
+/// to create a `households` document for their own organization. A counter
+/// document allocates the sequential case code inside the same transaction as
+/// the case write. National IDs are matched and stored only as
+/// [NationalIdHasher] hashes (client-side stopgap, see that class).
 class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
-  const FirebaseAddNewCaseRepository(this._auth, this._firestore);
+  const FirebaseAddNewCaseRepository(this._auth, this._firestore, this._hasher);
 
   static const String _households = 'households';
   static const String _counterDocument = 'caseCounters/global';
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+  final NationalIdHasher _hasher;
 
   @override
   Future<List<CaseDuplicate>> findDuplicates(String nationalId) async {
-    final digits = digitsOnly(nationalId);
-    if (digits.length != 14) return const <CaseDuplicate>[];
+    if (normalizeNationalId(nationalId).length != 14) {
+      return const <CaseDuplicate>[];
+    }
+    final hash = _hasher.hash(nationalId);
 
     try {
       final snapshot = await _firestore
           .collection(_households)
-          .where('nationalId', isEqualTo: digits)
+          .where('nationalIdHash', isEqualTo: hash)
           .limit(5)
           .get();
 
@@ -47,6 +53,8 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     final user = _auth.currentUser;
     if (user == null) throw const CaseFailure('not_signed_in');
 
+    final ownerOrgId = await _ownerOrgIdOf(user);
+    final nationalIdHash = _hasher.hash(draft.nationalId);
     final caseRef = _firestore.collection(_households).doc();
     final counterRef = _firestore.doc(_counterDocument);
 
@@ -68,6 +76,9 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
           draft.toDocument(
             caseCode: code,
             createdByUid: user.uid,
+            ownerOrgId: ownerOrgId,
+            nationalIdHash: nationalIdHash,
+            nationalIdKeyVersion: NationalIdHasher.keyVersion,
             createdAt: FieldValue.serverTimestamp(),
           ),
         );
@@ -90,5 +101,18 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     } catch (_) {
       throw const CaseFailure('case_write_failed');
     }
+  }
+
+  /// The creator's organization from the `orgId` custom claim. Rules reject
+  /// writes whose `ownerOrgId` differs, so a missing claim fails early.
+  Future<String> _ownerOrgIdOf(User user) async {
+    try {
+      final token = await user.getIdTokenResult();
+      final orgId = token.claims?['orgId'];
+      if (orgId is String && orgId.isNotEmpty) return orgId;
+    } on FirebaseException {
+      throw const CaseFailure('case_write_failed');
+    }
+    throw const CaseFailure('not_org_member');
   }
 }

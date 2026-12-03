@@ -1,5 +1,7 @@
 import 'package:wasl/core/utils/date_formatters.dart';
+import 'package:wasl/core/utils/date_parsing.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
+import 'package:wasl/core/validators/egypt_validators.dart' as egypt;
 import 'package:wasl/core/cases/data/models/case_documents.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/family_member.dart';
@@ -8,8 +10,9 @@ import 'package:wasl/core/cases/data/models/social_assessment.dart';
 
 /// Everything the add-case form sends to the data layer.
 ///
-/// The national ID is stored in full by product decision for this build. The
-/// last four digits are duplicated for safe display in lists.
+/// [nationalId] is the raw value typed by the user and only lives in memory.
+/// [toDocument] stores its keyed hash and last four digits, never the raw
+/// number (docs/04-identity-matching.md).
 class CaseDraft {
   const CaseDraft({
     required this.fullName,
@@ -119,23 +122,29 @@ class CaseDraft {
   String get normalizedAlternatePhone =>
       alternatePhone == null ? '' : normalizeEgyptianPhone(alternatePhone!);
 
-  static String nationalIdLast4Of(String value) {
-    final digits = value.replaceAll(RegExp(r'\D'), '');
-    return digits.length >= 4 ? digits.substring(digits.length - 4) : '';
-  }
+  static String nationalIdLast4Of(String value) => egypt.nationalIdLast4(value);
 
   /// Single Firestore document. The repository supplies the allocated case
   /// code, the signed-in uid and a server timestamp.
+  ///
+  /// [nationalIdHash] comes from `NationalIdHasher`; [ownerOrgId] is the
+  /// creator's organization (from the `orgId` custom claim) and drives the
+  /// Firestore isolation rules.
   Map<String, dynamic> toDocument({
     required String caseCode,
     required String createdByUid,
+    required String ownerOrgId,
+    required String nationalIdHash,
+    required String nationalIdKeyVersion,
     required Object createdAt,
   }) {
     return <String, dynamic>{
       'caseCode': caseCode,
+      'ownerOrgId': ownerOrgId,
       'status': CaseStatus.newCase.backendValue,
       'fullName': fullName.trim(),
-      'nationalId': nationalId,
+      'nationalIdHash': nationalIdHash,
+      'nationalIdKeyVersion': nationalIdKeyVersion,
       'nationalIdLast4': nationalIdLast4,
       'primaryPhone': normalizedPrimaryPhone,
       'alternatePhone': normalizedAlternatePhone.isEmpty
@@ -180,12 +189,17 @@ class CaseDraft {
 }
 
 /// Lightweight duplicate result shown under the national-ID field.
+///
+/// Built from the matched document's display fields only; the hash itself is
+/// never shown.
 class CaseDuplicate {
   const CaseDuplicate({
     required this.id,
     required this.caseCode,
     required this.fullName,
     required this.status,
+    this.nationalIdLast4 = '',
+    this.ownerOrgId,
     this.createdAt,
   });
 
@@ -193,6 +207,8 @@ class CaseDuplicate {
   final String caseCode;
   final String fullName;
   final String status;
+  final String nationalIdLast4;
+  final String? ownerOrgId;
   final DateTime? createdAt;
 
   factory CaseDuplicate.fromMap({
@@ -205,22 +221,10 @@ class CaseDuplicate {
       caseCode: (data['caseCode'] as String?) ?? '',
       fullName: (data['fullName'] as String?) ?? '',
       status: (data['status'] as String?) ?? CaseStatus.newCase.backendValue,
-      createdAt: _parseDate(createdAt),
+      nationalIdLast4: (data['nationalIdLast4'] as String?) ?? '',
+      ownerOrgId: data['ownerOrgId'] as String?,
+      createdAt: parseFlexibleDate(createdAt),
     );
-  }
-
-  static DateTime? _parseDate(Object? value) {
-    if (value is DateTime) return value;
-    if (value is String) return DateTime.tryParse(value);
-    if (value == null) return null;
-    try {
-      final dynamic timestamp = value;
-      final date = timestamp.toDate();
-      if (date is DateTime) return date;
-    } catch (_) {
-      // Not a Firestore Timestamp; keep the optional date empty.
-    }
-    return null;
   }
 }
 

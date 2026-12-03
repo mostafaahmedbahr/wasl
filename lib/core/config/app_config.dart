@@ -21,6 +21,16 @@ abstract final class AppConfig {
     defaultValue: '',
   );
 
+  /// App-level pepper for hashing national IDs on the client.
+  ///
+  /// Stopgap only: see `NationalIdHasher`. Pass it with
+  /// `--dart-define=WASL_ID_PEPPER=...`; the real pepper must live in a Cloud
+  /// Function's secret store, never in the app.
+  static const String nationalIdPepper = String.fromEnvironment(
+    'WASL_ID_PEPPER',
+    defaultValue: '',
+  );
+
   static bool get cloudinaryConfigured =>
       cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
 }

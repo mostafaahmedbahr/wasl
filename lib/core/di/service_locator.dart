@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos_impl/firebase_add_new_case_repository.dart';
@@ -34,6 +35,8 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   sl.registerLazySingleton<OrganizationImageUploader>(
     () => sl<CloudinaryService>(),
   );
+
+  sl.registerLazySingleton<NationalIdHasher>(NationalIdHasher.new);
 
   final firebase = firebaseReady ? _resolveFirebase() : null;
   if (firebase != null) {
@@ -68,6 +71,7 @@ void _registerFirebaseRepositories() {
     () => FirebaseAddNewCaseRepository(
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
+      sl<NationalIdHasher>(),
     ),
   );
 }

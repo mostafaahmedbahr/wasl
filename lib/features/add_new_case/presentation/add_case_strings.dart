@@ -374,6 +374,13 @@ extension AddCaseStringsX on AppStrings {
       : 'Image upload is not configured on this device.';
 
   /// Localized failure text for a case repository error code.
+  String get addCaseIdHashNotConfigured => isArabic
+      ? 'حماية الرقم القومي غير مُعدّة في هذا الإصدار (WASL_ID_PEPPER).'
+      : 'National ID protection is not configured in this build (WASL_ID_PEPPER).';
+  String get addCaseNotOrgMember => isArabic
+      ? 'حسابك غير مرتبط بدور داخل جمعية، لذلك لا يمكنه تسجيل حالات.'
+      : 'Your account has no organization role, so it cannot register cases.';
+
   String addCaseError(String? code) => switch (code) {
     'case_lookup_failed' => addCaseLookupFailed,
     'case_write_failed' => addCaseSaveFailed,
@@ -382,6 +389,8 @@ extension AddCaseStringsX on AppStrings {
     'firebase_unavailable' => addCaseFirebaseUnavailable,
     'cloudinary_not_configured' => addCaseCloudinaryNotConfigured,
     'cloudinary_upload_failed' => addCaseImageUploadFailed,
+    'id_pepper_not_configured' => addCaseIdHashNotConfigured,
+    'not_org_member' => addCaseNotOrgMember,
     _ => addCaseSaveFailed,
   };
 }
