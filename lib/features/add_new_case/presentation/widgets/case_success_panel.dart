@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
-import 'package:wasl/features/add_new_case/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 
 /// Confirmation shown after a case is written to Firestore.
@@ -22,17 +22,16 @@ class CaseSuccessPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
 
     return Center(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(screen.scale(24)),
+        padding: EdgeInsets.all(24.r),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: screen.scale(78),
-              height: screen.scale(78),
+              width: 78.r,
+              height: 78.r,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
@@ -43,37 +42,37 @@ class CaseSuccessPanel extends StatelessWidget {
               ),
               child: Icon(
                 Icons.check_rounded,
-                size: screen.scale(40),
+                size: 40.r,
                 color: AppColors.primary,
               ),
             ),
-            SizedBox(height: screen.scale(18)),
+            SizedBox(height: 18.r),
             Text(
               strings.addCaseSuccessTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: screen.sp(21),
+                fontSize: 21.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            SizedBox(height: screen.scale(8)),
+            SizedBox(height: 8.r),
             Text(
               strings.addCaseSuccessBody(createdCase.caseCode),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.muted,
-                fontSize: screen.sp(13),
+                fontSize: 13.sp,
                 height: 1.6,
               ),
             ),
-            SizedBox(height: screen.scale(22)),
+            SizedBox(height: 22.r),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(screen.scale(16)),
+              padding: EdgeInsets.all(16.r),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(screen.scale(20)),
+                borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outlineVariant,
                 ),
@@ -86,7 +85,7 @@ class CaseSuccessPanel extends StatelessWidget {
                     highlight: true,
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: screen.scale(10)),
+                    padding: EdgeInsets.symmetric(vertical: 10.r),
                     child: Divider(
                       height: 1,
                       color: Theme.of(
@@ -100,7 +99,7 @@ class CaseSuccessPanel extends StatelessWidget {
                   ),
                   if (fullName.trim().isNotEmpty) ...[
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: screen.scale(10)),
+                      padding: EdgeInsets.symmetric(vertical: 10.r),
                       child: Divider(
                         height: 1,
                         color: Theme.of(
@@ -116,25 +115,22 @@ class CaseSuccessPanel extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: screen.scale(20)),
+            SizedBox(height: 20.r),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: onAddAnother,
-                icon: Icon(
-                  Icons.add_circle_outline_rounded,
-                  size: screen.scale(18),
-                ),
+                icon: Icon(Icons.add_circle_outline_rounded, size: 18.r),
                 label: Text(strings.addCaseAddAnother),
                 style: FilledButton.styleFrom(
-                  minimumSize: Size.fromHeight(screen.scale(52)),
+                  minimumSize: Size.fromHeight(52.r),
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(screen.scale(15)),
+                    borderRadius: BorderRadius.circular(15.r),
                   ),
                   textStyle: TextStyle(
-                    fontSize: screen.sp(14),
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -160,17 +156,12 @@ class _SuccessRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       children: [
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: screen.sp(12),
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 12.sp),
           ),
         ),
         Text(
@@ -178,7 +169,7 @@ class _SuccessRow extends StatelessWidget {
           textAlign: TextAlign.end,
           style: TextStyle(
             color: highlight ? AppColors.primary : AppColors.text,
-            fontSize: screen.sp(highlight ? 15 : 12.5),
+            fontSize: (highlight ? 15 : 12.5).sp,
             fontWeight: FontWeight.w800,
             letterSpacing: highlight ? 0.6 : 0,
           ),

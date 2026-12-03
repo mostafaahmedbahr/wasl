@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -35,7 +36,6 @@ class CaseReviewStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final isArabic = strings.isArabic;
-    final screen = context.screen;
     final governorate = RegistrationCatalog.governorateLabel(
       form.governorate,
       isArabic,
@@ -105,7 +105,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewBasics,
           icon: Icons.badge_outlined,
@@ -124,10 +124,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
             CaseReviewRow(
               label: strings.addCasePrimaryPhone,
-              value: _value(
-                form.primaryPhone.text,
-                strings.addCaseNotProvided,
-              ),
+              value: _value(form.primaryPhone.text, strings.addCaseNotProvided),
             ),
             CaseReviewRow(
               label: strings.addCaseAlternatePhone,
@@ -151,7 +148,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewAddress,
           icon: Icons.home_work_outlined,
@@ -185,7 +182,7 @@ class CaseReviewStep extends StatelessWidget {
               ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewFamily,
           icon: Icons.groups_2_outlined,
@@ -197,10 +194,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
             CaseReviewRow(
               label: strings.addCaseWorkingCount,
-              value: _value(
-                form.workingCount.text,
-                strings.addCaseNotProvided,
-              ),
+              value: _value(form.workingCount.text, strings.addCaseNotProvided),
             ),
             CaseReviewRow(
               label: strings.addCaseChildrenCount,
@@ -211,10 +205,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
             CaseReviewRow(
               label: strings.addCaseElderlyCount,
-              value: _value(
-                form.elderlyCount.text,
-                strings.addCaseNotProvided,
-              ),
+              value: _value(form.elderlyCount.text, strings.addCaseNotProvided),
             ),
             CaseReviewRow(
               label: strings.addCaseDisabledCount,
@@ -243,7 +234,7 @@ class CaseReviewStep extends StatelessWidget {
                 ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewAssessment,
           icon: Icons.analytics_outlined,
@@ -264,10 +255,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
             CaseReviewRow(
               label: strings.addCaseIncomeSource,
-              value: _value(
-                form.incomeSource.text,
-                strings.addCaseNotProvided,
-              ),
+              value: _value(form.incomeSource.text, strings.addCaseNotProvided),
             ),
             CaseReviewRow(
               label: strings.addCaseMonthlyIncome,
@@ -322,14 +310,11 @@ class CaseReviewStep extends StatelessWidget {
             ),
             CaseReviewRow(
               label: strings.addCaseVisitResult,
-              value: _value(
-                form.visitResult.text,
-                strings.addCaseNotProvided,
-              ),
+              value: _value(form.visitResult.text, strings.addCaseNotProvided),
             ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewNeeds,
           icon: Icons.volunteer_activism_outlined,
@@ -374,7 +359,7 @@ class CaseReviewStep extends StatelessWidget {
             ],
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         CaseReviewSection(
           title: strings.addCaseReviewRegistration,
           icon: Icons.assignment_turned_in_outlined,
@@ -405,7 +390,7 @@ class CaseReviewStep extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: screen.scale(12)),
+        SizedBox(height: 12.r),
         _ReviewConfirmation(form: form),
       ],
     );
@@ -429,16 +414,17 @@ class CaseReviewStep extends StatelessWidget {
     final parts = <String>[
       member.relation?.label(strings.isArabic) ?? '',
       if ((member.age.text).trim().isNotEmpty) '${member.age.text} سنة',
-      if (member.employment != null)
-        member.employment!.label(strings.isArabic),
-      if (member.education != null)
-        member.education!.label(strings.isArabic),
+      if (member.employment != null) member.employment!.label(strings.isArabic),
+      if (member.education != null) member.education!.label(strings.isArabic),
     ].where((part) => part.isNotEmpty).toList(growable: false);
     return parts.isEmpty ? strings.addCaseNotProvided : parts.join(' · ');
   }
 
   String _needSummary(NeedInput need, AppStrings strings) {
-    final type = RegistrationCatalog.aidTypeLabel(need.typeId, strings.isArabic);
+    final type = RegistrationCatalog.aidTypeLabel(
+      need.typeId,
+      strings.isArabic,
+    );
     final quantity = need.quantity.text.trim();
     final unit = need.unit?.label(strings.isArabic) ?? '';
     final priority = need.priority?.label(strings.isArabic) ?? '';
@@ -459,7 +445,6 @@ class _ReviewConfirmation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
 
     return FormField<bool>(
       initialValue: form.reviewConfirmed,
@@ -469,7 +454,7 @@ class _ReviewConfirmation extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(screen.scale(16)),
+            borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
               color: field.hasError
                   ? AppColors.error
@@ -480,41 +465,42 @@ class _ReviewConfirmation extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: CheckboxListTile.adaptive(
-            value: field.value ?? false,
-            onChanged: (value) {
-              final checked = value ?? false;
-              form.reviewConfirmed = checked;
-              field.didChange(checked);
-            },
-            controlAffinity: ListTileControlAffinity.leading,
-            activeColor: AppColors.primary,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: screen.scale(10),
-              vertical: screen.scale(2),
-            ),
-            title: Text(
-              strings.addCaseReviewConfirm,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: screen.sp(12),
-                height: 1.5,
-                fontWeight: FontWeight.w600,
+              value: field.value ?? false,
+              onChanged: (value) {
+                final checked = value ?? false;
+                form.reviewConfirmed = checked;
+                field.didChange(checked);
+              },
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: AppColors.primary,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 10.r,
+                vertical: 2.r,
               ),
-            ),
-            subtitle: field.hasError
-                ? Padding(
-                    padding: EdgeInsets.only(top: screen.scale(4)),
-                    child: Text(
-                      field.errorText ?? '',
-                      style: TextStyle(
-                        color: AppColors.error,
-                        fontSize: screen.sp(11),
+              title: Text(
+                strings.addCaseReviewConfirm,
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 12.sp,
+                  height: 1.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: field.hasError
+                  ? Padding(
+                      padding: EdgeInsets.only(top: 4.r),
+                      child: Text(
+                        field.errorText ?? '',
+                        style: TextStyle(
+                          color: AppColors.error,
+                          fontSize: 11.sp,
+                        ),
                       ),
-                    ),
-                  )
-                : null,
+                    )
+                  : null,
+            ),
           ),
-          ));
+        );
       },
     );
   }

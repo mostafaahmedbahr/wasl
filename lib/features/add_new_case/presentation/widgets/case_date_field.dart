@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -36,8 +37,6 @@ class CaseDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return FormField<DateTime>(
       key: ValueKey('$label-${value?.toIso8601String()}'),
       initialValue: value,
@@ -60,7 +59,7 @@ class CaseDateField extends StatelessWidget {
         }
 
         return InkWell(
-          borderRadius: BorderRadius.circular(screen.scale(14)),
+          borderRadius: BorderRadius.circular(14.r),
           onTap: pick,
           child: InputDecorator(
             decoration: caseInputDecoration(
@@ -68,10 +67,7 @@ class CaseDateField extends StatelessWidget {
               label: label,
               hint: hint,
               helperText: helperText,
-              prefixIcon: Icon(
-                Icons.calendar_month_outlined,
-                size: screen.scale(19),
-              ),
+              prefixIcon: Icon(Icons.calendar_month_outlined, size: 19.r),
               suffixIcon: clearable && field.value != null
                   ? IconButton(
                       tooltip: context.strings.addCaseRemove,
@@ -79,10 +75,7 @@ class CaseDateField extends StatelessWidget {
                         field.didChange(null);
                         onChanged(null);
                       },
-                      icon: Icon(
-                        Icons.close_rounded,
-                        size: screen.scale(18),
-                      ),
+                      icon: Icon(Icons.close_rounded, size: 18.r),
                     )
                   : null,
             ).copyWith(errorText: field.errorText),
@@ -94,7 +87,7 @@ class CaseDateField extends StatelessWidget {
                 color: field.value == null
                     ? AppColors.muted.withValues(alpha: 0.55)
                     : AppColors.text,
-                fontSize: screen.sp(14),
+                fontSize: 14.sp,
               ),
             ),
           ),

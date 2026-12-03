@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Animated pagination dots for the onboarding pages.
@@ -16,8 +16,6 @@ class OnboardingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(count, (dotIndex) {
@@ -26,9 +24,9 @@ class OnboardingIndicator extends StatelessWidget {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          margin: EdgeInsets.symmetric(horizontal: screen.scale(4)),
-          width: active ? screen.scale(24) : screen.scale(7),
-          height: screen.scale(7),
+          margin: EdgeInsets.symmetric(horizontal: 4.r),
+          width: active ? 24.r : 7.r,
+          height: 7.r,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             color: active
@@ -38,7 +36,7 @@ class OnboardingIndicator extends StatelessWidget {
                 ? [
                     BoxShadow(
                       color: AppColors.accent.withValues(alpha: 0.45),
-                      blurRadius: screen.scale(10),
+                      blurRadius: 10.r,
                     ),
                   ]
                 : null,

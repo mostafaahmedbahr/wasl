@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -31,7 +32,6 @@ class CaseImageField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final current = file;
 
     return Column(
@@ -44,26 +44,23 @@ class CaseImageField extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: screen.sp(13),
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
             if (required)
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screen.scale(7),
-                  vertical: screen.scale(2),
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 7.r, vertical: 2.r),
                 decoration: BoxDecoration(
                   color: AppColors.accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(screen.scale(20)),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
                   context.strings.addCaseRequired,
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: screen.sp(9.5),
+                    fontSize: 9.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -71,24 +68,17 @@ class CaseImageField extends StatelessWidget {
           ],
         ),
         if (hint != null) ...[
-          SizedBox(height: screen.scale(3)),
+          SizedBox(height: 3.r),
           Text(
             hint!,
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: screen.sp(11),
-            ),
+            style: TextStyle(color: AppColors.muted, fontSize: 11.sp),
           ),
         ],
-        SizedBox(height: screen.scale(8)),
+        SizedBox(height: 8.r),
         AspectRatio(
           aspectRatio: aspectRatio,
           child: current == null
-              ? _EmptyImageTile(
-                  label: label,
-                  hint: hint,
-                  onTap: onPick,
-                )
+              ? _EmptyImageTile(label: label, hint: hint, onTap: onPick)
               : _FilledImageTile(
                   file: current,
                   label: label,
@@ -126,8 +116,6 @@ class CaseImageFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return FormField<XFile>(
       key: ValueKey('$label-${file?.path}'),
       initialValue: file,
@@ -146,12 +134,12 @@ class CaseImageFormField extends StatelessWidget {
               onRemove: onRemove,
             ),
             if (field.hasError) ...[
-              SizedBox(height: screen.scale(4)),
+              SizedBox(height: 4.r),
               Text(
                 field.errorText ?? '',
                 style: TextStyle(
                   color: AppColors.error,
-                  fontSize: screen.sp(11),
+                  fontSize: 11.sp,
                   height: 1.35,
                 ),
               ),
@@ -176,55 +164,50 @@ class _EmptyImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Material(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(screen.scale(16)),
+      borderRadius: BorderRadius.circular(16.r),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(screen.scale(16)),
+        borderRadius: BorderRadius.circular(16.r),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(screen.scale(16)),
+            borderRadius: BorderRadius.circular(16.r),
             border: Border.all(color: AppColors.border, width: 1.2),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: screen.scale(42),
-                height: screen.scale(42),
+                width: 42.r,
+                height: 42.r,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.add_a_photo_outlined,
-                  size: screen.scale(20),
+                  size: 20.r,
                   color: AppColors.primary,
                 ),
               ),
-              SizedBox(height: screen.scale(8)),
+              SizedBox(height: 8.r),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: screen.sp(12.5),
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: screen.scale(2)),
+              SizedBox(height: 2.r),
               Text(
                 hint ?? context.strings.addCaseImageHint,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: screen.sp(10.5),
-                ),
+                style: TextStyle(color: AppColors.muted, fontSize: 10.5.sp),
               ),
             ],
           ),
@@ -249,10 +232,8 @@ class _FilledImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return ClipRRect(
-      borderRadius: BorderRadius.circular(screen.scale(16)),
+      borderRadius: BorderRadius.circular(16.r),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -269,11 +250,11 @@ class _FilledImageTile extends StatelessWidget {
                     ? Icon(
                         Icons.broken_image_outlined,
                         color: AppColors.muted,
-                        size: screen.scale(28),
+                        size: 28.r,
                       )
                     : SizedBox(
-                        width: screen.scale(22),
-                        height: screen.scale(22),
+                        width: 22.r,
+                        height: 22.r,
                         child: const CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.primary,
@@ -298,8 +279,8 @@ class _FilledImageTile extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: screen.scale(6),
-            right: screen.scale(6),
+            top: 6.r,
+            right: 6.r,
             child: Material(
               color: AppColors.text.withValues(alpha: 0.55),
               shape: const CircleBorder(),
@@ -307,10 +288,10 @@ class _FilledImageTile extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 onTap: onRemove,
                 child: Padding(
-                  padding: EdgeInsets.all(screen.scale(5)),
+                  padding: EdgeInsets.all(5.r),
                   child: Icon(
                     Icons.close_rounded,
-                    size: screen.scale(16),
+                    size: 16.r,
                     color: Colors.white,
                   ),
                 ),
@@ -318,9 +299,9 @@ class _FilledImageTile extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: screen.scale(10),
-            right: screen.scale(10),
-            bottom: screen.scale(8),
+            left: 10.r,
+            right: 10.r,
+            bottom: 8.r,
             child: Row(
               children: [
                 Expanded(
@@ -330,7 +311,7 @@ class _FilledImageTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: screen.sp(11.5),
+                      fontSize: 11.5.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -340,17 +321,12 @@ class _FilledImageTile extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screen.scale(8),
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 8.r),
                   ),
-                  icon: Icon(
-                    Icons.sync_rounded,
-                    size: screen.scale(14),
-                  ),
+                  icon: Icon(Icons.sync_rounded, size: 14.r),
                   label: Text(
                     context.strings.addCaseChange,
-                    style: TextStyle(fontSize: screen.sp(10.5)),
+                    style: TextStyle(fontSize: 10.5.sp),
                   ),
                 ),
               ],

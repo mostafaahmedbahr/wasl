@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -10,29 +11,28 @@ class LoginHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
       children: [
         const AuthBrandMark(size: 84),
-        SizedBox(height: screen.sp(18)),
+        SizedBox(height: 18.sp),
         Text(
           strings.authLoginTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(26),
+            fontSize: 26.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         Text(
           strings.authLoginSubtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-            fontSize: screen.sp(13.5),
+            fontSize: 13.5.sp,
             height: 1.55,
           ),
         ),

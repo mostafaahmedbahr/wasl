@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:wasl/core/config/app_config.dart';
 import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
@@ -38,26 +39,28 @@ class _WaslAppView extends StatelessWidget {
     final lang = context.watch<LangCubit>().state;
     final theme = context.watch<ThemeCubit>().state;
 
-    return MaterialApp(
-      title: AppConfig.appName,
-      debugShowCheckedModeBanner: false,
-      locale: lang.locale,
-      supportedLocales: AppStrings.supportedLocales,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: theme.mode,
-      builder: (context, child) => Directionality(
-        textDirection: lang.direction,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      home: SplashView(
-        nextBuilder: (_) =>
-            OnboardingView(nextBuilder: (_) => const LoginView()),
+    return AppScreenUtil.init(
+      child: MaterialApp(
+        title: AppConfig.appName,
+        debugShowCheckedModeBanner: false,
+        locale: lang.locale,
+        supportedLocales: AppStrings.supportedLocales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: theme.mode,
+        builder: (context, child) => Directionality(
+          textDirection: lang.direction,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: SplashView(
+          nextBuilder: (_) =>
+              OnboardingView(nextBuilder: (_) => const LoginView()),
+        ),
       ),
     );
   }

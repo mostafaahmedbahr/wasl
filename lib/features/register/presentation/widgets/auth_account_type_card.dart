@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// Selectable account-type card used on the first sign-up step.
@@ -22,8 +22,6 @@ class AuthAccountTypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Semantics(
       button: true,
       selected: selected,
@@ -32,15 +30,15 @@ class AuthAccountTypeCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(screen.scale(20)),
+          borderRadius: BorderRadius.circular(20.r),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: EdgeInsets.all(screen.scale(16)),
+            padding: EdgeInsets.all(16.r),
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.accent.withValues(alpha: 0.12)
                   : Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(screen.scale(20)),
+              borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
                 color: selected
                     ? AppColors.accent.withValues(alpha: 0.75)
@@ -51,21 +49,17 @@ class AuthAccountTypeCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: screen.scale(44),
-                  height: screen.scale(44),
+                  width: 44.r,
+                  height: 44.r,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.accent.withValues(
                       alpha: selected ? 0.2 : 0.08,
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    size: screen.scale(22),
-                    color: AppColors.accent,
-                  ),
+                  child: Icon(icon, size: 22.r, color: AppColors.accent),
                 ),
-                SizedBox(width: screen.scale(12)),
+                SizedBox(width: 12.r),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,38 +68,38 @@ class AuthAccountTypeCard extends StatelessWidget {
                         title,
                         style: TextStyle(
                           color: AppColors.onSplash,
-                          fontSize: screen.sp(15.5),
+                          fontSize: 15.5.sp,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: screen.sp(4)),
+                      SizedBox(height: 4.sp),
                       Text(
                         hint,
                         style: TextStyle(
                           color: AppColors.onSplashMuted.withValues(
                             alpha: 0.78,
                           ),
-                          fontSize: screen.sp(12.5),
+                          fontSize: 12.5.sp,
                           height: 1.45,
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: screen.scale(8)),
+                SizedBox(width: 8.r),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 150),
                   child: selected
                       ? Icon(
                           Icons.check_circle_rounded,
                           key: const ValueKey('selected'),
-                          size: screen.scale(22),
+                          size: 22.r,
                           color: AppColors.accent,
                         )
                       : Icon(
                           Icons.radio_button_unchecked_rounded,
                           key: const ValueKey('unselected'),
-                          size: screen.scale(22),
+                          size: 22.r,
                           color: AppColors.onSplashMuted.withValues(
                             alpha: 0.35,
                           ),

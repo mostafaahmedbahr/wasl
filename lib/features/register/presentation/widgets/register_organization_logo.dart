@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/config/app_config.dart';
@@ -20,7 +21,6 @@ class RegisterOrganizationLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     final hasLogo = url != null && url!.isNotEmpty;
 
@@ -37,12 +37,12 @@ class RegisterOrganizationLogo extends StatelessWidget {
           children: [
             InkWell(
               onTap: isUploading ? null : onPick,
-              borderRadius: BorderRadius.circular(screen.scale(18)),
+              borderRadius: BorderRadius.circular(18.r),
               child: Container(
-                padding: EdgeInsets.all(screen.scale(12)),
+                padding: EdgeInsets.all(12.r),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(screen.scale(18)),
+                  borderRadius: BorderRadius.circular(18.r),
                   border: Border.all(
                     color: AppColors.accent.withValues(alpha: 0.3),
                   ),
@@ -50,14 +50,14 @@ class RegisterOrganizationLogo extends StatelessWidget {
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(screen.scale(12)),
+                      borderRadius: BorderRadius.circular(12.r),
                       child: SizedBox(
-                        width: screen.scale(58),
-                        height: screen.scale(58),
+                        width: 58.r,
+                        height: 58.r,
                         child: _LogoPreview(url: url),
                       ),
                     ),
-                    SizedBox(width: screen.scale(12)),
+                    SizedBox(width: 12.r),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,28 +66,28 @@ class RegisterOrganizationLogo extends StatelessWidget {
                             strings.authOrgLogo,
                             style: TextStyle(
                               color: AppColors.onSplash,
-                              fontSize: screen.sp(14),
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          SizedBox(height: screen.scale(3)),
+                          SizedBox(height: 3.r),
                           Text(
                             strings.authOrgLogoHint,
                             style: TextStyle(
                               color: AppColors.onSplashMuted.withValues(
                                 alpha: 0.7,
                               ),
-                              fontSize: screen.sp(11),
+                              fontSize: 11.sp,
                             ),
                           ),
-                          SizedBox(height: screen.scale(6)),
+                          SizedBox(height: 6.r),
                           Text(
                             hasLogo
                                 ? strings.authChangeLogo
                                 : strings.authAddLogo,
                             style: TextStyle(
                               color: AppColors.accent,
-                              fontSize: screen.sp(12),
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -96,8 +96,8 @@ class RegisterOrganizationLogo extends StatelessWidget {
                     ),
                     if (isUploading)
                       SizedBox(
-                        width: screen.scale(18),
-                        height: screen.scale(18),
+                        width: 18.r,
+                        height: 18.r,
                         child: const CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.accent,
@@ -106,7 +106,7 @@ class RegisterOrganizationLogo extends StatelessWidget {
                     else
                       Icon(
                         Icons.upload_rounded,
-                        size: screen.scale(20),
+                        size: 20.r,
                         color: AppColors.accent,
                       ),
                   ],
@@ -114,12 +114,12 @@ class RegisterOrganizationLogo extends StatelessWidget {
               ),
             ),
             if (field.hasError && !hasLogo) ...[
-              SizedBox(height: screen.scale(6)),
+              SizedBox(height: 6.r),
               Text(
                 field.errorText!,
                 style: TextStyle(
                   color: AppColors.onSplashError,
-                  fontSize: screen.sp(11.5),
+                  fontSize: 11.5.sp,
                 ),
               ),
             ],
@@ -137,15 +137,13 @@ class _LogoPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     if (url == null || url!.isEmpty) {
       return Container(
         color: Colors.white.withValues(alpha: 0.06),
         child: Icon(
           Icons.add_photo_alternate_outlined,
           color: AppColors.accent,
-          size: screen.scale(26),
+          size: 26.r,
         ),
       );
     }
@@ -156,7 +154,7 @@ class _LogoPreview extends StatelessWidget {
       errorBuilder: (_, _, _) => Icon(
         Icons.broken_image_outlined,
         color: AppColors.accent,
-        size: screen.scale(24),
+        size: 24.r,
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/features/more/presentation/more_strings.dart';
@@ -26,7 +27,6 @@ class _MoreInfoSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -37,10 +37,10 @@ class _MoreInfoSheet extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          screen.pagePadding,
-          screen.scale(4),
-          screen.pagePadding,
-          screen.scale(24),
+          context.pagePadding,
+          4.r,
+          context.pagePadding,
+          24.r,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,20 +49,20 @@ class _MoreInfoSheet extends StatelessWidget {
               title,
               style: theme.textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
-                fontSize: screen.sp(19),
+                fontSize: 19.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            SizedBox(height: screen.scale(12)),
+            SizedBox(height: 12.r),
             Text(
               body,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontSize: screen.sp(13.5),
+                fontSize: 13.5.sp,
                 height: 1.65,
               ),
             ),
-            SizedBox(height: screen.scale(20)),
+            SizedBox(height: 20.r),
             SizedBox(
               width: double.infinity,
               child: FilledButton(

@@ -33,9 +33,7 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
           .get();
 
       return snapshot.docs
-          .map(
-            (doc) => CaseDuplicate.fromMap(id: doc.id, data: doc.data()),
-          )
+          .map((doc) => CaseDuplicate.fromMap(id: doc.id, data: doc.data()))
           .toList(growable: false);
     } on FirebaseException {
       throw const CaseFailure('case_lookup_failed');
@@ -53,20 +51,18 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     final counterRef = _firestore.doc(_counterDocument);
 
     try {
-      final caseCode = await _firestore.runTransaction<String>((transaction) async {
+      final caseCode = await _firestore.runTransaction<String>((
+        transaction,
+      ) async {
         final counter = await transaction.get(counterRef);
         final current = (counter.data()?['value'] as num?)?.toInt() ?? 0;
         final next = current + 1;
         final code = 'CASE-${next.toString().padLeft(5, '0')}';
 
-        transaction.set(
-          counterRef,
-          <String, dynamic>{
-            'value': next,
-            'updatedAt': FieldValue.serverTimestamp(),
-          },
-          SetOptions(merge: true),
-        );
+        transaction.set(counterRef, <String, dynamic>{
+          'value': next,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
         transaction.set(
           caseRef,
           draft.toDocument(
@@ -87,7 +83,9 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
       );
     } on FirebaseException catch (error) {
       throw CaseFailure(
-        error.code == 'permission-denied' ? 'permission_denied' : 'case_write_failed',
+        error.code == 'permission-denied'
+            ? 'permission_denied'
+            : 'case_write_failed',
       );
     } catch (_) {
       throw const CaseFailure('case_write_failed');

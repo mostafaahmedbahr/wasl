@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -42,8 +43,7 @@ class AddNewCaseView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final caseRepository =
-        repository ?? sl<AddNewCaseRepository>();
+    final caseRepository = repository ?? sl<AddNewCaseRepository>();
 
     return BlocProvider(
       create: (_) => AddCaseCubit(
@@ -193,8 +193,6 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return BlocListener<AddCaseCubit, AddCaseState>(
       listenWhen: (previous, current) =>
           current.errorCode != null && previous.errorCode != current.errorCode,
@@ -226,12 +224,7 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
                     child: Form(
                       key: _formKey,
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          screen.scale(14),
-                          screen.scale(14),
-                          screen.scale(14),
-                          screen.scale(20),
-                        ),
+                        padding: EdgeInsets.fromLTRB(14.r, 14.r, 14.r, 20.r),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -240,7 +233,9 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
                                 message: context.strings.addCaseError(
                                   state.errorCode,
                                 ),
-                                onDismiss: context.read<AddCaseCubit>().clearError,
+                                onDismiss: context
+                                    .read<AddCaseCubit>()
+                                    .clearError,
                               ),
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),

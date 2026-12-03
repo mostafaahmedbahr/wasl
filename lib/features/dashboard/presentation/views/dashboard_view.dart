@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 
@@ -13,7 +14,6 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
 
     return Center(
       child: Text(
@@ -21,7 +21,7 @@ class DashboardView extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontSize: screen.sp(24),
+          fontSize: 24.sp,
           fontWeight: FontWeight.w700,
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -13,51 +14,47 @@ class ProfileHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     final pending = user.isCharityPending;
     final displayName = user.displayName.trim();
 
     return Container(
       clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.all(screen.scale(20)),
+      padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.splashMiddle, AppColors.primary],
         ),
-        borderRadius: BorderRadius.circular(screen.scale(26)),
+        borderRadius: BorderRadius.circular(26.r),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.26),
-            blurRadius: screen.scale(26),
-            offset: Offset(0, screen.scale(12)),
+            blurRadius: 26.r,
+            offset: Offset(0, 12.r),
           ),
         ],
       ),
       child: Stack(
         children: [
           Positioned(
-            top: -screen.scale(58),
-            right: -screen.scale(34),
-            child: _Glow(size: screen.scale(150)),
+            top: -58.r,
+            right: -34.r,
+            child: _Glow(size: 150.r),
           ),
           Positioned(
-            bottom: -screen.scale(70),
-            left: -screen.scale(40),
-            child: _Glow(size: screen.scale(120)),
+            bottom: -70.r,
+            left: -40.r,
+            child: _Glow(size: 120.r),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  _Avatar(
-                    initials: _initials(user.displayName),
-                    size: screen.scale(62),
-                  ),
-                  SizedBox(width: screen.scale(14)),
+                  _Avatar(initials: _initials(user.displayName), size: 62.r),
+                  SizedBox(width: 14.r),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,11 +67,11 @@ class ProfileHeroCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.onSplash,
-                            fontSize: screen.sp(19),
+                            fontSize: 19.sp,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: screen.scale(3)),
+                        SizedBox(height: 3.r),
                         Text(
                           user.email,
                           maxLines: 1,
@@ -83,7 +80,7 @@ class ProfileHeroCard extends StatelessWidget {
                           textAlign: TextAlign.start,
                           style: TextStyle(
                             color: AppColors.onSplashMuted,
-                            fontSize: screen.sp(12.5),
+                            fontSize: 12.5.sp,
                           ),
                         ),
                       ],
@@ -91,10 +88,10 @@ class ProfileHeroCard extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: screen.scale(18)),
+              SizedBox(height: 18.r),
               Wrap(
-                spacing: screen.scale(8),
-                runSpacing: screen.scale(8),
+                spacing: 8.r,
+                runSpacing: 8.r,
                 children: [
                   _Pill(
                     icon: user.isCharity
@@ -174,38 +171,33 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: screen.scale(10),
-        vertical: screen.scale(6),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 10.r, vertical: 6.r),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(screen.scale(30)),
+        borderRadius: BorderRadius.circular(30.r),
         border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null)
-            Icon(icon, size: screen.scale(14), color: AppColors.accent)
+            Icon(icon, size: 14.r, color: AppColors.accent)
           else if (dotColor != null)
             Container(
-              width: screen.scale(7),
-              height: screen.scale(7),
+              width: 7.r,
+              height: 7.r,
               decoration: BoxDecoration(
                 color: dotColor,
                 shape: BoxShape.circle,
               ),
             ),
-          SizedBox(width: screen.scale(6)),
+          SizedBox(width: 6.r),
           Text(
             label,
             style: TextStyle(
               color: AppColors.onSplash,
-              fontSize: screen.sp(11.5),
+              fontSize: 11.5.sp,
               fontWeight: FontWeight.w600,
             ),
           ),

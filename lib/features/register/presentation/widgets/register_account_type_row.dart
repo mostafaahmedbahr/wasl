@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -19,29 +20,25 @@ class RegisterAccountTypeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: screen.scale(12),
-        vertical: screen.scale(9),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 9.r),
       decoration: BoxDecoration(
         color: AppColors.accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(screen.scale(14)),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: AppColors.accent.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: screen.scale(17), color: AppColors.accent),
-          SizedBox(width: screen.scale(8)),
+          Icon(icon, size: 17.r, color: AppColors.accent),
+          SizedBox(width: 8.r),
           Expanded(
             child: Text(
               label,
               style: TextStyle(
                 color: AppColors.onSplash,
-                fontSize: screen.sp(13),
+                fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -50,10 +47,10 @@ class RegisterAccountTypeRow extends StatelessWidget {
             onPressed: onChange,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.accent,
-              minimumSize: Size(0, screen.scale(30)),
-              padding: EdgeInsets.symmetric(horizontal: screen.scale(6)),
+              minimumSize: Size(0, 30.r),
+              padding: EdgeInsets.symmetric(horizontal: 6.r),
               textStyle: TextStyle(
-                fontSize: screen.sp(11.5),
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),

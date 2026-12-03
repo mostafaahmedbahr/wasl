@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -25,27 +26,26 @@ class MoreView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          screen.pagePadding,
-          screen.scale(18),
-          screen.pagePadding,
-          screen.scale(28),
+          context.pagePadding,
+          18.r,
+          context.pagePadding,
+          28.r,
         ),
         children: [
           _MoreHeader(title: strings.moreTitle, subtitle: strings.moreSubtitle),
-          SizedBox(height: screen.scale(18)),
+          SizedBox(height: 18.r),
           MoreProfileLink(user: user),
-          SizedBox(height: screen.scale(22)),
+          SizedBox(height: 22.r),
           const MorePreferencesCard(),
-          SizedBox(height: screen.scale(22)),
+          SizedBox(height: 22.r),
           const MoreAboutCard(),
-          SizedBox(height: screen.scale(24)),
+          SizedBox(height: 24.r),
           MoreSignOutButton(
             onSignOut: onSignOut,
             isSigningOut: isSigningOut,
@@ -65,7 +65,6 @@ class _MoreHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -78,17 +77,17 @@ class _MoreHeader extends StatelessWidget {
             title,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
-              fontSize: screen.sp(23),
+              fontSize: 23.sp,
               fontWeight: FontWeight.w800,
             ),
           ),
         ),
-        SizedBox(height: screen.scale(4)),
+        SizedBox(height: 4.r),
         Text(
           subtitle,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
-            fontSize: screen.sp(12.5),
+            fontSize: 12.5.sp,
             height: 1.4,
           ),
         ),

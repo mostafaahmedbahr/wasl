@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../lang/app_strings.dart';
 import '../lang/cubit/lang_cubit.dart';
-import '../utils/screen_utils.dart';
 
 extension AppContextX on BuildContext {
   /// Localized copy that rebuilds when the locale changes.
@@ -14,5 +14,12 @@ extension AppContextX on BuildContext {
 
   TextDirection get direction => watch<LangCubit>().state.direction;
 
-  ScreenUtils get screen => ScreenUtils.of(this);
+  /// True on tablets and large windows (shortest side ≥ 600 logical px).
+  bool get isTablet => MediaQuery.sizeOf(this).shortestSide >= 600;
+
+  /// Comfortable page gutter: wider on tablets for shorter line lengths.
+  double get pagePadding => (isTablet ? 48 : 24).r;
+
+  EdgeInsets get pageInsets =>
+      EdgeInsets.symmetric(horizontal: pagePadding, vertical: 24.r);
 }

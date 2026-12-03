@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -42,7 +43,7 @@ class GovernoratesList extends StatelessWidget {
           title: Text(
             governorateLabel,
             style: TextStyle(
-              fontSize: context.screen.sp(14),
+              fontSize: 14.sp,
               fontWeight: FontWeight.w600,
               color: AppColors.accent,
             ),
@@ -73,7 +74,7 @@ class GovernoratesList extends StatelessWidget {
                       child: Text(
                         cityLabel,
                         style: TextStyle(
-                          fontSize: context.screen.sp(12),
+                          fontSize: 12.sp,
                           color: AppColors.onSplash,
                         ),
                       ),
@@ -84,10 +85,7 @@ class GovernoratesList extends StatelessWidget {
             }),
             // "Other" option
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Row(
                 children: [
                   Container(
@@ -103,7 +101,7 @@ class GovernoratesList extends StatelessWidget {
                     child: Text(
                       isArabic ? 'أخرى' : 'Other',
                       style: TextStyle(
-                        fontSize: context.screen.sp(12),
+                        fontSize: 12.sp,
                         color: AppColors.onSplashMuted,
                         decoration: TextDecoration.lineThrough,
                       ),

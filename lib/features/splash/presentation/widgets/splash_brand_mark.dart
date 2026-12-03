@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/wasl_logo.dart';
 import 'splash_motion.dart';
@@ -14,7 +14,7 @@ class SplashBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final side = context.screen.scale(268);
+    final side = 268.r;
     final reveal = splashWindow(progress, 0, 0.45);
 
     return SizedBox.square(
@@ -51,8 +51,7 @@ class _LogoDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final discSize = screen.scale(132);
+    final discSize = 132.r;
 
     return Container(
       width: discSize,
@@ -68,17 +67,17 @@ class _LogoDisc extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.28),
-            blurRadius: screen.scale(38),
-            spreadRadius: screen.scale(2),
+            blurRadius: 38.r,
+            spreadRadius: 2.r,
           ),
           BoxShadow(
             color: const Color(0x99000000),
-            blurRadius: screen.scale(26),
-            offset: Offset(0, screen.scale(12)),
+            blurRadius: 26.r,
+            offset: Offset(0, 12.r),
           ),
         ],
       ),
-      child: Center(child: WaslLogo(size: screen.scale(88), radius: 0)),
+      child: Center(child: WaslLogo(size: 88.r, radius: 0)),
     );
   }
 }
@@ -88,8 +87,7 @@ class _SparkBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final badgeSize = screen.scale(34);
+    final badgeSize = 34.r;
 
     return Container(
       width: badgeSize,
@@ -101,13 +99,13 @@ class _SparkBadge extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.3),
-            blurRadius: screen.scale(16),
+            blurRadius: 16.r,
           ),
         ],
       ),
       child: Icon(
         Icons.auto_awesome_rounded,
-        size: screen.scale(17),
+        size: 17.r,
         color: AppColors.accent,
       ),
     );

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Soft colour washes that drift slowly behind the splash content.
@@ -13,27 +13,26 @@ class SplashAmbientGlows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final drift = math.sin(progress * math.pi * 2) * screen.scale(12);
+    final drift = math.sin(progress * math.pi * 2) * 12.r;
 
     return ExcludeSemantics(
       child: Stack(
         fit: StackFit.expand,
         children: [
           Positioned(
-            top: screen.scale(-100) + drift,
-            right: screen.scale(-80),
-            child: _Glow(color: AppColors.accent, size: screen.scale(320)),
+            top: (-100).r + drift,
+            right: (-80).r,
+            child: _Glow(color: AppColors.accent, size: 320.r),
           ),
           Positioned(
-            bottom: screen.scale(-120) - drift,
-            left: screen.scale(-90),
-            child: _Glow(color: AppColors.secondary, size: screen.scale(360)),
+            bottom: (-120).r - drift,
+            left: (-90).r,
+            child: _Glow(color: AppColors.secondary, size: 360.r),
           ),
           Positioned(
-            bottom: screen.scale(80),
-            right: screen.scale(-130) + drift,
-            child: _Glow(color: AppColors.primary, size: screen.scale(280)),
+            bottom: 80.r,
+            right: (-130).r + drift,
+            child: _Glow(color: AppColors.primary, size: 280.r),
           ),
         ],
       ),

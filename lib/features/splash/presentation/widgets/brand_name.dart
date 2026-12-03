@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Gradient-filled app name.
@@ -23,7 +23,7 @@ class BrandName extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Colors.white,
-          fontSize: context.screen.sp(46),
+          fontSize: 46.sp,
           fontWeight: FontWeight.w800,
           letterSpacing: letterSpacing,
           height: 1.1,

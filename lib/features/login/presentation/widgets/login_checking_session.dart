@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// Placeholder shown while an existing Firebase session is restored.
@@ -8,18 +8,13 @@ class LoginCheckingSession extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return SizedBox(
-      height: screen.scale(280),
+      height: 280.r,
       child: Center(
         child: CircularProgressIndicator(
           color: AppColors.accent,
           strokeWidth: 2.4,
-          constraints: BoxConstraints(
-            minWidth: screen.scale(24),
-            minHeight: screen.scale(24),
-          ),
+          constraints: BoxConstraints(minWidth: 24.r, minHeight: 24.r),
         ),
       ),
     );

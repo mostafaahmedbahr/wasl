@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import 'brand_name.dart';
@@ -23,7 +24,7 @@ class SplashWordmark extends StatelessWidget {
           progress: splashWindow(progress, 0.16, 0.56),
           child: const SplashEyebrow(),
         ),
-        SizedBox(height: context.screen.sp(8)),
+        SizedBox(height: 8.sp),
         SplashFadeSlide(
           progress: splashWindow(progress, 0.22, 0.62),
           child: BrandName(
@@ -31,7 +32,7 @@ class SplashWordmark extends StatelessWidget {
             letterSpacing: strings.isArabic ? 0 : 5,
           ),
         ),
-        SizedBox(height: context.screen.sp(12)),
+        SizedBox(height: 12.sp),
         SplashFadeSlide(
           progress: splashWindow(progress, 0.36, 0.74),
           child: SplashTagline(text: strings.tagline),

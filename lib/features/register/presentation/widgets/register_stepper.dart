@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
@@ -11,7 +12,11 @@ import 'package:wasl/features/register/presentation/states/register_state.dart';
 /// Individual donors finish at the details step (3 steps); charity organizers
 /// continue into the confirmation step (4 steps).
 class RegisterStepper extends StatelessWidget {
-  const RegisterStepper({required this.currentStep, this.accountType, super.key});
+  const RegisterStepper({
+    required this.currentStep,
+    this.accountType,
+    super.key,
+  });
 
   final RegisterStep currentStep;
   final AccountType? accountType;
@@ -33,10 +38,7 @@ class RegisterStepper extends StatelessWidget {
         for (var index = 0; index < labels.length; index++) ...[
           if (index != 0)
             Expanded(
-              child: _StepConnector(
-                isActive: index <= current,
-                spacing: context.screen.scale(13),
-              ),
+              child: _StepConnector(isActive: index <= current, spacing: 13.r),
             ),
           _StepNode(
             number: index + 1,
@@ -63,17 +65,15 @@ class _StepConnector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Padding(
       padding: EdgeInsets.only(top: spacing),
       child: Container(
-        height: screen.scale(2),
+        height: 2.r,
         decoration: BoxDecoration(
           color: isActive
               ? AppColors.accent.withValues(alpha: 0.7)
               : Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(screen.scale(2)),
+          borderRadius: BorderRadius.circular(2.r),
         ),
       ),
     );
@@ -93,18 +93,17 @@ class _StepNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final isDone = state == _StepNodeState.done;
     final isCurrent = state == _StepNodeState.current;
     final isActive = isDone || isCurrent;
 
     return SizedBox(
-      width: screen.scale(76),
+      width: 76.r,
       child: Column(
         children: [
           Container(
-            width: screen.scale(28),
-            height: screen.scale(28),
+            width: 28.r,
+            height: 28.r,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -119,7 +118,7 @@ class _StepNode extends StatelessWidget {
                   ? [
                       BoxShadow(
                         color: AppColors.accent.withValues(alpha: 0.35),
-                        blurRadius: screen.scale(10),
+                        blurRadius: 10.r,
                       ),
                     ]
                   : null,
@@ -127,7 +126,7 @@ class _StepNode extends StatelessWidget {
             child: isDone
                 ? Icon(
                     Icons.check_rounded,
-                    size: screen.scale(16),
+                    size: 16.r,
                     color: AppColors.onAccent,
                   )
                 : Text(
@@ -136,12 +135,12 @@ class _StepNode extends StatelessWidget {
                       color: isActive
                           ? AppColors.accent
                           : AppColors.onSplashMuted.withValues(alpha: 0.6),
-                      fontSize: screen.sp(12),
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
           ),
-          SizedBox(height: screen.scale(6)),
+          SizedBox(height: 6.r),
           Text(
             label,
             maxLines: 1,
@@ -151,7 +150,7 @@ class _StepNode extends StatelessWidget {
               color: isActive
                   ? AppColors.onSplash
                   : AppColors.onSplashMuted.withValues(alpha: 0.55),
-              fontSize: screen.sp(10.5),
+              fontSize: 10.5.sp,
               fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
             ),
           ),

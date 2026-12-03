@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -112,8 +113,6 @@ class _SplashBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -121,14 +120,14 @@ class _SplashBody extends StatelessWidget {
         SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: screen.pageInsets,
+              padding: context.pageInsets,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SplashBrandMark(progress: progress),
-                  SizedBox(height: screen.sp(26)),
+                  SizedBox(height: 26.sp),
                   SplashWordmark(progress: progress),
-                  SizedBox(height: screen.sp(38)),
+                  SizedBox(height: 38.sp),
                   BlocBuilder<SplashCubit, SplashState>(
                     buildWhen: (previous, current) =>
                         previous.status != current.status,
@@ -138,7 +137,7 @@ class _SplashBody extends StatelessWidget {
                           )
                         : SplashLoadingIndicator(progress: progress),
                   ),
-                  SizedBox(height: screen.sp(34)),
+                  SizedBox(height: 34.sp),
                   SplashFooter(progress: progress),
                 ],
               ),

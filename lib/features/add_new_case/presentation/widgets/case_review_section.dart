@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -21,15 +22,14 @@ class CaseReviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(screen.scale(14)),
+      padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(screen.scale(18)),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Column(
@@ -38,25 +38,21 @@ class CaseReviewSection extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: screen.scale(30),
-                height: screen.scale(30),
+                width: 30.r,
+                height: 30.r,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.09),
-                  borderRadius: BorderRadius.circular(screen.scale(9)),
+                  borderRadius: BorderRadius.circular(9.r),
                 ),
-                child: Icon(
-                  icon,
-                  size: screen.scale(16),
-                  color: AppColors.primary,
-                ),
+                child: Icon(icon, size: 16.r, color: AppColors.primary),
               ),
-              SizedBox(width: screen.scale(8)),
+              SizedBox(width: 8.r),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: screen.sp(13.5),
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -67,27 +63,25 @@ class CaseReviewSection extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
                     visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screen.scale(6),
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 6.r),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
                     context.strings.addCaseChange,
                     style: TextStyle(
-                      fontSize: screen.sp(11),
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: screen.scale(10)),
+          SizedBox(height: 10.r),
           for (var index = 0; index < children.length; index++) ...[
             if (index > 0)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: screen.scale(6)),
+                padding: EdgeInsets.symmetric(vertical: 6.r),
                 child: Divider(
                   height: 1,
                   color: theme.colorScheme.outlineVariant.withValues(
@@ -117,22 +111,20 @@ class CaseReviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: screen.scale(14), color: AppColors.muted),
-          SizedBox(width: screen.scale(6)),
+          Icon(icon, size: 14.r, color: AppColors.muted),
+          SizedBox(width: 6.r),
         ],
         SizedBox(
-          width: screen.scale(118),
+          width: 118.r,
           child: Text(
             label,
             style: TextStyle(
               color: AppColors.muted,
-              fontSize: screen.sp(11.5),
+              fontSize: 11.5.sp,
               height: 1.45,
             ),
           ),
@@ -142,7 +134,7 @@ class CaseReviewRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: AppColors.text,
-              fontSize: screen.sp(12),
+              fontSize: 12.sp,
               height: 1.45,
               fontWeight: FontWeight.w600,
             ),

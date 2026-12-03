@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Tagline framed by two short gold rules.
@@ -11,26 +11,24 @@ class SplashTagline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _GoldRule(width: screen.scale(18)),
-        SizedBox(width: screen.sp(10)),
+        _GoldRule(width: 18.r),
+        SizedBox(width: 10.sp),
         Flexible(
           child: Text(
             text,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.onSplashMuted,
-              fontSize: screen.sp(14),
+              fontSize: 14.sp,
               letterSpacing: 0.4,
             ),
           ),
         ),
-        SizedBox(width: screen.sp(10)),
-        _GoldRule(width: screen.scale(18)),
+        SizedBox(width: 10.sp),
+        _GoldRule(width: 18.r),
       ],
     );
   }

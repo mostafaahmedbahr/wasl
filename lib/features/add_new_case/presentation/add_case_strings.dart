@@ -19,13 +19,13 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseStepBasics => isArabic ? 'البيانات الأساسية' : 'Basics';
   String get addCaseStepAddress => isArabic ? 'العنوان والسكن' : 'Address';
   String get addCaseStepFamily => isArabic ? 'أفراد الأسرة' : 'Family';
-  String get addCaseStepAssessment => isArabic ? 'التقييم الاجتماعي' : 'Assessment';
+  String get addCaseStepAssessment =>
+      isArabic ? 'التقييم الاجتماعي' : 'Assessment';
   String get addCaseStepNeeds => isArabic ? 'الاحتياجات والمساعدات' : 'Needs';
   String get addCaseStepReview => isArabic ? 'المستندات والمراجعة' : 'Review';
 
-  String get addCaseBasicsTitle => isArabic
-      ? 'بيانات الحالة والهوية'
-      : 'Case and identity details';
+  String get addCaseBasicsTitle =>
+      isArabic ? 'بيانات الحالة والهوية' : 'Case and identity details';
   String get addCaseBasicsSubtitle => isArabic
       ? 'ابدأ بالاسم الرباعي والرقم القومي؛ سيُستخرج تاريخ الميلاد تلقائياً.'
       : 'Start with the full name and national ID; the birth date is extracted automatically.';
@@ -39,8 +39,9 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseFamilySubtitle => isArabic
       ? 'أدخل الأعداد الأساسية، ويمكنك إضافة بيانات الأفراد تفصيلياً.'
       : 'Enter the key counts; member details are optional.';
-  String get addCaseAssessmentTitle =>
-      isArabic ? 'التقييم الاجتماعي والاقتصادي' : 'Social and economic assessment';
+  String get addCaseAssessmentTitle => isArabic
+      ? 'التقييم الاجتماعي والاقتصادي'
+      : 'Social and economic assessment';
   String get addCaseAssessmentSubtitle => isArabic
       ? 'سجّل الدخل والمصروفات والظروف المؤثرة وملاحظات الباحث.'
       : 'Record income, expenses, affecting conditions and researcher notes.';
@@ -59,8 +60,10 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseNext => isArabic ? 'التالي' : 'Next';
   String get addCasePrevious => isArabic ? 'السابق' : 'Back';
   String get addCaseSave => isArabic ? 'حفظ الحالة' : 'Save case';
-  String get addCaseSaving => isArabic ? 'جارٍ حفظ الحالة...' : 'Saving case...';
-  String get addCaseAddAnother => isArabic ? 'إضافة حالة أخرى' : 'Add another case';
+  String get addCaseSaving =>
+      isArabic ? 'جارٍ حفظ الحالة...' : 'Saving case...';
+  String get addCaseAddAnother =>
+      isArabic ? 'إضافة حالة أخرى' : 'Add another case';
   String get addCaseRetry => isArabic ? 'إعادة المحاولة' : 'Retry';
   String get addCaseRemove => isArabic ? 'حذف' : 'Remove';
   String get addCaseChange => isArabic ? 'تغيير' : 'Change';
@@ -77,8 +80,7 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseFullNameHint => isArabic
       ? 'الاسم الأول واسم الأب والجد والعائلة'
       : 'First, father, grandfather and family name';
-  String get addCaseNationalId =>
-      isArabic ? 'الرقم القومي' : 'National ID';
+  String get addCaseNationalId => isArabic ? 'الرقم القومي' : 'National ID';
   String get addCaseNationalIdHint => isArabic
       ? '14 رقماً كما هو في البطاقة'
       : '14 digits as printed on the card';
@@ -87,8 +89,7 @@ extension AddCaseStringsX on AppStrings {
   String get addCasePrimaryPhoneHint => '01xxxxxxxxx';
   String get addCaseAlternatePhone =>
       isArabic ? 'رقم هاتف بديل' : 'Alternate phone';
-  String get addCaseDateOfBirth =>
-      isArabic ? 'تاريخ الميلاد' : 'Date of birth';
+  String get addCaseDateOfBirth => isArabic ? 'تاريخ الميلاد' : 'Date of birth';
   String get addCaseDateOfBirthExtracted => isArabic
       ? 'تم استخراجه من الرقم القومي — يمكنك تعديله.'
       : 'Extracted from the national ID — you can edit it.';
@@ -96,35 +97,29 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'الحالة الاجتماعية' : 'Marital status';
   String get addCaseIdCardSection =>
       isArabic ? 'صورة بطاقة الرقم القومي' : 'National ID images';
-  String get addCaseIdFront =>
-      isArabic ? 'الوجه الأمامي' : 'Front side';
-  String get addCaseIdBack =>
-      isArabic ? 'الوجه الخلفي' : 'Back side';
-  String get addCasePersonalPhoto =>
-      isArabic ? 'صورة شخصية' : 'Personal photo';
+  String get addCaseIdFront => isArabic ? 'الوجه الأمامي' : 'Front side';
+  String get addCaseIdBack => isArabic ? 'الوجه الخلفي' : 'Back side';
+  String get addCasePersonalPhoto => isArabic ? 'صورة شخصية' : 'Personal photo';
   String get addCaseImageHint => isArabic
       ? 'صورة واضحة، يفضّل إضاءة جيدة'
       : 'A clear photo with good lighting';
   String get addCaseTakePhoto => isArabic ? 'التقاط صورة' : 'Take a photo';
   String get addCaseChooseGallery =>
       isArabic ? 'اختيار من المعرض' : 'Choose from gallery';
-  String get addCaseRemoveImage =>
-      isArabic ? 'إزالة الصورة' : 'Remove image';
+  String get addCaseRemoveImage => isArabic ? 'إزالة الصورة' : 'Remove image';
   String get addCaseImageRequired =>
       isArabic ? 'هذه الصورة مطلوبة' : 'This image is required';
 
   // Address.
   String get addCaseGovernorate => isArabic ? 'المحافظة' : 'Governorate';
-  String get addCaseCity =>
-      isArabic ? 'المدينة / المركز' : 'City / center';
+  String get addCaseCity => isArabic ? 'المدينة / المركز' : 'City / center';
   String get addCaseCityHint => isArabic ? 'اختر المدينة' : 'Select a city';
   String get addCaseAddressDetails =>
       isArabic ? 'العنوان التفصيلي' : 'Detailed address';
   String get addCaseAddressDetailsHint => isArabic
       ? 'الشارع ورقم المبنى وعلامة مميزة (اختياري)'
       : 'Street, building and landmark (optional)';
-  String get addCaseHousingType =>
-      isArabic ? 'طبيعة السكن' : 'Housing type';
+  String get addCaseHousingType => isArabic ? 'طبيعة السكن' : 'Housing type';
   String get addCaseRentAmount =>
       isArabic ? 'قيمة الإيجار الشهري' : 'Monthly rent';
   String get addCaseRentAmountHint =>
@@ -135,27 +130,21 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'عدد أفراد الأسرة' : 'Household size';
   String get addCaseWorkingCount =>
       isArabic ? 'عدد الأفراد العاملين' : 'Working members';
-  String get addCaseChildrenCount =>
-      isArabic ? 'عدد الأطفال' : 'Children';
+  String get addCaseChildrenCount => isArabic ? 'عدد الأطفال' : 'Children';
   String get addCaseElderlyCount =>
       isArabic ? 'عدد كبار السن' : 'Elderly members';
   String get addCaseDisabledCount =>
       isArabic ? 'عدد ذوي الإعاقة' : 'Members with disabilities';
-  String get addCaseStudentsCount =>
-      isArabic ? 'عدد الطلاب' : 'Students';
+  String get addCaseStudentsCount => isArabic ? 'عدد الطلاب' : 'Students';
   String get addCaseMembersSection =>
       isArabic ? 'بيانات الأفراد (اختياري)' : 'Member details (optional)';
-  String get addCaseAddMember =>
-      isArabic ? 'إضافة فرد' : 'Add member';
-  String get addCaseMemberNumber =>
-      isArabic ? 'فرد' : 'Member';
+  String get addCaseAddMember => isArabic ? 'إضافة فرد' : 'Add member';
+  String get addCaseMemberNumber => isArabic ? 'فرد' : 'Member';
   String get addCaseMemberName => isArabic ? 'الاسم' : 'Name';
   String get addCaseRelation => isArabic ? 'صلة القرابة' : 'Relation';
   String get addCaseAge => isArabic ? 'السن' : 'Age';
-  String get addCaseEducation =>
-      isArabic ? 'الحالة التعليمية' : 'Education';
-  String get addCaseEmployment =>
-      isArabic ? 'الحالة الوظيفية' : 'Employment';
+  String get addCaseEducation => isArabic ? 'الحالة التعليمية' : 'Education';
+  String get addCaseEmployment => isArabic ? 'الحالة الوظيفية' : 'Employment';
 
   // Assessment.
   String get addCaseClassification =>
@@ -174,8 +163,9 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'متوسط الدخل الشهري' : 'Average monthly income';
   String get addCaseMonthlyExpenses =>
       isArabic ? 'إجمالي المصروفات الشهرية' : 'Total monthly expenses';
-  String get addCaseHasDebts =>
-      isArabic ? 'توجد ديون أو التزامات مالية' : 'Debts or financial obligations';
+  String get addCaseHasDebts => isArabic
+      ? 'توجد ديون أو التزامات مالية'
+      : 'Debts or financial obligations';
   String get addCaseDebtsAmount =>
       isArabic ? 'قيمة الديون / الالتزامات' : 'Debt / obligation amount';
   String get addCaseHasBreadwinner =>
@@ -187,20 +177,17 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'تفاصيل الحالة الصحية' : 'Health details';
   String get addCaseResearcherNotes =>
       isArabic ? 'ملاحظات الباحث الاجتماعي' : 'Social researcher notes';
-  String get addCaseResearcherNotesHint => isArabic
-      ? 'ملاحظات ميدانية أو توصيات'
-      : 'Field notes or recommendations';
+  String get addCaseResearcherNotesHint =>
+      isArabic ? 'ملاحظات ميدانية أو توصيات' : 'Field notes or recommendations';
   String get addCaseVisitSection =>
       isArabic ? 'زيارة الباحث الميداني (اختياري)' : 'Field visit (optional)';
   String get addCaseVisitDate => isArabic ? 'تاريخ الزيارة' : 'Visit date';
   String get addCaseVisitResult => isArabic ? 'نتيجة الزيارة' : 'Visit result';
-  String get addCaseVisitResultHint => isArabic
-      ? 'ملخص نتيجة الزيارة'
-      : 'Summary of the visit outcome';
+  String get addCaseVisitResultHint =>
+      isArabic ? 'ملخص نتيجة الزيارة' : 'Summary of the visit outcome';
 
   // Needs.
-  String get addCaseNeedType =>
-      isArabic ? 'نوع المساعدة' : 'Support type';
+  String get addCaseNeedType => isArabic ? 'نوع المساعدة' : 'Support type';
   String get addCaseNeedDescription =>
       isArabic ? 'نوع الاحتياج بالتفصيل' : 'Need details';
   String get addCaseNeedDescriptionHint => isArabic
@@ -210,8 +197,7 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'الكمية المطلوبة' : 'Required quantity';
   String get addCaseUnit => isArabic ? 'وحدة القياس' : 'Unit';
   String get addCasePriority => isArabic ? 'درجة الأولوية' : 'Priority';
-  String get addCaseNeedNumber =>
-      isArabic ? 'احتياج' : 'Need';
+  String get addCaseNeedNumber => isArabic ? 'احتياج' : 'Need';
   String get addCaseAddNeed =>
       isArabic ? 'إضافة احتياج آخر' : 'Add another need';
   String get addCasePreviousAidSection =>
@@ -233,8 +219,9 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'مستند طبي (عند الحاجة)' : 'Medical document (if needed)';
   String get addCaseSocialResearch =>
       isArabic ? 'بحث اجتماعي مرفق' : 'Attached social research';
-  String get addCaseEmployeeName =>
-      isArabic ? 'اسم الموظف الذي سجّل الحالة' : 'Employee who registered the case';
+  String get addCaseEmployeeName => isArabic
+      ? 'اسم الموظف الذي سجّل الحالة'
+      : 'Employee who registered the case';
   String get addCaseRegistrationDate =>
       isArabic ? 'تاريخ تسجيل الحالة' : 'Registration date';
   String get addCaseRegistrationDateHint => isArabic
@@ -253,12 +240,10 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'التقييم الاجتماعي' : 'Assessment';
   String get addCaseReviewNeeds =>
       isArabic ? 'الاحتياجات والمساعدات' : 'Needs and aid';
-  String get addCaseReviewDocuments =>
-      isArabic ? 'المستندات' : 'Documents';
+  String get addCaseReviewDocuments => isArabic ? 'المستندات' : 'Documents';
   String get addCaseReviewRegistration =>
       isArabic ? 'بيانات التسجيل' : 'Registration';
-  String get addCaseNoNeeds =>
-      isArabic ? 'لم تُضف احتياجات' : 'No needs added';
+  String get addCaseNoNeeds => isArabic ? 'لم تُضف احتياجات' : 'No needs added';
   String get addCaseNoMembers =>
       isArabic ? 'لم تُضف بيانات أفراد' : 'No member details added';
 
@@ -274,11 +259,9 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseDuplicateHint => isArabic
       ? 'راجع الحالات السابقة قبل المتابعة. لا يتم الدمج تلقائياً.'
       : 'Review the existing cases before continuing. Nothing is merged automatically.';
-  String get addCaseDuplicateFailed => isArabic
-      ? 'تعذّر التحقق من التكرار.'
-      : 'Could not check for duplicates.';
-  String get addCaseDuplicateRetry =>
-      isArabic ? 'إعادة التحقق' : 'Check again';
+  String get addCaseDuplicateFailed =>
+      isArabic ? 'تعذّر التحقق من التكرار.' : 'Could not check for duplicates.';
+  String get addCaseDuplicateRetry => isArabic ? 'إعادة التحقق' : 'Check again';
 
   // Success.
   String get addCaseSuccessTitle =>
@@ -287,7 +270,8 @@ extension AddCaseStringsX on AppStrings {
       ? 'أُنشئت الحالة بالكود $code وهي الآن «جديد» بانتظار المراجعة.'
       : 'Case $code was created and is now “New”, awaiting review.';
   String get addCaseSuccessCodeLabel => isArabic ? 'كود الحالة' : 'Case code';
-  String get addCaseSuccessStatusLabel => isArabic ? 'حالة الطلب' : 'Case status';
+  String get addCaseSuccessStatusLabel =>
+      isArabic ? 'حالة الطلب' : 'Case status';
 
   // Validation and failures.
   String get addCaseFullNameRequired =>
@@ -322,8 +306,7 @@ extension AddCaseStringsX on AppStrings {
       : 'Rent is required for rented housing';
   String get addCaseAmountInvalid =>
       isArabic ? 'أدخل مبلغاً صحيحاً' : 'Enter a valid amount';
-  String get addCaseCountRequired =>
-      isArabic ? 'أدخل العدد' : 'Enter a count';
+  String get addCaseCountRequired => isArabic ? 'أدخل العدد' : 'Enter a count';
   String get addCaseCountInvalid =>
       isArabic ? 'أدخل عدداً صحيحاً' : 'Enter a valid count';
   String get addCaseFamilySizeMin => isArabic
@@ -337,9 +320,8 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseRelationRequired =>
       isArabic ? 'اختر صلة القرابة' : 'Select a relation';
   String get addCaseAgeRequired => isArabic ? 'السن مطلوب' : 'Age is required';
-  String get addCaseAgeInvalid => isArabic
-      ? 'أدخل سناً بين 0 و120'
-      : 'Enter an age between 0 and 120';
+  String get addCaseAgeInvalid =>
+      isArabic ? 'أدخل سناً بين 0 و120' : 'Enter an age between 0 and 120';
   String get addCaseClassificationRequired =>
       isArabic ? 'اختر تصنيف الحالة' : 'Select a classification';
   String get addCaseSocialStatusRequired => isArabic
@@ -351,9 +333,8 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'أدخل الدخل الشهري' : 'Enter monthly income';
   String get addCaseExpensesRequired =>
       isArabic ? 'أدخل المصروفات الشهرية' : 'Enter monthly expenses';
-  String get addCaseHealthDetailsRequired => isArabic
-      ? 'اكتب تفاصيل الحالة الصحية'
-      : 'Enter the health details';
+  String get addCaseHealthDetailsRequired =>
+      isArabic ? 'اكتب تفاصيل الحالة الصحية' : 'Enter the health details';
   String get addCaseNeedTypeRequired =>
       isArabic ? 'اختر نوع المساعدة' : 'Select a support type';
   String get addCaseNeedDescriptionRequired =>
@@ -380,9 +361,8 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseLookupFailed => isArabic
       ? 'تعذّر التحقق من التكرار. حاول مرة أخرى.'
       : 'Could not check duplicates. Try again.';
-  String get addCaseNotSignedIn => isArabic
-      ? 'يجب تسجيل الدخول لحفظ الحالة.'
-      : 'Sign in to save the case.';
+  String get addCaseNotSignedIn =>
+      isArabic ? 'يجب تسجيل الدخول لحفظ الحالة.' : 'Sign in to save the case.';
   String get addCasePermissionDenied => isArabic
       ? 'لا تملك صلاحية حفظ الحالة.'
       : 'You do not have permission to save cases.';

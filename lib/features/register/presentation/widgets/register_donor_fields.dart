@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
@@ -41,7 +42,6 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
@@ -54,7 +54,7 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
           prefixIcon: Icons.cake_outlined,
           suffixIcon: Icon(
             Icons.calendar_today_rounded,
-            size: screen.scale(17),
+            size: 17.r,
             color: AppColors.onSplashMuted.withValues(alpha: 0.7),
           ),
           readOnly: true,
@@ -67,7 +67,7 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(14)),
+        SizedBox(height: 14.sp),
         FormField<Gender>(
           initialValue: _form.gender,
           validator: (value) =>
@@ -80,12 +80,12 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
                   strings.authGender,
                   style: TextStyle(
                     color: AppColors.onSplashMuted.withValues(alpha: 0.82),
-                    fontSize: screen.sp(13.5),
+                    fontSize: 13.5.sp,
                   ),
                 ),
-                SizedBox(height: screen.sp(8)),
+                SizedBox(height: 8.sp),
                 Wrap(
-                  spacing: screen.scale(8),
+                  spacing: 8.r,
                   children: [
                     for (final gender in Gender.values)
                       ChoiceChip(
@@ -111,19 +111,19 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
                           color: field.value == gender
                               ? AppColors.onAccent
                               : AppColors.onSplashMuted,
-                          fontSize: screen.sp(13),
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                   ],
                 ),
                 if (field.hasError) ...[
-                  SizedBox(height: screen.sp(6)),
+                  SizedBox(height: 6.sp),
                   Text(
                     field.errorText!,
                     style: TextStyle(
                       color: AppColors.onSplashError,
-                      fontSize: screen.sp(11.5),
+                      fontSize: 11.5.sp,
                     ),
                   ),
                 ],
@@ -131,26 +131,26 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
             );
           },
         ),
-        SizedBox(height: screen.sp(16)),
+        SizedBox(height: 16.sp),
         Text(
           strings.authInterests,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.82),
-            fontSize: screen.sp(13.5),
+            fontSize: 13.5.sp,
           ),
         ),
-        SizedBox(height: screen.sp(3)),
+        SizedBox(height: 3.sp),
         Text(
           strings.authInterestsHint,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.55),
-            fontSize: screen.sp(11.5),
+            fontSize: 11.5.sp,
           ),
         ),
-        SizedBox(height: screen.sp(10)),
+        SizedBox(height: 10.sp),
         Wrap(
-          spacing: screen.scale(8),
-          runSpacing: screen.scale(8),
+          spacing: 8.r,
+          runSpacing: 8.r,
           children: [
             for (final option in RegistrationCatalog.aidTypes)
               FilterChip(
@@ -175,12 +175,12 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
                   color: _form.interests.contains(option.id)
                       ? AppColors.onAccent
                       : AppColors.onSplashMuted,
-                  fontSize: screen.sp(12.5),
+                  fontSize: 12.5.sp,
                 ),
               ),
           ],
         ),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         SwitchListTile(
           value: _form.showNameInDonations,
           onChanged: (value) =>
@@ -193,7 +193,7 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
             strings.authShowName,
             style: TextStyle(
               color: AppColors.onSplash,
-              fontSize: screen.sp(13.5),
+              fontSize: 13.5.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -201,7 +201,7 @@ class _RegisterDonorFieldsState extends State<RegisterDonorFields> {
             strings.authShowNameHint,
             style: TextStyle(
               color: AppColors.onSplashMuted.withValues(alpha: 0.62),
-              fontSize: screen.sp(11.5),
+              fontSize: 11.5.sp,
             ),
           ),
         ),

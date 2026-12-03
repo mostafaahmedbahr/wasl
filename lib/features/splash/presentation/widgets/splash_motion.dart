@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../../../../core/extensions/context_extensions.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Eased 0→1 progress inside a slice of the shared splash timeline.
 double splashWindow(double progress, double start, double end) {
@@ -24,7 +23,7 @@ class SplashFadeSlide extends StatelessWidget {
     return Opacity(
       opacity: progress,
       child: Transform.translate(
-        offset: Offset(0, (1 - progress) * context.screen.sp(16)),
+        offset: Offset(0, (1 - progress) * 16.sp),
         child: child,
       ),
     );

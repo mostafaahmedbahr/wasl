@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocode/geocode.dart';
 import 'package:geolocator/geolocator.dart';
@@ -122,7 +123,6 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
@@ -148,7 +148,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.organizationNameEn,
           label: '${strings.authOrgNameEn} (${strings.authOptional})',
@@ -157,7 +157,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
           ltr: true,
           textCapitalization: TextCapitalization.words,
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.organizationContactEmail,
           label: '${strings.authOrgContactEmail} (${strings.authOptional})',
@@ -173,7 +173,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.organizationAddress,
           label: strings.authOrgAddress,
@@ -190,7 +190,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(
@@ -198,32 +198,32 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
                 widget.state.isSubmitting || widget.state.isUploadingImage
                 ? null
                 : _useCurrentLocation,
-            icon: Icon(Icons.my_location_rounded, size: screen.scale(16)),
+            icon: Icon(Icons.my_location_rounded, size: 16.r),
             label: Text(strings.authUseCurrentLocation),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.accent,
               side: BorderSide(color: AppColors.accent.withValues(alpha: 0.5)),
-              minimumSize: Size(0, screen.scale(38)),
+              minimumSize: Size(0, 38.r),
               textStyle: TextStyle(
-                fontSize: screen.sp(12),
+                fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
         ),
         if (_statusMessage != null) ...[
-          SizedBox(height: screen.sp(6)),
+          SizedBox(height: 6.sp),
           Text(
             _statusMessage!,
             style: TextStyle(
               color: _statusMessageIsError
                   ? AppColors.onSplashError
                   : AppColors.secondary,
-              fontSize: screen.sp(11.5),
+              fontSize: 11.5.sp,
             ),
           ),
         ],
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.organizationWebsiteUrl,
           label: '${strings.authWebsiteUrl} (${strings.authOptional})',
@@ -264,7 +264,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.organizationBankAccountNumber,
           label: '${strings.authBankAccountNumber} (${strings.authOptional})',
@@ -284,7 +284,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
                 : strings.authBankAccountInvalid;
           },
         ),
-        SizedBox(height: screen.sp(14)),
+        SizedBox(height: 14.sp),
         SwitchListTile(
           value: _form.organizationIsActive,
           onChanged: (value) =>
@@ -298,7 +298,7 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             '${_form.organizationIsActive ? strings.authStatusActive : strings.authStatusInactive}',
             style: TextStyle(
               color: AppColors.onSplash,
-              fontSize: screen.sp(13.5),
+              fontSize: 13.5.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -306,13 +306,13 @@ class _RegisterCharityFieldsState extends State<RegisterCharityFields> {
             strings.authStatusHint,
             style: TextStyle(
               color: AppColors.onSplashMuted.withValues(alpha: 0.62),
-              fontSize: screen.sp(11.5),
+              fontSize: 11.5.sp,
             ),
           ),
         ),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         RegisterCharityNote(text: strings.authBankDataHint),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         RegisterCharityNote(text: strings.authCharityNote),
       ],
     );

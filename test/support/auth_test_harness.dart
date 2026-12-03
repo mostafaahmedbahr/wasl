@@ -7,6 +7,7 @@ import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
@@ -109,15 +110,17 @@ Widget authTestApp(Widget child, {FakeAuthRepository? repositories}) {
       BlocProvider<LangCubit>(create: (_) => LangCubit()),
       BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
     ],
-    child: MaterialApp(
-      locale: const Locale('ar'),
-      supportedLocales: AppStrings.supportedLocales,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: child,
+    child: AppScreenUtil.init(
+      child: MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppStrings.supportedLocales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: child,
+      ),
     ),
   );
 }

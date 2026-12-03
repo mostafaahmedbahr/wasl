@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -14,8 +15,6 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -34,10 +33,10 @@ class AuthPage extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
-                  screen.pagePadding,
-                  screen.sp(18),
-                  screen.pagePadding,
-                  screen.sp(32),
+                  context.pagePadding,
+                  18.sp,
+                  context.pagePadding,
+                  32.sp,
                 ),
                 child: child,
               ),

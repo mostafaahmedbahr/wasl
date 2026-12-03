@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Dark branded canvas shared by every onboarding page.
@@ -9,8 +9,6 @@ class OnboardingBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -29,14 +27,14 @@ class OnboardingBackground extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Positioned(
-              top: screen.scale(-140),
-              right: screen.scale(-90),
-              child: _Glow(color: AppColors.accent, size: screen.scale(360)),
+              top: (-140).r,
+              right: (-90).r,
+              child: _Glow(color: AppColors.accent, size: 360.r),
             ),
             Positioned(
-              bottom: screen.scale(-160),
-              left: screen.scale(-100),
-              child: _Glow(color: AppColors.secondary, size: screen.scale(400)),
+              bottom: (-160).r,
+              left: (-100).r,
+              child: _Glow(color: AppColors.secondary, size: 400.r),
             ),
           ],
         ),

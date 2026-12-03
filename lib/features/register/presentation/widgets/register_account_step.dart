@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -26,7 +27,6 @@ class RegisterAccountStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
@@ -38,39 +38,39 @@ class RegisterAccountStep extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,
-            fontSize: screen.sp(12),
+            fontSize: 12.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authDetailsTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(24),
+            fontSize: 24.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authDetailsSubtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-            fontSize: screen.sp(13),
+            fontSize: 13.sp,
             height: 1.5,
           ),
         ),
-        SizedBox(height: screen.sp(18)),
+        SizedBox(height: 18.sp),
         AuthPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               RegisterSectionLabel(strings.authAccountSection),
               RegisterSharedFields(form: form),
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
               AuthPrimaryButton(
                 label: strings.authContinue,
                 icon: Icons.arrow_forward_rounded,
@@ -79,7 +79,7 @@ class RegisterAccountStep extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: screen.sp(16)),
+        SizedBox(height: 16.sp),
         RegisterLoginPrompt(onPressed: onLogin),
       ],
     );

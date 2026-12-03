@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -29,7 +30,6 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
@@ -37,16 +37,11 @@ class BottomNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: EdgeInsets.fromLTRB(screen.w(16), 0, screen.w(16), screen.h(8)),
-        padding: EdgeInsets.symmetric(
-          horizontal: screen.scale(4),
-          vertical: screen.scale(10),
-        ),
+        margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 4.r, vertical: 10.r),
         decoration: BoxDecoration(
           color: colorScheme.surface.withValues(alpha: isDark ? 0.94 : 0.9),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(screen.scale(26)),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
           border: Border(
             top: BorderSide(
               color: colorScheme.outlineVariant.withValues(alpha: 0.55),
@@ -55,8 +50,8 @@ class BottomNavBar extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
-              blurRadius: screen.scale(28),
-              offset: Offset(0, screen.scale(14)),
+              blurRadius: 28.r,
+              offset: Offset(0, 14.r),
             ),
           ],
         ),
@@ -106,7 +101,6 @@ class _NavTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final screen = context.screen;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -121,7 +115,7 @@ class _NavTab extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
-              padding: EdgeInsets.all(screen.scale(10)),
+              padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: selected
@@ -135,19 +129,23 @@ class _NavTab extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 22,
-                color: selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+                color: selected
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurfaceVariant,
               ),
             ),
-            SizedBox(height: screen.scale(6)),
+            SizedBox(height: 6.r),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: theme.textTheme.labelMedium?.copyWith(
-                fontSize: screen.sp(12),
+                fontSize: 12.sp,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                color: selected
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
               ),
             ),
           ],

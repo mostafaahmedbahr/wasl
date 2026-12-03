@@ -92,10 +92,7 @@ class CaseAddressStep extends StatelessWidget {
           hint: strings.addCaseHousingType,
           items: [
             for (final type in HousingType.values)
-              DropdownMenuItem(
-                value: type,
-                child: Text(type.label(isArabic)),
-              ),
+              DropdownMenuItem(value: type, child: Text(type.label(isArabic))),
           ],
           onChanged: (value) {
             form.housingType = value;

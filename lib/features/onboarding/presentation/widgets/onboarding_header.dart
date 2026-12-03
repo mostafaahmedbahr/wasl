@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,12 +12,10 @@ class OnboardingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: screen.pagePadding,
-        vertical: screen.sp(6),
+        horizontal: context.pagePadding,
+        vertical: 6.sp,
       ),
       child: Row(
         children: [
@@ -24,7 +23,7 @@ class OnboardingHeader extends StatelessWidget {
             'W A S L',
             style: TextStyle(
               color: AppColors.accent.withValues(alpha: 0.75),
-              fontSize: screen.sp(10),
+              fontSize: 10.sp,
               fontWeight: FontWeight.w700,
               letterSpacing: 3,
             ),

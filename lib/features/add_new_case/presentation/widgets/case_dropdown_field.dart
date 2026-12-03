@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_input_style.dart';
 
@@ -29,41 +29,29 @@ class CaseDropdownField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return DropdownButtonFormField<T>(
       key: ValueKey('$label-$value-$enabled'),
       initialValue: value,
       items: items,
       onChanged: enabled ? onChanged : null,
       isExpanded: true,
-      menuMaxHeight: screen.scale(360),
-      borderRadius: BorderRadius.circular(screen.scale(14)),
-      icon: Icon(
-        Icons.expand_more_rounded,
-        color: AppColors.muted,
-        size: screen.scale(20),
-      ),
-      style: TextStyle(
-        color: AppColors.text,
-        fontSize: screen.sp(14),
-        height: 1.4,
-      ),
+      menuMaxHeight: 360.r,
+      borderRadius: BorderRadius.circular(14.r),
+      icon: Icon(Icons.expand_more_rounded, color: AppColors.muted, size: 20.r),
+      style: TextStyle(color: AppColors.text, fontSize: 14.sp, height: 1.4),
       hint: hint == null
           ? null
           : Text(
               hint!,
               style: TextStyle(
                 color: AppColors.muted.withValues(alpha: 0.55),
-                fontSize: screen.sp(13),
+                fontSize: 13.sp,
               ),
             ),
       decoration: caseInputDecoration(
         context: context,
         label: label,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon, size: screen.scale(19)),
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 19.r),
       ),
       validator: validator,
     );

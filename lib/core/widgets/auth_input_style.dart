@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// Shared dark input styling for text fields and dropdowns.
@@ -11,7 +11,6 @@ InputDecoration authInputDecoration({
   Widget? prefixIcon,
   Widget? suffixIcon,
 }) {
-  final screen = context.screen;
   final muted = AppColors.onSplashMuted;
 
   return InputDecoration(
@@ -21,10 +20,7 @@ InputDecoration authInputDecoration({
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: Colors.white.withValues(alpha: 0.045),
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: screen.scale(16),
-      vertical: screen.scale(15),
-    ),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16.r, vertical: 15.r),
     border: _border(Colors.white.withValues(alpha: 0.12)),
     enabledBorder: _border(Colors.white.withValues(alpha: 0.12)),
     focusedBorder: _border(
@@ -38,32 +34,25 @@ InputDecoration authInputDecoration({
     ),
     labelStyle: TextStyle(
       color: muted.withValues(alpha: 0.82),
-      fontSize: screen.sp(13.5),
+      fontSize: 13.5.sp,
     ),
     floatingLabelStyle: TextStyle(
       color: AppColors.accent,
-      fontSize: screen.sp(12.5),
+      fontSize: 12.5.sp,
       fontWeight: FontWeight.w600,
     ),
     hintStyle: TextStyle(
       color: muted.withValues(alpha: 0.38),
-      fontSize: screen.sp(13.5),
+      fontSize: 13.5.sp,
     ),
-    errorStyle: TextStyle(
-      color: AppColors.onSplashError,
-      fontSize: screen.sp(11.5),
-    ),
+    errorStyle: TextStyle(color: AppColors.onSplashError, fontSize: 11.5.sp),
     prefixIconColor: muted.withValues(alpha: 0.72),
     suffixIconColor: muted.withValues(alpha: 0.72),
   );
 }
 
 TextStyle authInputTextStyle(BuildContext context) {
-  return TextStyle(
-    color: AppColors.onSplash,
-    fontSize: context.screen.sp(14.5),
-    height: 1.35,
-  );
+  return TextStyle(color: AppColors.onSplash, fontSize: 14.5.sp, height: 1.35);
 }
 
 OutlineInputBorder _border(Color color, {double width = 1}) {

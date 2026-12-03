@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -22,8 +23,6 @@ class MoreSignOutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final callback = onSignOut;
     if (callback == null) return const SizedBox.shrink();
-
-    final screen = context.screen;
     final strings = context.strings;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -31,46 +30,46 @@ class MoreSignOutButton extends StatelessWidget {
       children: [
         if (errorCode != null) ...[
           SettingsErrorNotice(message: strings.authError(errorCode)),
-          SizedBox(height: screen.scale(12)),
+          SizedBox(height: 12.r),
         ],
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: isSigningOut ? null : () => _confirm(context, callback),
             style: OutlinedButton.styleFrom(
-              minimumSize: Size.fromHeight(screen.scale(52)),
+              minimumSize: Size.fromHeight(52.r),
               foregroundColor: colorScheme.error,
               side: BorderSide(
                 color: colorScheme.error.withValues(alpha: 0.45),
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(screen.scale(16)),
+                borderRadius: BorderRadius.circular(16.r),
               ),
               textStyle: TextStyle(
-                fontSize: screen.sp(14),
+                fontSize: 14.sp,
                 fontWeight: FontWeight.w700,
               ),
             ),
             icon: isSigningOut
                 ? SizedBox(
-                    width: screen.scale(17),
-                    height: screen.scale(17),
+                    width: 17.r,
+                    height: 17.r,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: colorScheme.error,
                     ),
                   )
-                : Icon(Icons.logout_rounded, size: screen.scale(18)),
+                : Icon(Icons.logout_rounded, size: 18.r),
             label: Text(strings.moreSignOut),
           ),
         ),
-        SizedBox(height: screen.scale(8)),
+        SizedBox(height: 8.r),
         Text(
           strings.moreSignOutHint,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: colorScheme.onSurfaceVariant,
-            fontSize: screen.sp(11.5),
+            fontSize: 11.5.sp,
           ),
         ),
       ],

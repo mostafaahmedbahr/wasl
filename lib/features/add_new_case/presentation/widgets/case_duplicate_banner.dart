@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -27,7 +28,6 @@ class CaseDuplicateBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
 
     if (status == DuplicateStatus.idle) return const SizedBox.shrink();
 
@@ -37,20 +37,20 @@ class CaseDuplicateBanner extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: screen.scale(16),
-              height: screen.scale(16),
+              width: 16.r,
+              height: 16.r,
               child: const CircularProgressIndicator(
                 strokeWidth: 2,
                 color: AppColors.primary,
               ),
             ),
-            SizedBox(width: screen.scale(8)),
+            SizedBox(width: 8.r),
             Expanded(
               child: Text(
                 strings.addCaseDuplicateChecking,
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: screen.sp(12),
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -66,18 +66,14 @@ class CaseDuplicateBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.verified_outlined,
-              size: screen.scale(18),
-              color: AppColors.primary,
-            ),
-            SizedBox(width: screen.scale(8)),
+            Icon(Icons.verified_outlined, size: 18.r, color: AppColors.primary),
+            SizedBox(width: 8.r),
             Expanded(
               child: Text(
                 strings.addCaseDuplicateClear,
                 style: TextStyle(
                   color: AppColors.text,
-                  fontSize: screen.sp(12),
+                  fontSize: 12.sp,
                   height: 1.45,
                   fontWeight: FontWeight.w600,
                 ),
@@ -96,10 +92,10 @@ class CaseDuplicateBanner extends StatelessWidget {
           children: [
             Icon(
               Icons.error_outline_rounded,
-              size: screen.scale(18),
+              size: 18.r,
               color: AppColors.error,
             ),
-            SizedBox(width: screen.scale(8)),
+            SizedBox(width: 8.r),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,11 +104,11 @@ class CaseDuplicateBanner extends StatelessWidget {
                     strings.addCaseError(errorCode ?? 'case_lookup_failed'),
                     style: TextStyle(
                       color: AppColors.text,
-                      fontSize: screen.sp(12),
+                      fontSize: 12.sp,
                       height: 1.45,
                     ),
                   ),
-                  SizedBox(height: screen.scale(4)),
+                  SizedBox(height: 4.r),
                   TextButton(
                     onPressed: onRetry,
                     style: TextButton.styleFrom(
@@ -125,7 +121,7 @@ class CaseDuplicateBanner extends StatelessWidget {
                     child: Text(
                       strings.addCaseDuplicateRetry,
                       style: TextStyle(
-                        fontSize: screen.sp(11.5),
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -149,16 +145,16 @@ class CaseDuplicateBanner extends StatelessWidget {
             children: [
               Icon(
                 Icons.content_copy_rounded,
-                size: screen.scale(18),
+                size: 18.r,
                 color: const Color(0xFF8A6D1F),
               ),
-              SizedBox(width: screen.scale(8)),
+              SizedBox(width: 8.r),
               Expanded(
                 child: Text(
                   strings.addCaseDuplicateFound(cases.length),
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: screen.sp(12),
+                    fontSize: 12.sp,
                     height: 1.45,
                     fontWeight: FontWeight.w700,
                   ),
@@ -166,23 +162,22 @@ class CaseDuplicateBanner extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: screen.scale(4)),
+          SizedBox(height: 4.r),
           Text(
             strings.addCaseDuplicateHint,
             style: TextStyle(
               color: AppColors.muted,
-              fontSize: screen.sp(11),
+              fontSize: 11.sp,
               height: 1.45,
             ),
           ),
           if (cases.isNotEmpty) ...[
-            SizedBox(height: screen.scale(8)),
+            SizedBox(height: 8.r),
             Wrap(
-              spacing: screen.scale(6),
-              runSpacing: screen.scale(6),
+              spacing: 6.r,
+              runSpacing: 6.r,
               children: [
-                for (final item in cases)
-                  _DuplicateChip(duplicate: item),
+                for (final item in cases) _DuplicateChip(duplicate: item),
               ],
             ),
           ],
@@ -199,20 +194,16 @@ class _DuplicateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final status = CaseStatus.values.firstWhere(
       (item) => item.backendValue == duplicate.status,
       orElse: () => CaseStatus.newCase,
     );
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: screen.scale(8),
-        vertical: screen.scale(4),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(screen.scale(8)),
+        borderRadius: BorderRadius.circular(8.r),
         border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
       ),
       child: Text(
@@ -224,7 +215,7 @@ class _DuplicateChip extends StatelessWidget {
         ].join(' · '),
         style: TextStyle(
           color: AppColors.text,
-          fontSize: screen.sp(10.5),
+          fontSize: 10.5.sp,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -240,14 +231,12 @@ class _BannerShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(screen.scale(11)),
+      padding: EdgeInsets.all(11.r),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(screen.scale(12)),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: child,

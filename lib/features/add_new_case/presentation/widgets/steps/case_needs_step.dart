@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -27,7 +28,6 @@ class CaseNeedsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
 
     return CaseFormCard(
       title: strings.addCaseNeedsTitle,
@@ -52,20 +52,18 @@ class CaseNeedsStep extends StatelessWidget {
             onFormChanged();
           },
           style: OutlinedButton.styleFrom(
-            minimumSize: Size.fromHeight(screen.scale(46)),
+            minimumSize: Size.fromHeight(46.r),
             foregroundColor: AppColors.primary,
-            side: BorderSide(
-              color: AppColors.primary.withValues(alpha: 0.35),
-            ),
+            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screen.scale(13)),
+              borderRadius: BorderRadius.circular(13.r),
             ),
             textStyle: TextStyle(
-              fontSize: screen.sp(12.5),
+              fontSize: 12.5.sp,
               fontWeight: FontWeight.w700,
             ),
           ),
-          icon: Icon(Icons.add_rounded, size: screen.scale(17)),
+          icon: Icon(Icons.add_rounded, size: 17.r),
           label: Text(strings.addCaseAddNeed),
         ),
         CaseSubsectionTitle(strings.addCasePreviousAidSection),
@@ -139,15 +137,14 @@ class _NeedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
     final isArabic = strings.isArabic;
 
     return Container(
-      margin: EdgeInsets.only(bottom: screen.scale(10)),
-      padding: EdgeInsets.all(screen.scale(12)),
+      margin: EdgeInsets.only(bottom: 10.r),
+      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(screen.scale(16)),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -156,8 +153,8 @@ class _NeedCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: screen.scale(24),
-                height: screen.scale(24),
+                width: 24.r,
+                height: 24.r,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.accent.withValues(alpha: 0.2),
@@ -167,18 +164,18 @@ class _NeedCard extends StatelessWidget {
                   '${index + 1}',
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: screen.sp(11),
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              SizedBox(width: screen.scale(8)),
+              SizedBox(width: 8.r),
               Expanded(
                 child: Text(
                   '${strings.addCaseNeedNumber} ${index + 1}',
                   style: TextStyle(
                     color: AppColors.text,
-                    fontSize: screen.sp(12.5),
+                    fontSize: 12.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -190,13 +187,13 @@ class _NeedCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    size: screen.scale(18),
+                    size: 18.r,
                     color: AppColors.error,
                   ),
                 ),
             ],
           ),
-          SizedBox(height: screen.scale(8)),
+          SizedBox(height: 8.r),
           CaseDropdownField<String>(
             label: strings.addCaseNeedType,
             value: need.typeId,
@@ -216,7 +213,7 @@ class _NeedCard extends StatelessWidget {
             validator: (value) =>
                 value == null ? strings.addCaseNeedTypeRequired : null,
           ),
-          SizedBox(height: screen.scale(10)),
+          SizedBox(height: 10.r),
           CaseTextField(
             controller: need.description,
             label: strings.addCaseNeedDescription,
@@ -232,7 +229,7 @@ class _NeedCard extends StatelessWidget {
               return null;
             },
           ),
-          SizedBox(height: screen.scale(10)),
+          SizedBox(height: 10.r),
           CaseResponsiveRow(
             first: CaseTextField(
               controller: need.quantity,
@@ -269,7 +266,7 @@ class _NeedCard extends StatelessWidget {
                   value == null ? strings.addCaseUnitRequired : null,
             ),
           ),
-          SizedBox(height: screen.scale(10)),
+          SizedBox(height: 10.r),
           CaseDropdownField<NeedPriority>(
             label: strings.addCasePriority,
             value: need.priority,

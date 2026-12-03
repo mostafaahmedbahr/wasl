@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import 'splash_motion.dart';
@@ -20,7 +21,7 @@ class SplashFooter extends StatelessWidget {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Colors.white.withValues(alpha: 0.34),
-          fontSize: context.screen.sp(10),
+          fontSize: 10.sp,
           letterSpacing: 0.6,
         ),
       ),

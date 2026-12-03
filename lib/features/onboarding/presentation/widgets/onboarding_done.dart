@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,44 +12,43 @@ class OnboardingDone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Center(
       child: SingleChildScrollView(
-        padding: screen.pageInsets,
+        padding: context.pageInsets,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _CheckBadge(size: screen.scale(96)),
-            SizedBox(height: screen.sp(26)),
+            _CheckBadge(size: 96.r),
+            SizedBox(height: 26.sp),
             Text(
               strings.onboardingDoneTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.onSplash,
-                fontSize: screen.sp(26),
+                fontSize: 26.sp,
                 fontWeight: FontWeight.w800,
                 height: 1.2,
               ),
             ),
-            SizedBox(height: screen.sp(10)),
+            SizedBox(height: 10.sp),
             Text(
               strings.onboardingDoneBody,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.onSplashMuted.withValues(alpha: 0.78),
-                fontSize: screen.sp(14.5),
+                fontSize: 14.5.sp,
                 height: 1.65,
               ),
             ),
-            SizedBox(height: screen.sp(28)),
+            SizedBox(height: 28.sp),
             OutlinedButton.icon(
               onPressed: onReplay,
-              icon: Icon(Icons.replay_rounded, size: screen.scale(18)),
+              icon: Icon(Icons.replay_rounded, size: 18.r),
               label: Text(strings.onboardingReplay),
               style: OutlinedButton.styleFrom(
-                minimumSize: Size(screen.scale(180), screen.scale(50)),
+                minimumSize: Size(180.r, 50.r),
                 foregroundColor: AppColors.onSplash,
                 side: BorderSide(
                   color: AppColors.accent.withValues(alpha: 0.55),

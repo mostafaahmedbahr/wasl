@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/wasl_logo.dart';
 
@@ -12,8 +12,7 @@ class AuthBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final side = screen.scale(size);
+    final side = size.r;
     final logoSize = side * 0.72;
 
     return Container(
@@ -29,7 +28,7 @@ class AuthBrandMark extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.2),
-            blurRadius: screen.scale(30),
+            blurRadius: 30.r,
           ),
         ],
       ),

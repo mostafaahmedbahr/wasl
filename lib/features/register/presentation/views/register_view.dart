@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/di/service_locator.dart';
@@ -35,8 +36,7 @@ class RegisterView extends StatelessWidget {
     final authRepository = repository ?? sl<RegisterRepository>();
 
     return BlocProvider(
-      create: (_) =>
-          RegisterCubit(
+      create: (_) => RegisterCubit(
         authRepository,
         imageUploader: imageUploader ?? sl<OrganizationImageUploader>(),
       ),
@@ -126,8 +126,6 @@ class _RegisterScreenState extends State<_RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return BlocListener<RegisterCubit, RegisterState>(
       listenWhen: (previous, current) =>
           previous.isAuthenticated != current.isAuthenticated,
@@ -155,12 +153,12 @@ class _RegisterScreenState extends State<_RegisterScreen> {
             child: Column(
               children: [
                 AuthTopBar(onBack: _back),
-                SizedBox(height: screen.sp(16)),
+                SizedBox(height: 16.sp),
                 RegisterStepper(
                   currentStep: state.step,
                   accountType: state.accountType,
                 ),
-                SizedBox(height: screen.sp(18)),
+                SizedBox(height: 18.sp),
                 Form(
                   key: _formKey,
                   child: AnimatedSwitcher(

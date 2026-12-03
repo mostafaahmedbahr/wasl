@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -71,7 +72,6 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     // Charity organizers collect organization data (logo + registry details);
     // individual donors collect their own personal data instead.
@@ -86,12 +86,12 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,
-            fontSize: screen.sp(12),
+            fontSize: 12.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authExtraTitle,
           textAlign: TextAlign.center,
@@ -101,7 +101,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authExtraSubtitle,
           textAlign: TextAlign.center,
@@ -111,7 +111,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
             height: 1.5,
           ),
         ),
-        SizedBox(height: screen.sp(18)),
+        SizedBox(height: 18.sp),
         AuthPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,7 +123,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                   isUploading: widget.state.isUploadingImage,
                   onPick: _pickLogo,
                 ),
-                SizedBox(height: screen.sp(16)),
+                SizedBox(height: 16.sp),
                 RegisterSectionLabel(strings.authCharitySection),
                 AuthTextField(
                   controller: _form.organizationNameAr,
@@ -133,11 +133,12 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
-                    if ((value ?? '').trim().isEmpty) return strings.authOrgNameRequired;
+                    if ((value ?? '').trim().isEmpty)
+                      return strings.authOrgNameRequired;
                     return null;
                   },
                 ),
-                SizedBox(height: screen.sp(12)),
+                SizedBox(height: 12.sp),
                 AuthTextField(
                   controller: _form.organizationNameEn,
                   label: '${strings.authOrgNameEn} (${strings.authOptional})',
@@ -145,7 +146,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                   ltr: true,
                   textCapitalization: TextCapitalization.words,
                 ),
-                SizedBox(height: screen.sp(12)),
+                SizedBox(height: 12.sp),
                 AuthTextField(
                   controller: _form.email,
                   label: strings.authEmail,
@@ -162,7 +163,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                     return null;
                   },
                 ),
-                SizedBox(height: screen.sp(12)),
+                SizedBox(height: 12.sp),
                 AuthTextField(
                   controller: _form.organizationAddress,
                   label: strings.authOrgAddress,
@@ -183,17 +184,18 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                 RegisterDonorFields(form: _form),
                 RegisterTermsField(
                   initialValue: _form.termsAccepted,
-                  onChanged: (value) => setState(() => _form.termsAccepted = value),
+                  onChanged: (value) =>
+                      setState(() => _form.termsAccepted = value),
                 ),
               ],
 
               if (widget.state.errorCode != null) ...[
-                SizedBox(height: screen.sp(12)),
+                SizedBox(height: 12.sp),
                 AuthErrorBanner(
                   message: strings.authError(widget.state.errorCode),
                 ),
               ],
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
               if (widget.state.isCharity) ...[
                 AuthPrimaryButton(
                   label: strings.authContinue,
@@ -212,7 +214,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
             ],
           ),
         ),
-        SizedBox(height: screen.sp(16)),
+        SizedBox(height: 16.sp),
         RegisterLoginPrompt(onPressed: widget.onLogin),
       ],
     );

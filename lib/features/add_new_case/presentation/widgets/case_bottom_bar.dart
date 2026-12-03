@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -24,16 +25,10 @@ class CaseBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
     final theme = Theme.of(context);
 
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        screen.scale(16),
-        screen.scale(10),
-        screen.scale(16),
-        screen.scale(10),
-      ),
+      padding: EdgeInsets.fromLTRB(16.r, 10.r, 16.r, 10.r),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(
@@ -49,37 +44,37 @@ class CaseBottomBar extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: isSaving || !backEnabled ? null : onBack,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: Size.fromHeight(screen.scale(50)),
+                  minimumSize: Size.fromHeight(50.r),
                   foregroundColor: AppColors.text,
                   side: const BorderSide(color: AppColors.border),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(screen.scale(15)),
+                    borderRadius: BorderRadius.circular(15.r),
                   ),
                   textStyle: TextStyle(
-                    fontSize: screen.sp(13.5),
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 child: Text(strings.addCasePrevious),
               ),
             ),
-            SizedBox(width: screen.scale(10)),
+            SizedBox(width: 10.r),
             Expanded(
               flex: 2,
               child: FilledButton(
                 onPressed: isSaving ? null : onNext,
                 style: FilledButton.styleFrom(
-                  minimumSize: Size.fromHeight(screen.scale(50)),
+                  minimumSize: Size.fromHeight(50.r),
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: AppColors.primary.withValues(
                     alpha: 0.45,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(screen.scale(15)),
+                    borderRadius: BorderRadius.circular(15.r),
                   ),
                   textStyle: TextStyle(
-                    fontSize: screen.sp(13.5),
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -88,14 +83,14 @@ class CaseBottomBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
-                            width: screen.scale(17),
-                            height: screen.scale(17),
+                            width: 17.r,
+                            height: 17.r,
                             child: const CircularProgressIndicator(
                               strokeWidth: 2,
                               color: Colors.white,
                             ),
                           ),
-                          SizedBox(width: screen.scale(8)),
+                          SizedBox(width: 8.r),
                           Text(strings.addCaseSaving),
                         ],
                       )
@@ -105,12 +100,14 @@ class CaseBottomBar extends StatelessWidget {
                           if (isReview) ...[
                             Icon(
                               Icons.check_circle_outline_rounded,
-                              size: screen.scale(18),
+                              size: 18.r,
                             ),
-                            SizedBox(width: screen.scale(7)),
+                            SizedBox(width: 7.r),
                           ],
                           Text(
-                            isReview ? strings.addCaseSave : strings.addCaseNext,
+                            isReview
+                                ? strings.addCaseSave
+                                : strings.addCaseNext,
                           ),
                         ],
                       ),

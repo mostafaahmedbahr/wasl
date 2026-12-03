@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -34,7 +35,6 @@ class LoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return AuthPanel(
@@ -44,7 +44,7 @@ class LoginForm extends StatelessWidget {
           children: [
             if (state.errorCode != null) ...[
               AuthErrorBanner(message: strings.authError(state.errorCode)),
-              SizedBox(height: screen.sp(14)),
+              SizedBox(height: 14.sp),
             ],
             AuthTextField(
               controller: emailController,
@@ -62,7 +62,7 @@ class LoginForm extends StatelessWidget {
                 return null;
               },
             ),
-            SizedBox(height: screen.sp(14)),
+            SizedBox(height: 14.sp),
             AuthTextField(
               controller: passwordController,
               label: strings.authPassword,
@@ -87,19 +87,16 @@ class LoginForm extends StatelessWidget {
                 onPressed: onForgotPassword,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.accent,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screen.scale(4),
-                    vertical: screen.scale(8),
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 4.r, vertical: 8.r),
                   textStyle: TextStyle(
-                    fontSize: screen.sp(12.5),
+                    fontSize: 12.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 child: Text(strings.authForgotPassword),
               ),
             ),
-            SizedBox(height: screen.sp(4)),
+            SizedBox(height: 4.sp),
             AuthPrimaryButton(
               label: strings.authSignIn,
               isLoading: state.isLoading,

@@ -58,10 +58,8 @@ void _registerFirebaseRepositories() {
     () => FirebaseLoginRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
   );
   sl.registerLazySingleton<RegisterRepository>(
-    () => FirebaseRegisterRepository(
-      sl<FirebaseAuth>(),
-      sl<FirebaseFirestore>(),
-    ),
+    () =>
+        FirebaseRegisterRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
   );
   sl.registerLazySingleton<ResetPasswordRepository>(
     () => FirebaseResetPasswordRepository(sl<FirebaseAuth>()),

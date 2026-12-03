@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -12,7 +13,6 @@ class RegisterLoginPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Row(
@@ -22,17 +22,14 @@ class RegisterLoginPrompt extends StatelessWidget {
           strings.authHaveAccount,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-            fontSize: screen.sp(13),
+            fontSize: 13.sp,
           ),
         ),
         TextButton(
           onPressed: onPressed,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.accent,
-            textStyle: TextStyle(
-              fontSize: screen.sp(13),
-              fontWeight: FontWeight.w700,
-            ),
+            textStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700),
           ),
           child: Text(strings.authSignIn),
         ),

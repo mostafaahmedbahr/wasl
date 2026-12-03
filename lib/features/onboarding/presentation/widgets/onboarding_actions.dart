@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -22,15 +23,14 @@ class OnboardingActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        screen.pagePadding,
-        screen.sp(14),
-        screen.pagePadding,
-        screen.sp(20),
+        context.pagePadding,
+        14.sp,
+        context.pagePadding,
+        20.sp,
       ),
       child: Row(
         children: [
@@ -38,7 +38,7 @@ class OnboardingActions extends StatelessWidget {
             OutlinedButton(
               onPressed: onBack,
               style: OutlinedButton.styleFrom(
-                minimumSize: Size(screen.scale(96), screen.scale(54)),
+                minimumSize: Size(96.r, 54.r),
                 foregroundColor: AppColors.onSplash,
                 side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
               ),
@@ -48,7 +48,7 @@ class OnboardingActions extends StatelessWidget {
           FilledButton(
             onPressed: isLast ? onFinish : onAdvance,
             style: FilledButton.styleFrom(
-              minimumSize: Size(screen.scale(148), screen.scale(54)),
+              minimumSize: Size(148.r, 54.r),
               backgroundColor: AppColors.accent,
               foregroundColor: AppColors.onAccent,
             ),

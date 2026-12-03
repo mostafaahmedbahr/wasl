@@ -120,8 +120,7 @@ class CaseAssessmentStep extends StatelessWidget {
         if (form.hasDebts)
           CaseTextField(
             controller: form.debtsAmount,
-            label:
-                '${strings.addCaseDebtsAmount} (${strings.addCaseOptional})',
+            label: '${strings.addCaseDebtsAmount} (${strings.addCaseOptional})',
             prefixIcon: Icons.request_quote_outlined,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ltr: true,

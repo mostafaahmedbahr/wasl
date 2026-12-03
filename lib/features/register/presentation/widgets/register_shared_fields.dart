@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
@@ -29,7 +30,6 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     final areas = RegistrationCatalog.areasFor(_form.governorate);
 
@@ -49,7 +49,7 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.email,
           label: strings.authEmail,
@@ -66,7 +66,7 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.phone,
           label: strings.authPhone,
@@ -83,7 +83,7 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthDropdownField<String>(
           initialValue: _form.governorate,
           label: strings.authGovernorate,
@@ -103,7 +103,7 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
           validator: (value) =>
               value == null ? strings.authGovernorateRequired : null,
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthDropdownField<String>(
           key: ValueKey('city-${_form.governorate ?? 'none'}'),
           initialValue: _form.area,
@@ -121,7 +121,7 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
           onChanged: (value) => setState(() => _form.area = value),
           validator: (value) => value == null ? strings.authCityRequired : null,
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.password,
           label: strings.authPassword,
@@ -146,13 +146,13 @@ class _RegisterSharedFieldsState extends State<RegisterSharedFields> {
             return null;
           },
         ),
-        SizedBox(height: screen.sp(4)),
+        SizedBox(height: 4.sp),
         // Individual password requirements
         _PasswordRequirements(
           isPasswordValid: _isPasswordValid,
           password: _form.password.text,
         ),
-        SizedBox(height: screen.sp(12)),
+        SizedBox(height: 12.sp),
         AuthTextField(
           controller: _form.confirmPassword,
           label: strings.authConfirmPassword,
@@ -204,22 +204,22 @@ class _PasswordRequirements extends StatelessWidget {
     _Requirement(
       labelKey: 'req_uppercase',
       // At least 1 uppercase letter
-      test: (p) =>   RegExp(r'[A-Z]').hasMatch(p),
+      test: (p) => RegExp(r'[A-Z]').hasMatch(p),
     ),
     _Requirement(
       labelKey: 'req_lowercase',
       // At least 1 lowercase letter
-      test: (p) =>   RegExp(r'[a-z]').hasMatch(p),
+      test: (p) => RegExp(r'[a-z]').hasMatch(p),
     ),
     _Requirement(
       labelKey: 'req_number',
       // At least 1 number
-      test: (p) =>   RegExp(r'[0-9]').hasMatch(p),
+      test: (p) => RegExp(r'[0-9]').hasMatch(p),
     ),
     _Requirement(
       labelKey: 'req_special',
       // At least 1 special character
-      test: (p) =>   RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(p),
+      test: (p) => RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(p),
     ),
   ];
 
@@ -237,7 +237,6 @@ class _PasswordRequirements extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final isArabic = strings.isArabic;
-    final screen = context.screen;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +252,9 @@ class _PasswordRequirements extends StatelessWidget {
               Icon(
                 passed ? Icons.check_circle_rounded : Icons.cancel_rounded,
                 size: 14,
-                color: passed ? AppColors.accent : AppColors.onSplashMuted.withValues(alpha: 0.4),
+                color: passed
+                    ? AppColors.accent
+                    : AppColors.onSplashMuted.withValues(alpha: 0.4),
               ),
               const SizedBox(width: 4),
               // Requirement text
@@ -265,7 +266,7 @@ class _PasswordRequirements extends StatelessWidget {
                       : _englishLabel(req.labelKey),
                   style: TextStyle(
                     color: color,
-                    fontSize: screen.sp(10),
+                    fontSize: 10.sp,
                     height: 1.5,
                     decoration: passed ? TextDecoration.none : null,
                   ),

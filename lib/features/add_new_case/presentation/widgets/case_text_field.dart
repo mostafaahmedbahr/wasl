@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/services.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_input_style.dart';
 
@@ -54,8 +54,6 @@ class CaseTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return TextFormField(
       controller: controller,
       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -73,11 +71,7 @@ class CaseTextField extends StatelessWidget {
       textAlign: ltr ? TextAlign.left : TextAlign.start,
       maxLines: maxLines,
       minLines: minLines,
-      style: TextStyle(
-        color: AppColors.text,
-        fontSize: screen.sp(14),
-        height: 1.4,
-      ),
+      style: TextStyle(color: AppColors.text, fontSize: 14.sp, height: 1.4),
       cursorColor: AppColors.primary,
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       validator: validator,
@@ -86,9 +80,7 @@ class CaseTextField extends StatelessWidget {
         label: label,
         hint: hint,
         helperText: helperText,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon, size: screen.scale(19)),
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 19.r),
         suffixIcon: suffixIcon,
       ),
     );

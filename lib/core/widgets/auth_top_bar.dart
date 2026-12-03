@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
@@ -15,22 +16,21 @@ class AuthTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Row(
       children: [
         if (onBack != null) ...[
           _BackButton(onPressed: onBack!),
-          SizedBox(width: screen.sp(8)),
+          SizedBox(width: 8.sp),
         ],
-        WaslLogo(size: screen.scale(34), radius: screen.scale(10)),
-        SizedBox(width: screen.sp(10)),
+        WaslLogo(size: 34.r, radius: 10.r),
+        SizedBox(width: 10.sp),
         Text(
           strings.appName,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(15),
+            fontSize: 15.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
           ),
@@ -39,12 +39,12 @@ class AuthTopBar extends StatelessWidget {
         OutlinedButton(
           onPressed: () => context.read<LangCubit>().toggle(),
           style: OutlinedButton.styleFrom(
-            minimumSize: Size(0, screen.scale(36)),
-            padding: EdgeInsets.symmetric(horizontal: screen.scale(12)),
+            minimumSize: Size(0, 36.r),
+            padding: EdgeInsets.symmetric(horizontal: 12.r),
             foregroundColor: AppColors.onSplash,
             side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
             textStyle: TextStyle(
-              fontSize: screen.sp(12.5),
+              fontSize: 12.5.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -62,17 +62,15 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return IconButton(
       onPressed: onPressed,
       tooltip: context.strings.back,
       style: IconButton.styleFrom(
         backgroundColor: Colors.white.withValues(alpha: 0.06),
         foregroundColor: AppColors.onSplash,
-        minimumSize: Size(screen.scale(40), screen.scale(40)),
+        minimumSize: Size(40.r, 40.r),
       ),
-      icon: Icon(Icons.arrow_back_rounded, size: screen.scale(19)),
+      icon: Icon(Icons.arrow_back_rounded, size: 19.r),
     );
   }
 }

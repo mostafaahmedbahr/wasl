@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -25,7 +26,6 @@ class ResetPasswordForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return AuthPanel(
@@ -35,7 +35,7 @@ class ResetPasswordForm extends StatelessWidget {
           children: [
             if (state.errorCode != null) ...[
               AuthErrorBanner(message: strings.authError(state.errorCode)),
-              SizedBox(height: screen.sp(14)),
+              SizedBox(height: 14.sp),
             ],
             AuthTextField(
               controller: emailController,
@@ -54,7 +54,7 @@ class ResetPasswordForm extends StatelessWidget {
                 return null;
               },
             ),
-            SizedBox(height: screen.sp(16)),
+            SizedBox(height: 16.sp),
             AuthPrimaryButton(
               label: strings.authSendReset,
               isLoading: state.isLoading,

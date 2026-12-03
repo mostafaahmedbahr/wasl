@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/di/service_locator.dart';
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
 import 'package:wasl/features/bottom_nav/presentation/views/bottom_nav_view.dart';
@@ -92,7 +92,7 @@ class _LoginScreenState extends State<_LoginScreen> {
               child: Column(
                 children: [
                   const AuthTopBar(),
-                  SizedBox(height: context.screen.sp(26)),
+                  SizedBox(height: 26.sp),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 320),
                     switchInCurve: Curves.easeOutCubic,
@@ -127,7 +127,7 @@ class _LoginScreenState extends State<_LoginScreen> {
       key: const ValueKey('login-form'),
       children: [
         const LoginHeader(),
-        SizedBox(height: context.screen.sp(22)),
+        SizedBox(height: 22.sp),
         LoginForm(
           formKey: _formKey,
           emailController: _email,
@@ -139,7 +139,7 @@ class _LoginScreenState extends State<_LoginScreen> {
           onSubmit: _submit,
           onForgotPassword: _openForgotPassword,
         ),
-        SizedBox(height: context.screen.sp(18)),
+        SizedBox(height: 18.sp),
         LoginFooter(onRegister: _openRegister),
       ],
     );

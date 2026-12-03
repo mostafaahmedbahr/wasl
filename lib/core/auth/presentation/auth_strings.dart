@@ -66,8 +66,10 @@ extension AuthStringsX on AppStrings {
   String get authStepExtra => isArabic ? 'التفاصيل' : 'Details';
   String get authStepVerification => isArabic ? 'التحقق' : 'Verification';
   String get authStepConfirmation => isArabic ? 'التأكيد' : 'Confirmation';
-  String get authVerificationTitle => isArabic ? 'عنوان التحقق' : 'Verification title';
-  String get authVerificationSubtitle => isArabic ? 'تفاصيل التحقق' : 'Verification subtitle';
+  String get authVerificationTitle =>
+      isArabic ? 'عنوان التحقق' : 'Verification title';
+  String get authVerificationSubtitle =>
+      isArabic ? 'تفاصيل التحقق' : 'Verification subtitle';
   String get authDetailsTitle => isArabic ? 'بيانات الحساب' : 'Account details';
   String get authDetailsSubtitle => isArabic
       ? 'أكمل البيانات الأساسية لإنشاء الحساب.'
@@ -82,7 +84,8 @@ extension AuthStringsX on AppStrings {
   String get authAccountSection =>
       isArabic ? 'بيانات الدخول' : 'Sign-in details';
   String get authDonorSection => isArabic ? 'بيانات المتبرع' : 'Donor details';
-  String get authVerificationSection => isArabic ? 'قسم التحقق' : 'Verification section';
+  String get authVerificationSection =>
+      isArabic ? 'قسم التحقق' : 'Verification section';
   String get authCharitySection =>
       isArabic ? 'بيانات الجمعية' : 'Charity details';
   String get authInterests =>
@@ -167,7 +170,8 @@ extension AuthStringsX on AppStrings {
   String get authTerms => isArabic
       ? 'أوافق على الشروط وسياسة الخصوصية'
       : 'I accept the terms and privacy policy';
-  String get authTermsSection => isArabic ? 'الشروط والأحكام' : 'Terms and conditions';
+  String get authTermsSection =>
+      isArabic ? 'الشروط والأحكام' : 'Terms and conditions';
   String get authSubmit => isArabic ? 'إنشاء الحساب' : 'Create account';
   String get authHaveAccount =>
       isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?';

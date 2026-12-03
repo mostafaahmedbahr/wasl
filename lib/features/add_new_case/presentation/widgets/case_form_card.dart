@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// White, bordered card that groups one stage of the case form.
@@ -20,21 +20,20 @@ class CaseFormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(screen.scale(16)),
+      padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(screen.scale(22)),
+        borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: theme.colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
             color: AppColors.text.withValues(alpha: 0.04),
-            blurRadius: screen.scale(18),
-            offset: Offset(0, screen.scale(8)),
+            blurRadius: 18.r,
+            offset: Offset(0, 8.r),
           ),
         ],
       ),
@@ -46,19 +45,15 @@ class CaseFormCard extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Container(
-                  width: screen.scale(38),
-                  height: screen.scale(38),
+                  width: 38.r,
+                  height: 38.r,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(screen.scale(12)),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  child: Icon(
-                    icon,
-                    size: screen.scale(20),
-                    color: AppColors.primary,
-                  ),
+                  child: Icon(icon, size: 20.r, color: AppColors.primary),
                 ),
-                SizedBox(width: screen.scale(10)),
+                SizedBox(width: 10.r),
               ],
               Expanded(
                 child: Column(
@@ -67,17 +62,17 @@ class CaseFormCard extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontSize: screen.sp(16),
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      SizedBox(height: screen.scale(3)),
+                      SizedBox(height: 3.r),
                       Text(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: screen.sp(12),
+                          fontSize: 12.sp,
                           height: 1.45,
                           color: AppColors.muted,
                         ),
@@ -88,9 +83,9 @@ class CaseFormCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: screen.scale(16)),
+          SizedBox(height: 16.r),
           for (var index = 0; index < children.length; index++) ...[
-            if (index > 0) SizedBox(height: screen.scale(12)),
+            if (index > 0) SizedBox(height: 12.r),
             children[index],
           ],
         ],
@@ -108,27 +103,25 @@ class CaseSubsectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Padding(
-      padding: EdgeInsets.only(top: screen.scale(4), bottom: screen.scale(2)),
+      padding: EdgeInsets.only(top: 4.r, bottom: 2.r),
       child: Row(
         children: [
           Container(
-            width: screen.scale(3),
-            height: screen.scale(14),
+            width: 3.r,
+            height: 14.r,
             decoration: BoxDecoration(
               color: AppColors.accent,
-              borderRadius: BorderRadius.circular(screen.scale(2)),
+              borderRadius: BorderRadius.circular(2.r),
             ),
           ),
-          SizedBox(width: screen.scale(8)),
+          SizedBox(width: 8.r),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
                 color: AppColors.text,
-                fontSize: screen.sp(13.5),
+                fontSize: 13.5.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -153,8 +146,6 @@ class CaseResponsiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 560) {
@@ -162,7 +153,7 @@ class CaseResponsiveRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: first),
-              SizedBox(width: screen.scale(12)),
+              SizedBox(width: 12.r),
               Expanded(child: second),
             ],
           );
@@ -171,7 +162,7 @@ class CaseResponsiveRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             first,
-            SizedBox(height: screen.scale(12)),
+            SizedBox(height: 12.r),
             second,
           ],
         );

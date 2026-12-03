@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/auth_input_style.dart';
 
@@ -29,19 +29,17 @@ class AuthDropdownField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return DropdownButtonFormField<T>(
       initialValue: initialValue,
       items: items,
       onChanged: enabled ? onChanged : null,
       isExpanded: true,
       dropdownColor: const Color(0xFF0E2418),
-      borderRadius: BorderRadius.circular(screen.scale(16)),
+      borderRadius: BorderRadius.circular(16.r),
       icon: Icon(
         Icons.expand_more_rounded,
         color: AppColors.onSplashMuted.withValues(alpha: 0.7),
-        size: screen.scale(20),
+        size: 20.r,
       ),
       style: authInputTextStyle(context),
       hint: hint == null
@@ -50,15 +48,13 @@ class AuthDropdownField<T> extends StatelessWidget {
               hint!,
               style: TextStyle(
                 color: AppColors.onSplashMuted.withValues(alpha: 0.38),
-                fontSize: screen.sp(13.5),
+                fontSize: 13.5.sp,
               ),
             ),
       decoration: authInputDecoration(
         context: context,
         label: label,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon, size: screen.scale(19)),
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 19.r),
       ),
       validator: validator,
     );

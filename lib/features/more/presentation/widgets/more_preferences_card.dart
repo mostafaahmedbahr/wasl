@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -14,7 +15,6 @@ class MorePreferencesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
     final lang = context.watch<LangCubit>().state;
     final theme = context.watch<ThemeCubit>().state;
@@ -38,15 +38,15 @@ class MorePreferencesCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.swap_horiz_rounded,
-                size: screen.scale(17),
+                size: 17.r,
                 color: colorScheme.primary,
               ),
-              SizedBox(width: screen.scale(4)),
+              SizedBox(width: 4.r),
               Text(
                 strings.moreSwitchLanguage,
                 style: TextStyle(
                   color: colorScheme.primary,
-                  fontSize: screen.sp(12.5),
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),

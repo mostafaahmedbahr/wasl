@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -37,13 +38,13 @@ class RegisterConfirmationStep extends StatefulWidget {
   final VoidCallback onLogin;
 
   @override
-  State<RegisterConfirmationStep> createState() => _RegisterConfirmationStepState();
+  State<RegisterConfirmationStep> createState() =>
+      _RegisterConfirmationStepState();
 }
 
 class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
@@ -55,64 +56,68 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,
-            fontSize: screen.sp(12),
+            fontSize: 12.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authExtraTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(24),
+            fontSize: 24.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authExtraSubtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-            fontSize: screen.sp(13),
+            fontSize: 13.sp,
             height: 1.5,
           ),
         ),
-        SizedBox(height: screen.sp(18)),
+        SizedBox(height: 18.sp),
         AuthPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Website URL
               RegisterWebsiteUrl(form: widget.form),
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
 
               // Donation/bank account fields
               RegisterSectionLabel(strings.authDonationSection),
               AuthTextField(
                 controller: widget.form.organizationBankAccountNumber,
-                label: '${strings.authBankAccountNumber} (${strings.authOptional})',
+                label:
+                    '${strings.authBankAccountNumber} (${strings.authOptional})',
                 prefixIcon: Icons.account_balance_wallet_outlined,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 ltr: true,
                 validator: (value) {
                   final digits = normalizeBankAccountNumber(value ?? '');
-                  if (digits.isEmpty) return widget.form.organizationBankId == null
-                      ? null
-                      : strings.authBankAccountRequired;
+                  if (digits.isEmpty)
+                    return widget.form.organizationBankId == null
+                        ? null
+                        : strings.authBankAccountRequired;
                   return isValidBankAccountNumber(digits)
                       ? null
                       : strings.authBankAccountInvalid;
                 },
               ),
-              SizedBox(height: screen.sp(12)),
+              SizedBox(height: 12.sp),
 
               // Bank name (simplified - always shown)
               AuthDropdownField<String>(
-                key: ValueKey('bank-${widget.form.organizationBankId ?? 'none'}'),
+                key: ValueKey(
+                  'bank-${widget.form.organizationBankId ?? 'none'}',
+                ),
                 initialValue: widget.form.organizationBankId,
                 label: '${strings.authBankName} (${strings.authOptional})',
                 hint: strings.authBankName,
@@ -124,7 +129,8 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
                       child: Text(bank.label(strings.isArabic)),
                     ),
                 ],
-                onChanged: (value) => setState(() => widget.form.organizationBankId = value),
+                onChanged: (value) =>
+                    setState(() => widget.form.organizationBankId = value),
                 validator: (value) {
                   final digits = normalizeBankAccountNumber(
                     widget.form.organizationBankAccountNumber.text,
@@ -135,12 +141,14 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
                   return null;
                 },
               ),
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
               if (widget.state.errorCode != null) ...[
-                SizedBox(height: screen.sp(12)),
-                AuthErrorBanner(message: strings.authError(widget.state.errorCode)),
+                SizedBox(height: 12.sp),
+                AuthErrorBanner(
+                  message: strings.authError(widget.state.errorCode),
+                ),
               ],
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
               AuthPrimaryButton(
                 label: strings.authSubmit,
                 isLoading: widget.state.isSubmitting,
@@ -150,7 +158,7 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
             ],
           ),
         ),
-        SizedBox(height: screen.sp(16)),
+        SizedBox(height: 16.sp),
         RegisterLoginPrompt(onPressed: widget.onLogin),
       ],
     );

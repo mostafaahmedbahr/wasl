@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -54,8 +55,6 @@ class AuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return TextFormField(
       autovalidateMode: AutovalidateMode.onUserInteraction,
       controller: controller,
@@ -83,9 +82,7 @@ class AuthTextField extends StatelessWidget {
         context: context,
         label: label,
         hint: hint,
-        prefixIcon: prefixIcon == null
-            ? null
-            : Icon(prefixIcon, size: screen.scale(19)),
+        prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 19.r),
         suffixIcon: _buildSuffix(context),
       ),
     );
@@ -102,7 +99,7 @@ class AuthTextField extends StatelessWidget {
           obscureText
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          size: context.screen.scale(19),
+          size: 19.r,
         ),
       );
     }

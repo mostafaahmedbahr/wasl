@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// Light-theme decoration shared by the case form fields.
@@ -13,8 +13,6 @@ InputDecoration caseInputDecoration({
   String? helperText,
   bool isDense = false,
 }) {
-  final screen = context.screen;
-
   return InputDecoration(
     labelText: label,
     hintText: hint,
@@ -25,36 +23,30 @@ InputDecoration caseInputDecoration({
     isDense: isDense,
     filled: true,
     fillColor: AppColors.background,
-    contentPadding: EdgeInsets.symmetric(
-      horizontal: screen.scale(14),
-      vertical: screen.scale(14),
-    ),
+    contentPadding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 14.r),
     border: _border(AppColors.border),
     enabledBorder: _border(AppColors.border),
     focusedBorder: _border(AppColors.primary, width: 1.5),
     errorBorder: _border(AppColors.error),
     focusedErrorBorder: _border(AppColors.error, width: 1.5),
-    labelStyle: TextStyle(
-      color: AppColors.muted,
-      fontSize: screen.sp(13),
-    ),
+    labelStyle: TextStyle(color: AppColors.muted, fontSize: 13.sp),
     floatingLabelStyle: TextStyle(
       color: AppColors.primary,
-      fontSize: screen.sp(12.5),
+      fontSize: 12.5.sp,
       fontWeight: FontWeight.w700,
     ),
     hintStyle: TextStyle(
       color: AppColors.muted.withValues(alpha: 0.55),
-      fontSize: screen.sp(13),
+      fontSize: 13.sp,
     ),
     helperStyle: TextStyle(
       color: AppColors.muted,
-      fontSize: screen.sp(11),
+      fontSize: 11.sp,
       height: 1.4,
     ),
     errorStyle: TextStyle(
       color: AppColors.error,
-      fontSize: screen.sp(11),
+      fontSize: 11.sp,
       height: 1.35,
     ),
     errorMaxLines: 3,

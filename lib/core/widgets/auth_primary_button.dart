@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
 /// Gold primary action with an inline loading state.
@@ -20,28 +20,23 @@ class AuthPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return FilledButton(
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
-        minimumSize: Size.fromHeight(screen.scale(54)),
+        minimumSize: Size.fromHeight(54.r),
         backgroundColor: AppColors.accent,
         foregroundColor: AppColors.onAccent,
         disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.38),
         disabledForegroundColor: AppColors.onAccent.withValues(alpha: 0.7),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(screen.scale(16)),
+          borderRadius: BorderRadius.circular(16.r),
         ),
-        textStyle: TextStyle(
-          fontSize: screen.sp(15),
-          fontWeight: FontWeight.w700,
-        ),
+        textStyle: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700),
       ),
       child: isLoading
           ? SizedBox(
-              width: screen.scale(20),
-              height: screen.scale(20),
+              width: 20.r,
+              height: 20.r,
               child: const CircularProgressIndicator(
                 strokeWidth: 2.2,
                 color: AppColors.onAccent,
@@ -51,8 +46,8 @@ class AuthPrimaryButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: screen.scale(18)),
-                  SizedBox(width: screen.scale(8)),
+                  Icon(icon, size: 18.r),
+                  SizedBox(width: 8.r),
                 ],
                 Text(label),
               ],

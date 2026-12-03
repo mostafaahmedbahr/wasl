@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -14,7 +15,6 @@ class CaseHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final screen = context.screen;
     final stepNumber = step.index + 1;
     final stepTitle = switch (step) {
       CaseFormStep.basics => strings.addCaseStepBasics,
@@ -27,21 +27,14 @@ class CaseHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-        screen.scale(20),
-        screen.scale(12),
-        screen.scale(20),
-        screen.scale(18),
-      ),
+      padding: EdgeInsets.fromLTRB(20.r, 12.r, 20.r, 18.r),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
           colors: [Color(0xFF0C2A1D), AppColors.primary],
         ),
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(screen.scale(28)),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28.r)),
       ),
       child: SafeArea(
         bottom: false,
@@ -51,11 +44,11 @@ class CaseHeader extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: screen.scale(42),
-                  height: screen.scale(42),
+                  width: 42.r,
+                  height: 42.r,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(screen.scale(13)),
+                    borderRadius: BorderRadius.circular(13.r),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.14),
                     ),
@@ -63,10 +56,10 @@ class CaseHeader extends StatelessWidget {
                   child: Icon(
                     Icons.assignment_ind_outlined,
                     color: AppColors.accent,
-                    size: screen.scale(22),
+                    size: 22.r,
                   ),
                 ),
-                SizedBox(width: screen.scale(10)),
+                SizedBox(width: 10.r),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,19 +68,19 @@ class CaseHeader extends StatelessWidget {
                         strings.addCaseEyebrow,
                         style: TextStyle(
                           color: AppColors.accent,
-                          fontSize: screen.sp(10.5),
+                          fontSize: 10.5.sp,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.6,
                         ),
                       ),
-                      SizedBox(height: screen.scale(2)),
+                      SizedBox(height: 2.r),
                       Text(
                         strings.addCaseTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: AppColors.onSplash,
-                          fontSize: screen.sp(20),
+                          fontSize: 20.sp,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -95,13 +88,10 @@ class CaseHeader extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screen.scale(8),
-                    vertical: screen.scale(4),
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
                   decoration: BoxDecoration(
                     color: AppColors.accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(screen.scale(20)),
+                    borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
                       color: AppColors.accent.withValues(alpha: 0.35),
                     ),
@@ -111,15 +101,15 @@ class CaseHeader extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.auto_awesome_rounded,
-                        size: screen.scale(12),
+                        size: 12.r,
                         color: AppColors.accent,
                       ),
-                      SizedBox(width: screen.scale(4)),
+                      SizedBox(width: 4.r),
                       Text(
                         strings.addCaseAutoCode,
                         style: TextStyle(
                           color: AppColors.accent,
-                          fontSize: screen.sp(10),
+                          fontSize: 10.sp,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -128,47 +118,51 @@ class CaseHeader extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: screen.scale(16)),
+            SizedBox(height: 16.r),
             Row(
               children: [
-                for (var index = 0; index < AddCaseState.totalSteps; index++) ...[
-                  if (index > 0) SizedBox(width: screen.scale(4)),
+                for (
+                  var index = 0;
+                  index < AddCaseState.totalSteps;
+                  index++
+                ) ...[
+                  if (index > 0) SizedBox(width: 4.r),
                   Expanded(
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
-                      height: screen.scale(4),
+                      height: 4.r,
                       decoration: BoxDecoration(
                         color: index <= step.index
                             ? AppColors.accent
                             : Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(screen.scale(4)),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
                   ),
                 ],
               ],
             ),
-            SizedBox(height: screen.scale(9)),
+            SizedBox(height: 9.r),
             Row(
               children: [
                 Text(
                   strings.addCaseStepOf(stepNumber, AddCaseState.totalSteps),
                   style: TextStyle(
                     color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-                    fontSize: screen.sp(10.5),
+                    fontSize: 10.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(width: screen.scale(8)),
+                SizedBox(width: 8.r),
                 Container(
-                  width: screen.scale(3),
-                  height: screen.scale(3),
+                  width: 3.r,
+                  height: 3.r,
                   decoration: BoxDecoration(
                     color: AppColors.onSplashMuted.withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
                 ),
-                SizedBox(width: screen.scale(8)),
+                SizedBox(width: 8.r),
                 Expanded(
                   child: Text(
                     stepTitle,
@@ -176,7 +170,7 @@ class CaseHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.onSplash,
-                      fontSize: screen.sp(12),
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

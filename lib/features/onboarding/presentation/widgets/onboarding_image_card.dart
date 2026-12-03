@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Rounded illustration card with a gradient fade and a floating icon badge.
@@ -16,12 +16,11 @@ class OnboardingImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final radius = BorderRadius.circular(screen.scale(30));
+    final radius = BorderRadius.circular(30.r);
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: screen.scale(380)),
+        constraints: BoxConstraints(maxWidth: 380.r),
         child: AspectRatio(
           aspectRatio: 1.18,
           child: Container(
@@ -33,8 +32,8 @@ class OnboardingImageCard extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: AppColors.accent.withValues(alpha: 0.16),
-                  blurRadius: screen.scale(36),
-                  offset: Offset(0, screen.scale(14)),
+                  blurRadius: 36.r,
+                  offset: Offset(0, 14.r),
                 ),
               ],
             ),
@@ -50,7 +49,7 @@ class OnboardingImageCard extends StatelessWidget {
                       color: AppColors.splashMiddle,
                       child: Icon(
                         icon,
-                        size: screen.scale(64),
+                        size: 64.r,
                         color: AppColors.accent.withValues(alpha: 0.5),
                       ),
                     ),
@@ -71,7 +70,7 @@ class OnboardingImageCard extends StatelessWidget {
                   Align(
                     alignment: AlignmentDirectional.bottomStart,
                     child: Padding(
-                      padding: EdgeInsets.all(screen.scale(16)),
+                      padding: EdgeInsets.all(16.r),
                       child: _IconBadge(icon: icon),
                     ),
                   ),
@@ -92,8 +91,7 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-    final size = screen.scale(52);
+    final size = 52.r;
 
     return Container(
       width: size,
@@ -105,11 +103,11 @@ class _IconBadge extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: AppColors.accent.withValues(alpha: 0.3),
-            blurRadius: screen.scale(18),
+            blurRadius: 18.r,
           ),
         ],
       ),
-      child: Icon(icon, size: screen.scale(25), color: AppColors.accent),
+      child: Icon(icon, size: 25.r, color: AppColors.accent),
     );
   }
 }

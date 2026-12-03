@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,9 +12,8 @@ class SplashLoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final label = context.strings.splashLoading;
-    final width = screen.scale(196);
+    final width = 196.r;
     final fill = Curves.easeInOut.transform(progress.clamp(0.0, 1.0));
     final dots = '.' * ((progress * 4).floor() % 4);
 
@@ -22,12 +22,12 @@ class SplashLoadingIndicator extends StatelessWidget {
       child: Column(
         children: [
           _ProgressBar(width: width, fill: fill),
-          SizedBox(height: screen.sp(14)),
+          SizedBox(height: 14.sp),
           Text(
             '$label$dots',
             style: TextStyle(
               color: AppColors.onSplashMuted.withValues(alpha: 0.7),
-              fontSize: screen.sp(12),
+              fontSize: 12.sp,
               letterSpacing: 0.4,
             ),
           ),

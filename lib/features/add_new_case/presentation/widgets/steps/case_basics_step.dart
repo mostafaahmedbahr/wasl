@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -83,7 +84,7 @@ class CaseBasicsStep extends StatelessWidget {
                 return null;
               },
             ),
-            SizedBox(height: context.screen.scale(8)),
+            SizedBox(height: 8.r),
             CaseDuplicateBanner(
               status: state.duplicateStatus,
               duplicates: state.duplicates,
@@ -157,9 +158,8 @@ class CaseBasicsStep extends StatelessWidget {
               form.maritalStatus = value;
               onFormChanged();
             },
-            validator: (value) => value == null
-                ? strings.addCaseMaritalRequired
-                : null,
+            validator: (value) =>
+                value == null ? strings.addCaseMaritalRequired : null,
           ),
         ),
         CaseSubsectionTitle(strings.addCaseIdCardSection),

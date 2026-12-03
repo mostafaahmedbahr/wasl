@@ -4,20 +4,23 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
+import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/features/onboarding/presentation/views/onboarding_view.dart';
 
 Widget _app(Widget child) {
   return BlocProvider(
     create: (_) => LangCubit(),
-    child: MaterialApp(
-      locale: const Locale('ar'),
-      supportedLocales: AppStrings.supportedLocales,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: child,
+    child: AppScreenUtil.init(
+      child: MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppStrings.supportedLocales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: child,
+      ),
     ),
   );
 }

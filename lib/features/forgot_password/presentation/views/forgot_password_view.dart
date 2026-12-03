@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
@@ -23,8 +24,7 @@ class ForgotPasswordView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authRepository =
-        repository ?? sl<ResetPasswordRepository>();
+    final authRepository = repository ?? sl<ResetPasswordRepository>();
 
     return BlocProvider(
       create: (_) => ResetPasswordCubit(authRepository),
@@ -77,7 +77,7 @@ class _ForgotPasswordScreenState extends State<_ForgotPasswordScreen> {
           child: Column(
             children: [
               AuthTopBar(onBack: _backToLogin),
-              SizedBox(height: context.screen.sp(26)),
+              SizedBox(height: 26.sp),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 280),
                 child: state.isSent
@@ -101,14 +101,14 @@ class _ForgotPasswordScreenState extends State<_ForgotPasswordScreen> {
       key: const ValueKey('reset-form'),
       children: [
         const ResetPasswordHeader(),
-        SizedBox(height: context.screen.sp(22)),
+        SizedBox(height: 22.sp),
         ResetPasswordForm(
           formKey: _formKey,
           emailController: _email,
           state: state,
           onSubmit: _submit,
         ),
-        SizedBox(height: context.screen.sp(14)),
+        SizedBox(height: 14.sp),
         TextButton(
           onPressed: _backToLogin,
           style: TextButton.styleFrom(foregroundColor: AppColors.accent),

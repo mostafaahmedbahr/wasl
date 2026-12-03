@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
@@ -25,39 +26,38 @@ class AuthSignedInPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
       children: [
-        _SuccessBadge(size: screen.scale(84)),
-        SizedBox(height: screen.sp(20)),
+        _SuccessBadge(size: 84.r),
+        SizedBox(height: 20.sp),
         Text(
           strings.authSignedInTitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(25),
+            fontSize: 25.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(6)),
+        SizedBox(height: 6.sp),
         Text(
           strings.authWelcomeName(user.displayName),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.accent,
-            fontSize: screen.sp(15.5),
+            fontSize: 15.5.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
-        SizedBox(height: screen.sp(20)),
+        SizedBox(height: 20.sp),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(screen.scale(16)),
+          padding: EdgeInsets.all(16.r),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(screen.scale(20)),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
           ),
           child: Column(
@@ -67,13 +67,13 @@ class AuthSignedInPanel extends StatelessWidget {
                 value: user.email,
                 ltr: true,
               ),
-              SizedBox(height: screen.sp(10)),
+              SizedBox(height: 10.sp),
               _InfoRow(
                 label: strings.authAccountType,
                 value: user.isCharity ? strings.authCharity : strings.authDonor,
               ),
               if (user.governorate != null) ...[
-                SizedBox(height: screen.sp(10)),
+                SizedBox(height: 10.sp),
                 _InfoRow(
                   label: strings.authGovernorate,
                   value: RegistrationCatalog.governorateLabel(
@@ -86,13 +86,13 @@ class AuthSignedInPanel extends StatelessWidget {
           ),
         ),
         if (user.isCharityPending) ...[
-          SizedBox(height: screen.sp(14)),
+          SizedBox(height: 14.sp),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(screen.scale(14)),
+            padding: EdgeInsets.all(14.r),
             decoration: BoxDecoration(
               color: AppColors.accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(screen.scale(16)),
+              borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
                 color: AppColors.accent.withValues(alpha: 0.28),
               ),
@@ -104,26 +104,26 @@ class AuthSignedInPanel extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.hourglass_top_rounded,
-                      size: screen.scale(17),
+                      size: 17.r,
                       color: AppColors.accent,
                     ),
-                    SizedBox(width: screen.scale(7)),
+                    SizedBox(width: 7.r),
                     Text(
                       strings.authPendingTitle,
                       style: TextStyle(
                         color: AppColors.onSplash,
-                        fontSize: screen.sp(13.5),
+                        fontSize: 13.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: screen.sp(6)),
+                SizedBox(height: 6.sp),
                 Text(
                   strings.authPendingBody,
                   style: TextStyle(
                     color: AppColors.onSplashMuted.withValues(alpha: 0.82),
-                    fontSize: screen.sp(12.5),
+                    fontSize: 12.5.sp,
                     height: 1.5,
                   ),
                 ),
@@ -132,34 +132,31 @@ class AuthSignedInPanel extends StatelessWidget {
           ),
         ],
         if (errorCode != null) ...[
-          SizedBox(height: screen.sp(14)),
+          SizedBox(height: 14.sp),
           AuthErrorBanner(message: strings.authError(errorCode)),
         ],
-        SizedBox(height: screen.sp(22)),
+        SizedBox(height: 22.sp),
         OutlinedButton.icon(
           onPressed: isSigningOut ? null : onSignOut,
           style: OutlinedButton.styleFrom(
-            minimumSize: Size.fromHeight(screen.scale(52)),
+            minimumSize: Size.fromHeight(52.r),
             foregroundColor: AppColors.onSplash,
             side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screen.scale(16)),
+              borderRadius: BorderRadius.circular(16.r),
             ),
-            textStyle: TextStyle(
-              fontSize: screen.sp(14),
-              fontWeight: FontWeight.w600,
-            ),
+            textStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600),
           ),
           icon: isSigningOut
               ? SizedBox(
-                  width: screen.scale(16),
-                  height: screen.scale(16),
+                  width: 16.r,
+                  height: 16.r,
                   child: const CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColors.onSplash,
                   ),
                 )
-              : Icon(Icons.logout_rounded, size: screen.scale(18)),
+              : Icon(Icons.logout_rounded, size: 18.r),
           label: Text(strings.authSignOut),
         ),
       ],
@@ -176,18 +173,16 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: screen.scale(92),
+          width: 92.r,
           child: Text(
             label,
             style: TextStyle(
               color: AppColors.onSplashMuted.withValues(alpha: 0.72),
-              fontSize: screen.sp(12),
+              fontSize: 12.sp,
             ),
           ),
         ),
@@ -197,7 +192,7 @@ class _InfoRow extends StatelessWidget {
             textDirection: ltr ? TextDirection.ltr : null,
             style: TextStyle(
               color: AppColors.onSplash,
-              fontSize: screen.sp(13),
+              fontSize: 13.sp,
               fontWeight: FontWeight.w600,
               height: 1.4,
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
@@ -131,7 +132,6 @@ class _InterestsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final strings = context.strings;
@@ -142,10 +142,7 @@ class _InterestsRow extends StatelessWidget {
         .toList(growable: false);
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: screen.scale(14),
-        vertical: screen.scale(13),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 13.r),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -153,32 +150,32 @@ class _InterestsRow extends StatelessWidget {
             strings.profileInterests,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              fontSize: screen.sp(12),
+              fontSize: 12.sp,
             ),
           ),
-          SizedBox(height: screen.scale(8)),
+          SizedBox(height: 8.r),
           if (labels.isEmpty)
             Text(
               strings.profileNoInterests,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                fontSize: screen.sp(12.5),
+                fontSize: 12.5.sp,
               ),
             )
           else
             Wrap(
-              spacing: screen.scale(7),
-              runSpacing: screen.scale(7),
+              spacing: 7.r,
+              runSpacing: 7.r,
               children: [
                 for (final label in labels)
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: screen.scale(10),
-                      vertical: screen.scale(5),
+                      horizontal: 10.r,
+                      vertical: 5.r,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.primary.withValues(alpha: 0.09),
-                      borderRadius: BorderRadius.circular(screen.scale(30)),
+                      borderRadius: BorderRadius.circular(30.r),
                       border: Border.all(
                         color: colorScheme.primary.withValues(alpha: 0.18),
                       ),
@@ -187,7 +184,7 @@ class _InterestsRow extends StatelessWidget {
                       label,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.primary,
-                        fontSize: screen.sp(11.5),
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

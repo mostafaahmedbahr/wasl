@@ -10,11 +10,9 @@ import 'package:wasl/features/add_new_case/presentation/states/add_case_state.da
 
 /// Owns the six-stage add-case flow, duplicate lookup and submission.
 class AddCaseCubit extends Cubit<AddCaseState> {
-  AddCaseCubit(
-    this._repository, {
-    ImageUploader? imageUploader,
-  }) : _imageUploader = imageUploader ?? const CloudinaryService(),
-       super(const AddCaseState());
+  AddCaseCubit(this._repository, {ImageUploader? imageUploader})
+    : _imageUploader = imageUploader ?? const CloudinaryService(),
+      super(const AddCaseState());
 
   final AddNewCaseRepository _repository;
   final ImageUploader _imageUploader;

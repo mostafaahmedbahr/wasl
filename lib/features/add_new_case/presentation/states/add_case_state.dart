@@ -41,8 +41,7 @@ class AddCaseState {
   bool get isReviewStep => step == CaseFormStep.review;
   int get stepNumber => step.index + 1;
 
-  bool get isCheckingDuplicates =>
-      duplicateStatus == DuplicateStatus.checking;
+  bool get isCheckingDuplicates => duplicateStatus == DuplicateStatus.checking;
   bool get hasDuplicates => duplicateStatus == DuplicateStatus.found;
   bool get hasClearDuplicates => duplicateStatus == DuplicateStatus.clear;
 

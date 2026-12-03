@@ -31,17 +31,17 @@ extension AccountNavX on AccountType {
   /// order here is the order the bottom nav bar renders in.
   List<BottomNavItem> get navItems => switch (this) {
     AccountType.donor => const [
-        BottomNavItem.home,
-        BottomNavItem.cases,
-        BottomNavItem.donations,
-        BottomNavItem.more,
-      ],
+      BottomNavItem.home,
+      BottomNavItem.cases,
+      BottomNavItem.donations,
+      BottomNavItem.more,
+    ],
     AccountType.charityOrg => const [
-        BottomNavItem.dashboard,
-        BottomNavItem.cases,
-        BottomNavItem.addNewCase,
-        BottomNavItem.reports,
-        BottomNavItem.more,
-      ],
+      BottomNavItem.dashboard,
+      BottomNavItem.cases,
+      BottomNavItem.addNewCase,
+      BottomNavItem.reports,
+      BottomNavItem.more,
+    ],
   };
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Read-only label/value row used inside [SectionCard].
 class SettingsInfoRow extends StatelessWidget {
@@ -19,20 +18,16 @@ class SettingsInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: screen.scale(14),
-        vertical: screen.scale(13),
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 13.r),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _TileIcon(icon: icon),
-          SizedBox(width: screen.scale(12)),
+          SizedBox(width: 12.r),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,16 +36,16 @@ class SettingsInfoRow extends StatelessWidget {
                   label,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    fontSize: screen.sp(12),
+                    fontSize: 12.sp,
                   ),
                 ),
-                SizedBox(height: screen.scale(2)),
+                SizedBox(height: 2.r),
                 Text(
                   value,
                   textDirection: ltr ? TextDirection.ltr : null,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    fontSize: screen.sp(13.5),
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                     height: 1.35,
                   ),
@@ -83,21 +78,17 @@ class SettingsActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: screen.scale(14),
-          vertical: screen.scale(13),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 13.r),
         child: Row(
           children: [
             _TileIcon(icon: icon),
-            SizedBox(width: screen.scale(12)),
+            SizedBox(width: 12.r),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,17 +97,17 @@ class SettingsActionTile extends StatelessWidget {
                     title,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
-                      fontSize: screen.sp(13.5),
+                      fontSize: 13.5.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (subtitle != null) ...[
-                    SizedBox(height: screen.scale(2)),
+                    SizedBox(height: 2.r),
                     Text(
                       subtitle!,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: screen.sp(12),
+                        fontSize: 12.sp,
                         height: 1.35,
                       ),
                     ),
@@ -131,7 +122,7 @@ class SettingsActionTile extends StatelessWidget {
                 Directionality.of(context) == TextDirection.rtl
                     ? Icons.chevron_left_rounded
                     : Icons.chevron_right_rounded,
-                size: screen.scale(20),
+                size: 20.r,
                 color: colorScheme.onSurfaceVariant,
               ),
           ],
@@ -160,20 +151,16 @@ class SettingsSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return MergeSemantics(
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: screen.scale(14),
-          vertical: screen.scale(9),
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 9.r),
         child: Row(
           children: [
             _TileIcon(icon: icon),
-            SizedBox(width: screen.scale(12)),
+            SizedBox(width: 12.r),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,17 +169,17 @@ class SettingsSwitchTile extends StatelessWidget {
                     title,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurface,
-                      fontSize: screen.sp(13.5),
+                      fontSize: 13.5.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   if (subtitle != null) ...[
-                    SizedBox(height: screen.scale(2)),
+                    SizedBox(height: 2.r),
                     Text(
                       subtitle!,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
-                        fontSize: screen.sp(12),
+                        fontSize: 12.sp,
                         height: 1.35,
                       ),
                     ),
@@ -200,7 +187,7 @@ class SettingsSwitchTile extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(width: screen.scale(8)),
+            SizedBox(width: 8.r),
             Switch.adaptive(
               value: value,
               onChanged: onChanged,
@@ -221,16 +208,15 @@ class SettingsErrorNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(screen.scale(12)),
+      padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(screen.scale(14)),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: colorScheme.error.withValues(alpha: 0.35)),
       ),
       child: Row(
@@ -238,16 +224,16 @@ class SettingsErrorNotice extends StatelessWidget {
         children: [
           Icon(
             Icons.error_outline_rounded,
-            size: screen.scale(18),
+            size: 18.r,
             color: colorScheme.onErrorContainer,
           ),
-          SizedBox(width: screen.scale(8)),
+          SizedBox(width: 8.r),
           Expanded(
             child: Text(
               message,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onErrorContainer,
-                fontSize: screen.sp(12.5),
+                fontSize: 12.5.sp,
                 height: 1.45,
               ),
             ),
@@ -265,18 +251,17 @@ class _TileIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      width: screen.scale(34),
-      height: screen.scale(34),
+      width: 34.r,
+      height: 34.r,
       decoration: BoxDecoration(
         color: colorScheme.primary.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(screen.scale(11)),
+        borderRadius: BorderRadius.circular(11.r),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: screen.scale(18), color: colorScheme.primary),
+      child: Icon(icon, size: 18.r, color: colorScheme.primary),
     );
   }
 }

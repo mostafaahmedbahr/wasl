@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
@@ -26,7 +27,6 @@ class RegisterTypeStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
     final strings = context.strings;
 
     return Column(
@@ -37,21 +37,21 @@ class RegisterTypeStep extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplash,
-            fontSize: screen.sp(25),
+            fontSize: 25.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: screen.sp(8)),
+        SizedBox(height: 8.sp),
         Text(
           strings.authRegisterSubtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.onSplashMuted.withValues(alpha: 0.8),
-            fontSize: screen.sp(13.5),
+            fontSize: 13.5.sp,
             height: 1.55,
           ),
         ),
-        SizedBox(height: screen.sp(20)),
+        SizedBox(height: 20.sp),
         AuthPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,20 +60,20 @@ class RegisterTypeStep extends StatelessWidget {
                 strings.authChooseTypeTitle,
                 style: TextStyle(
                   color: AppColors.onSplash,
-                  fontSize: screen.sp(16),
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: screen.sp(5)),
+              SizedBox(height: 5.sp),
               Text(
                 strings.authChooseTypeSubtitle,
                 style: TextStyle(
                   color: AppColors.onSplashMuted.withValues(alpha: 0.78),
-                  fontSize: screen.sp(12.5),
+                  fontSize: 12.5.sp,
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: screen.sp(16)),
+              SizedBox(height: 16.sp),
               AuthAccountTypeCard(
                 title: strings.authDonor,
                 hint: strings.authDonorHint,
@@ -81,7 +81,7 @@ class RegisterTypeStep extends StatelessWidget {
                 selected: selected == AccountType.donor,
                 onTap: () => onSelect(AccountType.donor),
               ),
-              SizedBox(height: screen.sp(10)),
+              SizedBox(height: 10.sp),
               AuthAccountTypeCard(
                 title: strings.authCharity,
                 hint: strings.authCharityHint,
@@ -89,7 +89,7 @@ class RegisterTypeStep extends StatelessWidget {
                 selected: selected == AccountType.charityOrg,
                 onTap: () => onSelect(AccountType.charityOrg),
               ),
-              SizedBox(height: screen.sp(18)),
+              SizedBox(height: 18.sp),
               AuthPrimaryButton(
                 label: strings.authContinue,
                 icon: Icons.arrow_forward_rounded,
@@ -98,7 +98,7 @@ class RegisterTypeStep extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: screen.sp(16)),
+        SizedBox(height: 16.sp),
         RegisterLoginPrompt(onPressed: onLogin),
       ],
     );

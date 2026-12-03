@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Gold rule and `01 / 03` step marker.
@@ -16,18 +16,16 @@ class OnboardingStepLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screen = context.screen;
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: screen.scale(22), height: 1, color: AppColors.accent),
-        SizedBox(width: screen.sp(10)),
+        Container(width: 22.r, height: 1, color: AppColors.accent),
+        SizedBox(width: 10.sp),
         Text(
           '${_twoDigits(step)} / ${_twoDigits(total)}',
           style: TextStyle(
             color: AppColors.accent.withValues(alpha: 0.9),
-            fontSize: screen.sp(11),
+            fontSize: 11.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 2,
           ),
