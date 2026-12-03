@@ -187,7 +187,11 @@ class _MemberCard extends StatelessWidget {
     final screen = context.screen;
     final isArabic = strings.isArabic;
 
-    return Container(
+    // Wrap in Material to fix ListTile background/ink splash visibility
+    // when ListTile descendants are added inside this card
+    return Material(
+      color: Colors.transparent,
+      child: Container(
       margin: EdgeInsets.only(top: screen.scale(10)),
       padding: EdgeInsets.all(screen.scale(12)),
       decoration: BoxDecoration(
@@ -330,6 +334,6 @@ class _MemberCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+      ));
   }
 }
