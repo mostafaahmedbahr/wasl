@@ -11,6 +11,7 @@ import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/cubit/add_case_cubit.dart';
+import 'package:wasl/features/add_new_case/presentation/cubit/add_case_form_cubit.dart';
 import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_bottom_bar.dart';
@@ -45,57 +46,47 @@ class AddNewCaseView extends StatelessWidget {
   Widget build(BuildContext context) {
     final caseRepository = repository ?? sl<AddNewCaseRepository>();
 
-    return BlocProvider(
-      create: (_) => AddCaseCubit(
-        caseRepository,
-        imageUploader: imageUploader ?? sl<ImageUploader>(),
-      ),
-      child: _AddCaseScreen(user: user),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => AddCaseCubit(
+            caseRepository,
+            imageUploader: imageUploader ?? sl<ImageUploader>(),
+          ),
+        ),
+        BlocProvider(
+          create: (_) => AddCaseFormCubit(employeeName: user.displayName),
+        ),
+      ],
+      child: const _AddCaseScreen(),
     );
   }
 }
 
 class _AddCaseScreen extends StatefulWidget {
-  const _AddCaseScreen({required this.user});
-
-  final AppUser user;
+  const _AddCaseScreen();
 
   @override
   State<_AddCaseScreen> createState() => _AddCaseScreenState();
 }
 
+/// Stateful only to own the [ImagePicker] and the [Form] key; every UI
+/// change flows through [AddCaseFormCubit] / [AddCaseCubit].
 class _AddCaseScreenState extends State<_AddCaseScreen> {
   final ImagePicker _picker = ImagePicker();
-  late final AddCaseFormData _form;
-  GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  bool _isPickingImage = false;
+  final Map<int, GlobalKey<FormState>> _formKeys = {};
 
-  @override
-  void initState() {
-    super.initState();
-    _form = AddCaseFormData(employeeName: widget.user.displayName);
-  }
+  AddCaseFormCubit get _formCubit => context.read<AddCaseFormCubit>();
+  AddCaseFormData get _form => _formCubit.form;
 
-  @override
-  void dispose() {
-    _form.dispose();
-    super.dispose();
-  }
-
-  void _onFormChanged() {
-    if (!mounted) return;
-    setState(() {});
-  }
+  GlobalKey<FormState> get _formKey => _formKeys.putIfAbsent(
+    _formCubit.state.generation,
+    GlobalKey<FormState>.new,
+  );
 
   void _onNationalIdChanged(String value) {
-    _form.updateNationalId(value);
-    setState(() {});
+    _formCubit.updateNationalId(value);
     context.read<AddCaseCubit>().checkDuplicates(value);
-  }
-
-  void _onDateOfBirthChanged(DateTime? value) {
-    _form.setDateOfBirth(value);
-    setState(() {});
   }
 
   void _retryDuplicates() {
@@ -103,7 +94,7 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
   }
 
   Future<void> _pickImage(CaseImageSlot slot) async {
-    if (_isPickingImage) return;
+    if (_formCubit.state.isPickingImage) return;
 
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -139,18 +130,15 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
     );
 
     if (source == null || !mounted) return;
+    if (!_formCubit.startPickingImage()) return;
 
-    setState(() => _isPickingImage = true);
     try {
       final file = await _picker.pickImage(
         source: source,
         imageQuality: 82,
         maxWidth: 1800,
       );
-      if (file != null && mounted) {
-        _form.setImage(slot, file);
-        setState(() {});
-      }
+      if (file != null && mounted) _formCubit.setImage(slot, file);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -158,14 +146,11 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _isPickingImage = false);
+      if (mounted) _formCubit.finishPickingImage();
     }
   }
 
-  void _removeImage(CaseImageSlot slot) {
-    _form.setImage(slot, null);
-    setState(() {});
-  }
+  void _removeImage(CaseImageSlot slot) => _formCubit.setImage(slot, null);
 
   void _goNext() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -185,10 +170,9 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
   }
 
   void _reset() {
-    _form.reset();
-    _formKey = GlobalKey<FormState>();
+    _formKeys.clear();
+    _formCubit.reset();
     context.read<AddCaseCubit>().reset();
-    setState(() {});
   }
 
   @override
@@ -205,6 +189,8 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
       },
       child: BlocBuilder<AddCaseCubit, AddCaseState>(
         builder: (context, state) {
+          // Rebuild on every form mutation as well as on flow changes.
+          context.watch<AddCaseFormCubit>();
           if (state.isSuccess) {
             return CaseSuccessPanel(
               createdCase: state.createdCase!,
@@ -272,32 +258,32 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
       CaseFormStep.basics => CaseBasicsStep(
         form: _form,
         state: state,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
         onNationalIdChanged: _onNationalIdChanged,
-        onDateOfBirthChanged: _onDateOfBirthChanged,
+        onDateOfBirthChanged: _formCubit.setDateOfBirth,
         onPickImage: _pickImage,
         onRemoveImage: _removeImage,
         onRetryDuplicates: _retryDuplicates,
       ),
       CaseFormStep.address => CaseAddressStep(
         form: _form,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
       ),
       CaseFormStep.family => CaseFamilyStep(
         form: _form,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
       ),
       CaseFormStep.assessment => CaseAssessmentStep(
         form: _form,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
       ),
       CaseFormStep.needs => CaseNeedsStep(
         form: _form,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
       ),
       CaseFormStep.review => CaseReviewStep(
         form: _form,
-        onFormChanged: _onFormChanged,
+        onFormChanged: _formCubit.changed,
         onEditStep: context.read<AddCaseCubit>().goToStep,
         onPickImage: _pickImage,
         onRemoveImage: _removeImage,

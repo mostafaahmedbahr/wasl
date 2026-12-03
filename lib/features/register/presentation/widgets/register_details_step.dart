@@ -7,7 +7,9 @@ import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/auth_error_banner.dart';
+import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
+import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
 import 'package:wasl/features/register/presentation/states/register_state.dart';
 import 'package:wasl/features/register/presentation/widgets/register_donor_fields.dart';
@@ -22,7 +24,7 @@ import '../../../../core/widgets/auth_text_field.dart';
 /// Third sign-up step: organization details (logo, name, email, address) for
 /// charity organizers, or personal donation details (date of birth, gender,
 /// interests, terms) for individual donors (REG-3, REG-6).
-class RegisterDetailsStep extends StatefulWidget {
+class RegisterDetailsStep extends StatelessWidget {
   const RegisterDetailsStep({
     required this.form,
     required this.state,
@@ -40,42 +42,21 @@ class RegisterDetailsStep extends StatefulWidget {
   final VoidCallback onChangeType;
   final VoidCallback onLogin;
 
-  @override
-  State<RegisterDetailsStep> createState() => _RegisterDetailsStepState();
-}
-
-class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
-  RegisterFormData get _form => widget.form;
-
-  Future<void> _pickLogo() async {
+  Future<void> _pickLogo(BuildContext context) async {
     final cubit = context.read<RegisterCubit>();
     if (cubit.state.isUploadingImage) return;
 
-    final picker = ImagePicker();
-    final file = await picker.pickImage(
+    final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       imageQuality: 85,
     );
-    if (file == null || !mounted) return;
-
+    if (file == null) return;
     await cubit.uploadOrganizationLogo(file);
-    if (!mounted) return;
-    final state = cubit.state;
-    if (state.errorCode == null && state.organizationLogoUrl != null) {
-      // Logo uploaded successfully
-    }
-  }
-
-  bool looksLikeEmail(String email) {
-    return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    // Charity organizers collect organization data (logo + registry details);
-    // individual donors collect their own personal data instead.
-    final bool isCharity = widget.state.isCharity;
 
     return Column(
       key: const ValueKey('register-details'),
@@ -116,31 +97,32 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.state.isCharity) ...[
+              if (state.isCharity) ...[
                 // Organization Logo
                 RegisterOrganizationLogo(
-                  url: widget.state.organizationLogoUrl,
-                  isUploading: widget.state.isUploadingImage,
-                  onPick: _pickLogo,
+                  url: state.organizationLogoUrl,
+                  isUploading: state.isUploadingImage,
+                  onPick: () => _pickLogo(context),
                 ),
                 SizedBox(height: 16.sp),
                 RegisterSectionLabel(strings.authCharitySection),
                 AuthTextField(
-                  controller: _form.organizationNameAr,
+                  controller: form.organizationNameAr,
                   label: strings.authOrgNameAr,
                   hint: strings.authOrgNameArHint,
                   prefixIcon: Icons.apartment_rounded,
                   textInputAction: TextInputAction.next,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
-                    if ((value ?? '').trim().isEmpty)
+                    if ((value ?? '').trim().isEmpty) {
                       return strings.authOrgNameRequired;
+                    }
                     return null;
                   },
                 ),
                 SizedBox(height: 12.sp),
                 AuthTextField(
-                  controller: _form.organizationNameEn,
+                  controller: form.organizationNameEn,
                   label: '${strings.authOrgNameEn} (${strings.authOptional})',
                   prefixIcon: Icons.translate_rounded,
                   ltr: true,
@@ -148,7 +130,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                 ),
                 SizedBox(height: 12.sp),
                 AuthTextField(
-                  controller: _form.email,
+                  controller: form.email,
                   label: strings.authEmail,
                   hint: strings.authEmailHint,
                   prefixIcon: Icons.alternate_email_rounded,
@@ -165,7 +147,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                 ),
                 SizedBox(height: 12.sp),
                 AuthTextField(
-                  controller: _form.organizationAddress,
+                  controller: form.organizationAddress,
                   label: strings.authOrgAddress,
                   hint: strings.authOrgAddressHint,
                   prefixIcon: Icons.place_outlined,
@@ -180,34 +162,34 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
                   },
                 ),
               ],
-              if (!widget.state.isCharity) ...[
-                RegisterDonorFields(form: _form),
+              if (!state.isCharity) ...[
+                RegisterDonorFields(form: form),
                 RegisterTermsField(
-                  initialValue: _form.termsAccepted,
-                  onChanged: (value) =>
-                      setState(() => _form.termsAccepted = value),
+                  initialValue: context
+                      .read<RegisterFormCubit>()
+                      .state
+                      .termsAccepted,
+                  onChanged: context.read<RegisterFormCubit>().setTermsAccepted,
                 ),
               ],
 
-              if (widget.state.errorCode != null) ...[
+              if (state.errorCode != null) ...[
                 SizedBox(height: 12.sp),
-                AuthErrorBanner(
-                  message: strings.authError(widget.state.errorCode),
-                ),
+                AuthErrorBanner(message: strings.authError(state.errorCode)),
               ],
               SizedBox(height: 16.sp),
-              if (widget.state.isCharity) ...[
+              if (state.isCharity) ...[
                 AuthPrimaryButton(
                   label: strings.authContinue,
                   icon: Icons.arrow_forward_rounded,
-                  onPressed: widget.onContinue,
+                  onPressed: onContinue,
                 ),
               ],
-              if (!widget.state.isCharity) ...[
+              if (!state.isCharity) ...[
                 AuthPrimaryButton(
                   label: strings.authSubmit,
-                  isLoading: widget.state.isSubmitting,
-                  onPressed: widget.onSubmit,
+                  isLoading: state.isSubmitting,
+                  onPressed: onSubmit,
                   icon: Icons.person_add_alt_1_rounded,
                 ),
               ],
@@ -215,7 +197,7 @@ class _RegisterDetailsStepState extends State<RegisterDetailsStep> {
           ),
         ),
         SizedBox(height: 16.sp),
-        RegisterLoginPrompt(onPressed: widget.onLogin),
+        RegisterLoginPrompt(onPressed: onLogin),
       ],
     );
   }

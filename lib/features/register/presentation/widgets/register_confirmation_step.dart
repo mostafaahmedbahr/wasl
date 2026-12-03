@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
@@ -15,11 +16,12 @@ import '../../../../core/widgets/auth_error_banner.dart';
 import '../../../../core/widgets/auth_panel.dart';
 import '../../../../core/widgets/auth_primary_button.dart';
 import '../../../../core/widgets/auth_text_field.dart';
+import '../cubit/register_form_cubit.dart';
 import '../models/register_form_data.dart';
 import '../states/register_state.dart';
 
 /// Fourth sign-up step: website and donation details (REG-4).
-class RegisterConfirmationStep extends StatefulWidget {
+class RegisterConfirmationStep extends StatelessWidget {
   const RegisterConfirmationStep({
     required this.form,
     required this.state,
@@ -38,14 +40,10 @@ class RegisterConfirmationStep extends StatefulWidget {
   final VoidCallback onLogin;
 
   @override
-  State<RegisterConfirmationStep> createState() =>
-      _RegisterConfirmationStepState();
-}
-
-class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
-  @override
   Widget build(BuildContext context) {
     final strings = context.strings;
+    final formCubit = context.read<RegisterFormCubit>();
+    final bankId = context.watch<RegisterFormCubit>().state.bankId;
 
     return Column(
       key: const ValueKey('register-confirmation'),
@@ -87,13 +85,13 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Website URL
-              RegisterWebsiteUrl(form: widget.form),
+              RegisterWebsiteUrl(form: form),
               SizedBox(height: 16.sp),
 
               // Donation/bank account fields
               RegisterSectionLabel(strings.authDonationSection),
               AuthTextField(
-                controller: widget.form.organizationBankAccountNumber,
+                controller: form.organizationBankAccountNumber,
                 label:
                     '${strings.authBankAccountNumber} (${strings.authOptional})',
                 prefixIcon: Icons.account_balance_wallet_outlined,
@@ -102,10 +100,11 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
                 ltr: true,
                 validator: (value) {
                   final digits = normalizeBankAccountNumber(value ?? '');
-                  if (digits.isEmpty)
-                    return widget.form.organizationBankId == null
+                  if (digits.isEmpty) {
+                    return formCubit.state.bankId == null
                         ? null
                         : strings.authBankAccountRequired;
+                  }
                   return isValidBankAccountNumber(digits)
                       ? null
                       : strings.authBankAccountInvalid;
@@ -115,10 +114,8 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
 
               // Bank name (simplified - always shown)
               AuthDropdownField<String>(
-                key: ValueKey(
-                  'bank-${widget.form.organizationBankId ?? 'none'}',
-                ),
-                initialValue: widget.form.organizationBankId,
+                key: ValueKey('bank-${bankId ?? 'none'}'),
+                initialValue: bankId,
                 label: '${strings.authBankName} (${strings.authOptional})',
                 hint: strings.authBankName,
                 prefixIcon: Icons.account_balance_outlined,
@@ -129,11 +126,10 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
                       child: Text(bank.label(strings.isArabic)),
                     ),
                 ],
-                onChanged: (value) =>
-                    setState(() => widget.form.organizationBankId = value),
+                onChanged: formCubit.selectBank,
                 validator: (value) {
                   final digits = normalizeBankAccountNumber(
-                    widget.form.organizationBankAccountNumber.text,
+                    form.organizationBankAccountNumber.text,
                   );
                   if (value == null && digits.isNotEmpty) {
                     return strings.authBankRequired;
@@ -142,24 +138,22 @@ class _RegisterConfirmationStepState extends State<RegisterConfirmationStep> {
                 },
               ),
               SizedBox(height: 16.sp),
-              if (widget.state.errorCode != null) ...[
+              if (state.errorCode != null) ...[
                 SizedBox(height: 12.sp),
-                AuthErrorBanner(
-                  message: strings.authError(widget.state.errorCode),
-                ),
+                AuthErrorBanner(message: strings.authError(state.errorCode)),
               ],
               SizedBox(height: 16.sp),
               AuthPrimaryButton(
                 label: strings.authSubmit,
-                isLoading: widget.state.isSubmitting,
-                onPressed: widget.onSubmit,
+                isLoading: state.isSubmitting,
+                onPressed: onSubmit,
                 icon: Icons.person_add_alt_1_rounded,
               ),
             ],
           ),
         ),
         SizedBox(height: 16.sp),
-        RegisterLoginPrompt(onPressed: widget.onLogin),
+        RegisterLoginPrompt(onPressed: onLogin),
       ],
     );
   }

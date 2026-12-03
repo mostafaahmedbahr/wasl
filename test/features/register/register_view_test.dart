@@ -27,8 +27,8 @@ Future<void> _fillAccount(WidgetTester tester) async {
   await tester.tap(find.text('مدينة نصر').last);
   await tester.pumpAndSettle();
 
-  await tester.enterText(find.byType(TextFormField).at(3), 'secret1');
-  await tester.enterText(find.byType(TextFormField).at(4), 'secret1');
+  await tester.enterText(find.byType(TextFormField).at(3), 'Secret1!x');
+  await tester.enterText(find.byType(TextFormField).at(4), 'Secret1!x');
 }
 
 Future<void> _continue(WidgetTester tester) async {
@@ -76,26 +76,23 @@ void main() {
     await _fillAccount(tester);
     await _continue(tester);
 
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'جمعية الخير');
-    await tester.enterText(fields.at(1), 'Al Khair Charity');
-    await tester.enterText(fields.at(2), 'charity@example.com');
-    await tester.enterText(fields.at(3), 'شارع النيل، القاهرة');
-    await tester.enterText(fields.at(4), 'https://alkhair.org');
-    await tester.enterText(fields.at(5), '1234 5678');
+    // Step 3: organization details.
+    final details = find.byType(TextFormField);
+    await tester.enterText(details.at(0), 'جمعية الخير');
+    await tester.enterText(details.at(1), 'Al Khair Charity');
+    await tester.enterText(details.at(2), 'charity@example.com');
+    await tester.enterText(details.at(3), 'شارع النيل، القاهرة');
+    await _continue(tester);
+
+    // Step 4: website and donation details.
+    final confirmation = find.byType(TextFormField);
+    await tester.enterText(confirmation.at(0), 'https://alkhair.org');
+    await tester.enterText(confirmation.at(1), '1234 5678');
 
     await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('البنك الأهلي المصري').last);
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.byType(SwitchListTile));
-    await tester.tap(find.byType(SwitchListTile));
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.byType(Checkbox));
-    await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('إنشاء الحساب'));
@@ -114,7 +111,7 @@ void main() {
     expect(repository.lastDraft?.organizationBankId, 'national');
     expect(repository.lastDraft?.organizationBankName, 'البنك الأهلي المصري');
     expect(repository.lastDraft?.organizationBankAccountNumber, '12345678');
-    expect(repository.lastDraft?.organizationIsActive, isFalse);
+    expect(repository.lastDraft?.organizationIsActive, isTrue);
   });
 
   testWidgets('validates the account step before advancing', (tester) async {

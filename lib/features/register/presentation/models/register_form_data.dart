@@ -4,11 +4,13 @@ import 'package:wasl/core/auth/data/auth_validators.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/auth/data/registration_catalog.dart';
 import 'package:wasl/features/register/data/models/registration_draft.dart';
+import 'package:wasl/features/register/presentation/states/register_form_state.dart';
 
-/// Controllers and selections for the sign-up form.
+/// Text controllers for the sign-up form.
 ///
-/// Kept in the screen state so values survive moving between the type and
-/// details steps. It is presentation-only and never persisted directly.
+/// Kept in the screen state so values survive moving between steps. Choices
+/// (dropdowns, chips, switches) live in `RegisterFormCubit`; [toDraft] merges
+/// both. It is presentation-only and never persisted directly.
 class RegisterFormData {
   final TextEditingController displayName = TextEditingController();
   final TextEditingController email = TextEditingController();
@@ -25,23 +27,9 @@ class RegisterFormData {
   final TextEditingController organizationBankAccountNumber =
       TextEditingController();
 
-  String? governorate;
-  String? area;
-  DateTime? dateOfBirth;
-  Gender? gender;
-  String? organizationBankId;
-  double? organizationLatitude;
-  double? organizationLongitude;
-  bool organizationIsActive = true;
-  final Set<String> interests = <String>{};
-  bool showNameInDonations = true;
-  bool termsAccepted = false;
-
-  bool get hasLocation =>
-      organizationLatitude != null && organizationLongitude != null;
-
   RegistrationDraft toDraft(
-    AccountType type, {
+    AccountType type,
+    RegisterFormState selections, {
     bool isArabic = true,
     String? organizationLogoUrl,
     String? organizationLogoPublicId,
@@ -55,15 +43,15 @@ class RegisterFormData {
       password: password.text,
       confirmPassword: confirmPassword.text,
       phone: phone.text,
-      governorate: governorate ?? '',
-      area: area ?? '',
-      termsAccepted: termsAccepted,
-      dateOfBirth: isDonor ? dateOfBirth : null,
-      gender: isDonor ? gender : null,
+      governorate: selections.governorate ?? '',
+      area: selections.area ?? '',
+      termsAccepted: selections.termsAccepted,
+      dateOfBirth: isDonor ? selections.dateOfBirth : null,
+      gender: isDonor ? selections.gender : null,
       donorInterests: isDonor
-          ? interests.toList(growable: false)
+          ? selections.interests.toList(growable: false)
           : const <String>[],
-      showNameInDonations: showNameInDonations,
+      showNameInDonations: selections.showNameInDonations,
       organizationNameAr: isDonor ? null : organizationNameAr.text,
       organizationNameEn: isDonor ? null : organizationNameEn.text,
       organizationContactEmail: isDonor ? null : organizationContactEmail.text,
@@ -71,16 +59,16 @@ class RegisterFormData {
       organizationLogoUrl: isDonor ? null : organizationLogoUrl,
       organizationLogoPublicId: isDonor ? null : organizationLogoPublicId,
       organizationWebsiteUrl: isDonor ? null : organizationWebsiteUrl.text,
-      organizationBankId: isDonor ? null : organizationBankId,
+      organizationBankId: isDonor ? null : selections.bankId,
       organizationBankName: isDonor
           ? null
-          : RegistrationCatalog.bankLabel(organizationBankId, isArabic),
+          : RegistrationCatalog.bankLabel(selections.bankId, isArabic),
       organizationBankAccountNumber: isDonor
           ? null
           : normalizeBankAccountNumber(organizationBankAccountNumber.text),
-      organizationLatitude: isDonor ? null : organizationLatitude,
-      organizationLongitude: isDonor ? null : organizationLongitude,
-      organizationIsActive: organizationIsActive,
+      organizationLatitude: isDonor ? null : selections.latitude,
+      organizationLongitude: isDonor ? null : selections.longitude,
+      organizationIsActive: selections.isActive,
     );
   }
 
@@ -102,17 +90,6 @@ class RegisterFormData {
     organizationAddress.clear();
     organizationWebsiteUrl.clear();
     organizationBankAccountNumber.clear();
-    governorate = null;
-    area = null;
-    dateOfBirth = null;
-    gender = null;
-    organizationBankId = null;
-    organizationLatitude = null;
-    organizationLongitude = null;
-    organizationIsActive = true;
-    interests.clear();
-    showNameInDonations = true;
-    termsAccepted = false;
   }
 
   void dispose() {

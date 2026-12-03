@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
+import 'package:wasl/core/widgets/obscure_toggle_builder.dart';
 import 'package:wasl/features/bottom_nav/presentation/views/bottom_nav_view.dart';
 import 'package:wasl/features/forgot_password/presentation/views/forgot_password_view.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
@@ -46,7 +47,6 @@ class _LoginScreenState extends State<_LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -128,16 +128,17 @@ class _LoginScreenState extends State<_LoginScreen> {
       children: [
         const LoginHeader(),
         SizedBox(height: 22.sp),
-        LoginForm(
-          formKey: _formKey,
-          emailController: _email,
-          passwordController: _password,
-          state: state,
-          obscurePassword: _obscurePassword,
-          onToggleObscure: () =>
-              setState(() => _obscurePassword = !_obscurePassword),
-          onSubmit: _submit,
-          onForgotPassword: _openForgotPassword,
+        ObscureToggleBuilder(
+          builder: (context, obscure, toggle) => LoginForm(
+            formKey: _formKey,
+            emailController: _email,
+            passwordController: _password,
+            state: state,
+            obscurePassword: obscure,
+            onToggleObscure: toggle,
+            onSubmit: _submit,
+            onForgotPassword: _openForgotPassword,
+          ),
         ),
         SizedBox(height: 18.sp),
         LoginFooter(onRegister: _openRegister),

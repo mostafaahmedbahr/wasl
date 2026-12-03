@@ -11,6 +11,8 @@ import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
+import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
+import 'package:wasl/features/add_new_case/data/repos_impl/unavailable_add_new_case_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
@@ -94,6 +96,9 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<LoginRepository>(fake)
     ..registerSingleton<RegisterRepository>(fake)
     ..registerSingleton<ResetPasswordRepository>(fake)
+    ..registerSingleton<AddNewCaseRepository>(
+      const UnavailableAddNewCaseRepository(),
+    )
     ..registerSingleton<ImageUploader>(const CloudinaryService())
     ..registerSingleton<OrganizationImageUploader>(const CloudinaryService());
 }

@@ -11,6 +11,7 @@ import 'package:wasl/features/bottom_nav/presentation/views/bottom_nav_view.dart
 import 'package:wasl/features/login/presentation/views/login_view.dart';
 import 'package:wasl/features/register/data/repos/register_repository.dart';
 import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
+import 'package:wasl/features/register/presentation/cubit/register_form_cubit.dart';
 import 'package:wasl/features/register/presentation/models/register_form_data.dart';
 import 'package:wasl/features/register/presentation/states/register_state.dart';
 import 'package:wasl/features/register/presentation/widgets/register_account_step.dart';
@@ -35,11 +36,16 @@ class RegisterView extends StatelessWidget {
   Widget build(BuildContext context) {
     final authRepository = repository ?? sl<RegisterRepository>();
 
-    return BlocProvider(
-      create: (_) => RegisterCubit(
-        authRepository,
-        imageUploader: imageUploader ?? sl<OrganizationImageUploader>(),
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => RegisterFormCubit()),
+        BlocProvider(
+          create: (_) => RegisterCubit(
+            authRepository,
+            imageUploader: imageUploader ?? sl<OrganizationImageUploader>(),
+          ),
+        ),
+      ],
       child: _RegisterScreen(repository: authRepository),
     );
   }
@@ -111,12 +117,14 @@ class _RegisterScreenState extends State<_RegisterScreen> {
 
     final accountType = state.accountType;
     if (accountType == null) return;
-    if (_form.governorate == null || _form.area == null) return;
+    final selections = context.read<RegisterFormCubit>().state;
+    if (selections.governorate == null || selections.area == null) return;
 
     FocusScope.of(context).unfocus();
     context.read<RegisterCubit>().submit(
       _form.toDraft(
         accountType,
+        selections,
         isArabic: context.stringsNow.isArabic,
         organizationLogoUrl: state.organizationLogoUrl,
         organizationLogoPublicId: state.organizationLogoPublicId,
@@ -136,6 +144,7 @@ class _RegisterScreenState extends State<_RegisterScreen> {
         } else {
           // A signed-out account must not leave another person's data behind.
           _form.reset();
+          context.read<RegisterFormCubit>().reset();
         }
       },
       child: BlocBuilder<RegisterCubit, RegisterState>(
