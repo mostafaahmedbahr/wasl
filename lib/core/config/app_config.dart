@@ -14,11 +14,11 @@ abstract final class AppConfig {
   /// Pass both values with `--dart-define` at build time.
   static const String cloudinaryCloudName = String.fromEnvironment(
     'WASL_CLOUDINARY_CLOUD_NAME',
-    defaultValue: 'g77q8had',
+    defaultValue: '',
   );
   static const String cloudinaryUploadPreset = String.fromEnvironment(
     'WASL_CLOUDINARY_UPLOAD_PRESET',
-    defaultValue: 'g77q8had',
+    defaultValue: '',
   );
 
   static bool get cloudinaryConfigured =>
