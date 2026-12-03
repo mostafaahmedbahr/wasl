@@ -75,6 +75,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Sequential CASE-00001 codes are allocated in a Firestore transaction
+    // alongside the household create. This is a client-write stopgap until the
+    // trusted createHousehold function ships.
+    match /caseCounters/{counterId} {
+      allow read, write: if signedIn();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

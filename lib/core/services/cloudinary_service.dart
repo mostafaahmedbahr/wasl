@@ -14,10 +14,13 @@ class CloudinaryUpload {
   final String publicId;
 }
 
-/// Contract used by the registration cubit so tests can inject a fake.
-abstract interface class OrganizationImageUploader {
+/// Generic image upload contract so features and tests can inject a fake.
+abstract interface class ImageUploader {
   Future<CloudinaryUpload> uploadImage(XFile file);
 }
+
+/// Backwards-compatible name used by the registration flow.
+abstract interface class OrganizationImageUploader implements ImageUploader {}
 
 /// Uploads the organization logo with an unsigned upload preset.
 ///

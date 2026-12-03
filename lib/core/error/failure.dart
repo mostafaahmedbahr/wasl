@@ -15,7 +15,12 @@ final class AuthFailure extends Failure {
   const AuthFailure(super.code);
 }
 
-/// A failure raised while uploading the organization logo.
+/// A failure raised while uploading an image.
 final class ImageUploadFailure extends Failure {
   const ImageUploadFailure(super.code);
+}
+
+/// A failure raised while reading or writing a household case.
+final class CaseFailure extends Failure {
+  const CaseFailure(super.code);
 }

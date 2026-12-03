@@ -61,7 +61,7 @@ class _BottomNavViewState extends State<BottomNavView> {
       signOutErrorCode: widget.signOutErrorCode,
     ),
     BottomNavItem.dashboard => const DashboardView(),
-    BottomNavItem.addNewCase => const AddNewCaseView(),
+    BottomNavItem.addNewCase => AddNewCaseView(user: widget.user),
     BottomNavItem.reports => const ReportsView(),
   };
 

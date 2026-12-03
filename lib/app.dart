@@ -7,6 +7,8 @@ import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
+import 'package:wasl/features/add_new_case/data/add_new_case_dependencies.dart';
+import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/forgot_password/data/reset_password_dependencies.dart';
 import 'package:wasl/features/login/data/login_dependencies.dart';
@@ -37,6 +39,10 @@ class WaslApp extends StatelessWidget {
         RepositoryProvider<ResetPasswordRepository>(
           create: (_) =>
               createResetPasswordRepository(firebaseReady: firebaseReady),
+        ),
+        RepositoryProvider<AddNewCaseRepository>(
+          create: (_) =>
+              createAddNewCaseRepository(firebaseReady: firebaseReady),
         ),
       ],
       child: MultiBlocProvider(
