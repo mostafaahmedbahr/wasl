@@ -2,8 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ===== Phase 1: Auth + Organizations + RBAC + Audit =====
-    // Default is deny. Writes are NEVER granted to the client: every mutation
-    // runs in a Cloud Function that re-checks authority and writes the audit.
+    // Default is deny. Apart from the documented stopgaps below (own user
+    // profile, households, publicCases, caseCounters), mutations run in Cloud
+    // Functions that re-check authority and write the audit. NOT DEPLOYED
+    // from this branch: review, then deploy deliberately.
 
     function signedIn() {
       return request.auth != null;
@@ -13,9 +15,58 @@ service cloud.firestore {
       return signedIn() && request.auth.token.globalRole == 'SUPER_ADMIN';
     }
 
-    function isOrgAdmin(orgId) {
+    // Org claims: `orgId` (string) + `orgRoles` (list of role strings), both
+    // written by the Admin SDK only (docs/03-access-control.md). A string or
+    // map in `orgRoles` makes these helpers error, which Rules treat as deny.
+    function myOrgId() {
+      return request.auth.token.get('orgId', '');
+    }
+
+    function myOrgRoles() {
+      return request.auth.token.get('orgRoles', []);
+    }
+
+    // Any organization role. Legacy ORG_STAFF / FIELD_RESEARCHER claims are
+    // still accepted until the server migrates them.
+    function hasOrgRole() {
       return signedIn()
-        && request.auth.token.get('orgRoles', {}).get(orgId, '') == 'ORG_ADMIN';
+        && request.auth.token.get('globalRole', '') != 'DONOR'
+        && myOrgId() is string
+        && myOrgId() != ''
+        && myOrgRoles().hasAny([
+          'ORG_ADMIN',
+          'REGISTRATION_CLERK',
+          'SOCIAL_RESEARCHER',
+          'CASE_REVIEWER',
+          'AID_OFFICER',
+          'VIEWER',
+          'ORG_STAFF',
+          'FIELD_RESEARCHER'
+        ]);
+    }
+
+    // Roles allowed to register a case (CasePermission.create).
+    function canCreateCase() {
+      return hasOrgRole()
+        && myOrgRoles().hasAny([
+          'ORG_ADMIN',
+          'REGISTRATION_CLERK',
+          'SOCIAL_RESEARCHER',
+          'ORG_STAFF',
+          'FIELD_RESEARCHER'
+        ]);
+    }
+
+    function isOrgAdmin(orgId) {
+      return hasOrgRole()
+        && myOrgId() == orgId
+        && myOrgRoles().hasAny(['ORG_ADMIN']);
+    }
+
+    // Raw national IDs must never reach Firestore: only nationalIdHash and
+    // nationalIdLast4 are stored (docs/04-identity-matching.md).
+    function noRawNationalId() {
+      return !request.resource.data.keys().hasAny(['nationalId']);
     }
 
     match /organizations/{orgId} {
@@ -34,6 +85,7 @@ service cloud.firestore {
         && request.resource.data.accountType in ['DONOR', 'CHARITY_ORG']
         && request.resource.data.status == 'active'
         && request.resource.data.email == request.auth.token.email
+        && noRawNationalId()
         && !request.resource.data.keys().hasAny([
           'globalRole',
           'orgId',
@@ -60,26 +112,49 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ===== Later phases: deny until their trusted functions ship =====
-    // Client-side case submission (no Cloud Functions in this build). Only
-    // creation is allowed; updates/deletes stay disabled.
+    // ===== Cases: client-write stopgap until trusted functions ship =====
+    // Households are private to their owning organization. Donors and users
+    // without an org role cannot read or create them. Updates/deletes stay
+    // disabled; status changes will go through a Cloud Function.
     match /households/{householdId} {
-      allow create: if signedIn();
-      allow read: if signedIn();
+      allow read: if hasOrgRole()
+        && resource.data.ownerOrgId == myOrgId();
+      allow create: if canCreateCase()
+        && noRawNationalId()
+        && request.resource.data.ownerOrgId == myOrgId()
+        && request.resource.data.createdByUid == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.nationalIdHash is string
+        && request.resource.data.nationalIdHash.size() == 64
+        && request.resource.data.nationalIdLast4 is string
+        && request.resource.data.nationalIdLast4.size() == 4;
       allow update, delete: if false;
     }
 
+    // Donor-facing summaries. Anyone may read; only an org member may publish
+    // for their own organization.
     match /publicCases/{caseId} {
-      allow create: if signedIn();
       allow read: if true;
+      allow create: if hasOrgRole()
+        && noRawNationalId()
+        && request.resource.data.ownerOrgId == myOrgId();
       allow update, delete: if false;
     }
 
     // Sequential CASE-00001 codes are allocated in a Firestore transaction
-    // alongside the household create. This is a client-write stopgap until the
-    // trusted createHousehold function ships.
+    // alongside the household create. Only case creators may touch it, and a
+    // write may only move the counter forward by one.
     match /caseCounters/{counterId} {
-      allow read, write: if signedIn();
+      allow read: if canCreateCase();
+      allow create: if canCreateCase()
+        && noRawNationalId()
+        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value == 1;
+      allow update: if canCreateCase()
+        && noRawNationalId()
+        && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+        && request.resource.data.value == resource.data.value + 1;
+      allow delete: if false;
     }
 
     match /{document=**} {

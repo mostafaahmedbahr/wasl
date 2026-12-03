@@ -29,11 +29,19 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     if (normalizeNationalId(nationalId).length != 14) {
       return const <CaseDuplicate>[];
     }
+    final user = _auth.currentUser;
+    if (user == null) throw const CaseFailure('not_signed_in');
+    final ownerOrgId = await _ownerOrgIdOf(user);
     final hash = _hasher.hash(nationalId);
 
+    // Rules only let members read their own org's households, and a query
+    // must match the rules, so this checks duplicates inside the caller's
+    // organization. Cross-org matching needs the trusted searchIdentity
+    // function (docs/04-identity-matching.md).
     try {
       final snapshot = await _firestore
           .collection(_households)
+          .where('ownerOrgId', isEqualTo: ownerOrgId)
           .where('nationalIdHash', isEqualTo: hash)
           .limit(5)
           .get();
