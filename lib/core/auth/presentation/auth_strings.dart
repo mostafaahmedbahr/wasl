@@ -39,6 +39,8 @@ extension AuthStringsX on AppStrings {
       isArabic ? 'نسيت كلمة المرور؟' : 'Forgot password?';
   String get authNoAccount => isArabic ? 'ليس لديك حساب؟' : 'New to WASL?';
   String get authCreateAccount => isArabic ? 'إنشاء حساب' : 'Create account';
+  String get authLoginSuccess =>
+      isArabic ? 'تم التسجيل بنجاح' : 'Signed in successfully';
 
   // Registration.
   String get authRegisterTitle =>
@@ -46,6 +48,8 @@ extension AuthStringsX on AppStrings {
   String get authRegisterSubtitle => isArabic
       ? 'انضم إلى وصل وتابع الأثر بثقة.'
       : 'Join WASL and follow impact with confidence.';
+  String get authRegisterSuccess =>
+      isArabic ? 'تم إنشاء الحساب بنجاح' : 'Account created successfully';
   String get authChooseTypeTitle =>
       isArabic ? 'كيف ستستخدم وصل؟' : 'How will you use WASL?';
   String get authChooseTypeSubtitle => isArabic

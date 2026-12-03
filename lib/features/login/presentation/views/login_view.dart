@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
+import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
 import 'package:wasl/core/widgets/obscure_toggle_builder.dart';
@@ -80,30 +83,39 @@ class _LoginScreenState extends State<_LoginScreen> {
   Widget build(BuildContext context) {
     return BlocListener<LoginCubit, LoginState>(
       listenWhen: (previous, current) =>
-          previous.isAuthenticated != current.isAuthenticated,
-      listener: (context, state) {
-        // Never keep credentials in memory after signing in or out.
-        _password.clear();
-        if (!state.isAuthenticated) _email.clear();
+          previous.isLoading && current.isAuthenticated,
+      listener: (context, _) {
+        AppToast.show(context, message: context.stringsNow.authLoginSuccess);
       },
-      child: context.watch<LoginCubit>().state.isAuthenticated
-          ? _buildSignedIn(context)
-          : AuthPage(
-              child: Column(
-                children: [
-                  const AuthTopBar(),
-                  SizedBox(height: 26.sp),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 320),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    child: context.watch<LoginCubit>().state.isChecking
-                        ? const LoginCheckingSession(key: ValueKey('checking'))
-                        : _buildForm(context),
-                  ),
-                ],
+      child: BlocListener<LoginCubit, LoginState>(
+        listenWhen: (previous, current) =>
+            previous.isAuthenticated != current.isAuthenticated,
+        listener: (context, state) {
+          // Never keep credentials in memory after signing in or out.
+          _password.clear();
+          if (!state.isAuthenticated) _email.clear();
+        },
+        child: context.watch<LoginCubit>().state.isAuthenticated
+            ? _buildSignedIn(context)
+            : AuthPage(
+                child: Column(
+                  children: [
+                    const AuthTopBar(),
+                    SizedBox(height: 26.sp),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 320),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: context.watch<LoginCubit>().state.isChecking
+                          ? const LoginCheckingSession(
+                              key: ValueKey('checking'),
+                            )
+                          : _buildForm(context),
+                    ),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 

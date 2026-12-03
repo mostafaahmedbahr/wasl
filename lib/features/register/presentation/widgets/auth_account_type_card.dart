@@ -54,10 +54,16 @@ class AuthAccountTypeCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.accent.withValues(
-                      alpha: selected ? 0.2 : 0.08,
+                      alpha: selected ? 0.2 : 0.1,
                     ),
                   ),
-                  child: Icon(icon, size: 22.r, color: AppColors.accent),
+                  child: Icon(
+                    icon,
+                    size: 22.r,
+                    color: selected
+                        ? AppColors.accent
+                        : AppColors.onSplashMuted.withValues(alpha: 0.75),
+                  ),
                 ),
                 SizedBox(width: 12.r),
                 Expanded(

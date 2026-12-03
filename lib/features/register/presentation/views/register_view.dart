@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
+import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
 import 'package:wasl/features/bottom_nav/presentation/views/bottom_nav_view.dart';
@@ -141,6 +143,10 @@ class _RegisterScreenState extends State<_RegisterScreen> {
         if (state.isAuthenticated) {
           // The form stays mounted behind the success panel.
           _form.clearPasswords();
+          AppToast.show(
+            context,
+            message: context.stringsNow.authRegisterSuccess,
+          );
         } else {
           // A signed-out account must not leave another person's data behind.
           _form.reset();
