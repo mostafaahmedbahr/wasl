@@ -35,7 +35,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 > لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships` (Admin SDK). الهاتف يُخزَّن مقنّعاً دائماً، ولا تُخزَّن كلمة المرور هنا. الوثيقة تُنشأ من العميل مباشرة بعد `createUserWithEmailAndPassword` عبر قاعدة `create` مقيدة، وتُمنع كتابة أي دور أو هاتف خام. حقول المتبرع (`dob`, `gender`, `donorInterests`, `showNameInDonations`) لا تُكتب في مستند الجمعية.
 
 ### `orgMemberships/{membershipId}`
-`uid`, `orgId`, `role` (`ORG_ADMIN|ORG_STAFF|FIELD_RESEARCHER`), `scopes[]` مثل `registry_viewer`, `aid_writer`, `needs_manager`, `edit_requester`, `status`, `assignedBy`, `assignedAt`, `revokedAt`.
+`uid`, `orgId`, `role` (`ORG_ADMIN|REGISTRATION_CLERK|SOCIAL_RESEARCHER|CASE_REVIEWER|AID_OFFICER|VIEWER`؛ القيم القديمة `ORG_STAFF`→`REGISTRATION_CLERK` و`FIELD_RESEARCHER`→`SOCIAL_RESEARCHER`), `scopes[]` مثل `registry_viewer`, `aid_writer`, `needs_manager`, `edit_requester`, `status`, `assignedBy`, `assignedAt`, `revokedAt`.
 > مفتاح مركّب منطقي: (uid, orgId) نشط واحد فقط.
 
 ### `households/{householdId}`
