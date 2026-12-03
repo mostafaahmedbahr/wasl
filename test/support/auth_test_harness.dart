@@ -4,8 +4,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
@@ -82,34 +84,40 @@ class FakeAuthRepository
   }
 }
 
+/// Replaces every auth repository in the service locator with [fake], so
+/// screens that resolve their dependencies through `sl` (for example login →
+/// forgot password navigation) share one in-memory session.
+void registerAuthFakes(FakeAuthRepository fake) {
+  sl.allowReassignment = true;
+  sl
+    ..registerSingleton<LoginRepository>(fake)
+    ..registerSingleton<RegisterRepository>(fake)
+    ..registerSingleton<ResetPasswordRepository>(fake)
+    ..registerSingleton<ImageUploader>(const CloudinaryService())
+    ..registerSingleton<OrganizationImageUploader>(const CloudinaryService());
+}
+
 /// Bilingual, Arabic-first test shell matching the real app shell.
 ///
-/// [repositories] supplies the shared fake to the provider tree so screens can
+/// [repositories] is registered in the service locator so screens can
 /// navigate to each other (for example login → forgot password).
 Widget authTestApp(Widget child, {FakeAuthRepository? repositories}) {
-  final fake = repositories ?? FakeAuthRepository();
+  registerAuthFakes(repositories ?? FakeAuthRepository());
 
-  return MultiRepositoryProvider(
+  return MultiBlocProvider(
     providers: [
-      RepositoryProvider<LoginRepository>.value(value: fake),
-      RepositoryProvider<RegisterRepository>.value(value: fake),
-      RepositoryProvider<ResetPasswordRepository>.value(value: fake),
+      BlocProvider<LangCubit>(create: (_) => LangCubit()),
+      BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
     ],
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider<LangCubit>(create: (_) => LangCubit()),
-        BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+    child: MaterialApp(
+      locale: const Locale('ar'),
+      supportedLocales: AppStrings.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
-      child: MaterialApp(
-        locale: const Locale('ar'),
-        supportedLocales: AppStrings.supportedLocales,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: child,
-      ),
+      home: child,
     ),
   );
 }

@@ -1,0 +1,90 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get_it/get_it.dart';
+
+import 'package:wasl/core/services/cloudinary_service.dart';
+import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
+import 'package:wasl/features/add_new_case/data/repos_impl/firebase_add_new_case_repository.dart';
+import 'package:wasl/features/add_new_case/data/repos_impl/unavailable_add_new_case_repository.dart';
+import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
+import 'package:wasl/features/forgot_password/data/repos_impl/firebase_reset_password_repository.dart';
+import 'package:wasl/features/forgot_password/data/repos_impl/unavailable_reset_password_repository.dart';
+import 'package:wasl/features/login/data/repos/login_repository.dart';
+import 'package:wasl/features/login/data/repos_impl/firebase_login_repository.dart';
+import 'package:wasl/features/login/data/repos_impl/unavailable_login_repository.dart';
+import 'package:wasl/features/register/data/repos/register_repository.dart';
+import 'package:wasl/features/register/data/repos_impl/firebase_register_repository.dart';
+import 'package:wasl/features/register/data/repos_impl/unavailable_register_repository.dart';
+
+/// Global service locator. Views resolve their repositories here unless a
+/// test injects one explicitly through the view constructor.
+final GetIt sl = GetIt.instance;
+
+/// Registers every service and repository once at startup.
+///
+/// When [firebaseReady] is false (or the Firebase SDK refuses to hand out an
+/// instance) each repository falls back to its `Unavailable*` adapter, so the
+/// app still launches and auth surfaces show a localized "not configured"
+/// error instead of crashing.
+Future<void> setupServiceLocator({required bool firebaseReady}) async {
+  await sl.reset();
+
+  sl.registerLazySingleton<CloudinaryService>(() => const CloudinaryService());
+  sl.registerLazySingleton<ImageUploader>(() => sl<CloudinaryService>());
+  sl.registerLazySingleton<OrganizationImageUploader>(
+    () => sl<CloudinaryService>(),
+  );
+
+  final firebase = firebaseReady ? _resolveFirebase() : null;
+  if (firebase != null) {
+    sl.registerSingleton<FirebaseAuth>(firebase.auth);
+    sl.registerSingleton<FirebaseFirestore>(firebase.firestore);
+    _registerFirebaseRepositories();
+  } else {
+    _registerUnavailableRepositories();
+  }
+}
+
+({FirebaseAuth auth, FirebaseFirestore firestore})? _resolveFirebase() {
+  try {
+    return (auth: FirebaseAuth.instance, firestore: FirebaseFirestore.instance);
+  } catch (_) {
+    return null;
+  }
+}
+
+void _registerFirebaseRepositories() {
+  sl.registerLazySingleton<LoginRepository>(
+    () => FirebaseLoginRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
+  );
+  sl.registerLazySingleton<RegisterRepository>(
+    () => FirebaseRegisterRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+    ),
+  );
+  sl.registerLazySingleton<ResetPasswordRepository>(
+    () => FirebaseResetPasswordRepository(sl<FirebaseAuth>()),
+  );
+  sl.registerLazySingleton<AddNewCaseRepository>(
+    () => FirebaseAddNewCaseRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+    ),
+  );
+}
+
+void _registerUnavailableRepositories() {
+  sl.registerLazySingleton<LoginRepository>(
+    () => const UnavailableLoginRepository(),
+  );
+  sl.registerLazySingleton<RegisterRepository>(
+    () => const UnavailableRegisterRepository(),
+  );
+  sl.registerLazySingleton<ResetPasswordRepository>(
+    () => const UnavailableResetPasswordRepository(),
+  );
+  sl.registerLazySingleton<AddNewCaseRepository>(
+    () => const UnavailableAddNewCaseRepository(),
+  );
+}

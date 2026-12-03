@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
 import 'package:wasl/core/widgets/auth_top_bar.dart';
@@ -23,7 +24,7 @@ class LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authRepository = repository ?? context.read<LoginRepository>();
+    final authRepository = repository ?? sl<LoginRepository>();
 
     return BlocProvider(
       create: (_) => LoginCubit(authRepository)..restore(),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -42,12 +43,12 @@ class AddNewCaseView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final caseRepository =
-        repository ?? context.read<AddNewCaseRepository>();
+        repository ?? sl<AddNewCaseRepository>();
 
     return BlocProvider(
       create: (_) => AddCaseCubit(
         caseRepository,
-        imageUploader: imageUploader,
+        imageUploader: imageUploader ?? sl<ImageUploader>(),
       ),
       child: _AddCaseScreen(user: user),
     );

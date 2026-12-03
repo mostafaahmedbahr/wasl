@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
@@ -23,7 +24,7 @@ class ForgotPasswordView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authRepository =
-        repository ?? context.read<ResetPasswordRepository>();
+        repository ?? sl<ResetPasswordRepository>();
 
     return BlocProvider(
       create: (_) => ResetPasswordCubit(authRepository),

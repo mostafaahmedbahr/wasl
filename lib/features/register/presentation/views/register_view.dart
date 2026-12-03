@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
@@ -31,11 +32,14 @@ class RegisterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authRepository = repository ?? context.read<RegisterRepository>();
+    final authRepository = repository ?? sl<RegisterRepository>();
 
     return BlocProvider(
       create: (_) =>
-          RegisterCubit(authRepository, imageUploader: imageUploader),
+          RegisterCubit(
+        authRepository,
+        imageUploader: imageUploader ?? sl<OrganizationImageUploader>(),
+      ),
       child: _RegisterScreen(repository: authRepository),
     );
   }
