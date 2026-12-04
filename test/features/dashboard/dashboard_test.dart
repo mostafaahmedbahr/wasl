@@ -185,7 +185,11 @@ void main() {
       );
       await _pump(
         tester,
-        DashboardView(user: _charity, repository: repository, clock: () => _now),
+        DashboardView(
+          user: _charity,
+          repository: repository,
+          clock: () => _now,
+        ),
       );
 
       expect(find.textContaining('لا تملك صلاحية'), findsOneWidget);

@@ -6,6 +6,7 @@ import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
+import 'package:wasl/core/lang/public_cases_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
@@ -13,6 +14,7 @@ import 'package:wasl/features/case_details/presentation/view_model/cubit/case_de
 import 'package:wasl/features/case_details/presentation/view_model/states/case_details_state.dart';
 import 'package:wasl/features/case_details/presentation/widgets/case_details_header.dart';
 import 'package:wasl/features/case_details/presentation/widgets/case_details_sections.dart';
+import 'package:wasl/features/publish_case/presentation/views/publish_case_view.dart';
 
 /// Read-only view of one household case (editing is not allowed yet: the
 /// rules refuse every update).
@@ -21,6 +23,7 @@ class CaseDetailsView extends StatelessWidget {
     required this.caseId,
     this.initial,
     this.repository,
+    this.canPublish = false,
     super.key,
   });
 
@@ -32,16 +35,22 @@ class CaseDetailsView extends StatelessWidget {
   /// Optional injection for tests; the app provides the Firestore adapter.
   final CaseDetailsRepository? repository;
 
+  /// Shows «النشر للمتبرعين»: the charity that owns the case only (the app
+  /// admin cannot publish).
+  final bool canPublish;
+
   static Route<void> route({
     required String caseId,
     HouseholdCase? initial,
     CaseDetailsRepository? repository,
+    bool canPublish = false,
   }) {
     return MaterialPageRoute<void>(
       builder: (_) => CaseDetailsView(
         caseId: caseId,
         initial: initial,
         repository: repository,
+        canPublish: canPublish,
       ),
     );
   }
@@ -54,13 +63,15 @@ class CaseDetailsView extends StatelessWidget {
         caseId,
         initial: initial,
       )..load(),
-      child: const _CaseDetailsScreen(),
+      child: _CaseDetailsScreen(canPublish: canPublish),
     );
   }
 }
 
 class _CaseDetailsScreen extends StatelessWidget {
-  const _CaseDetailsScreen();
+  const _CaseDetailsScreen({required this.canPublish});
+
+  final bool canPublish;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +129,27 @@ class _CaseDetailsScreen extends StatelessWidget {
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(14.r, 14.r, 14.r, 28.r),
                   sliver: SliverToBoxAdapter(
-                    child: CaseDetailsSections(householdCase: item),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (canPublish) ...[
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.accent,
+                              foregroundColor: AppColors.onAccent,
+                              padding: EdgeInsets.symmetric(vertical: 12.r),
+                            ),
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).push(PublishCaseView.route(item)),
+                            icon: const Icon(Icons.campaign_rounded),
+                            label: Text(context.strings.publishAction),
+                          ),
+                          SizedBox(height: 14.r),
+                        ],
+                        CaseDetailsSections(householdCase: item),
+                      ],
+                    ),
                   ),
                 ),
               ],

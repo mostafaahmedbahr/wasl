@@ -80,7 +80,17 @@ reports/{reportId}                     (مخرجات معتمدة)
 `nameAr`, `nameEn`, `active`, `icon`, `sortOrder` — إدارة فقط.
 الأنواع الافتتاحية: مالية، غذائية، علاج وأدوية، تعليم، إيجار وسكن، أجهزة منزلية، ملابس، طارئة، أخرى.
 
-### `publicCases/{caseId}` (Projection)
+### `publicCases/{caseId}` (v1.5 — المنفّذ)
+معرّف المستند = معرّف `households/{id}` نفسه (ليس الكود `CASE-xxxxx`).
+`ownerOrgId`, `orgName`, `orgLogoUrl?`, `title` (٥–٨٠ حرف), `story` (٢٠–١٠٠٠ حرف، منقّحة بيد الجمعية),
+`category` (من `NeedType`), `governorate`, `area` (منسوخة من عنوان الحالة، بلا تفاصيل),
+`requiredAmount` (> 0، يُقترح من مجموع `needs[].estimatedCost`),
+`payment` = `{ bankName, bankAccountNumber, note }` (من ملف الجمعية + تعليمات اختيارية مثل رقم إنستاباي/محفظة),
+`status` (`published|paused`), `publishedByUid`, `publishedAt`, `updatedAt`.
+> المتحصّل يُقرأ من `caseFunding/{caseId}`، والمتبقي = `max(0, requiredAmount − collectedAmount)` للعرض.
+> لا ينشر إلا جمعية **معتمدة** (`organizationProfile.status == approved`) لحالة تملكها.
+
+### `publicCases/{caseId}` (Projection — تصميم v1.0)
 `needId`, `title`, `category`, `governorate`, `area`, `requiredAmount`, `collectedAmount`,
 `remainingAmount` (مشتق), `acceptingDonations` (مشتق), `story` (منقّح), `coverUrl`,
 `status` (`published|paused|closed`), `publishedAt`, `publishedBy`.
@@ -89,7 +99,8 @@ reports/{reportId}                     (مخرجات معتمدة)
 
 ### `donations/{donationId}` (v1.4)
 `donorUid`, `donorName` (اسم المتبرع أو «متبرع» حسب `showNameInDonations`),
-`caseId` (= `households/{id}`), `caseCode`, `orgId` (= `ownerOrgId` للحالة؛ الجمعية التي تراجع),
+`caseId` (= `households/{id}` = `publicCases/{id}`), `caseTitle` (عنوان الحالة المنشورة؛ المتبرع لا يعرف `caseCode`),
+`orgId` (= `ownerOrgId` للحالة؛ الجمعية التي تراجع),
 `amount` (> 0), `currency` (`EGP`), `status` (`pending_review|confirmed|rejected|cancelled`),
 `proofUrl` + `proofPublicId` (Cloudinary), `proofSha256`, `note?`,
 `rejectReason?`, `reviewedByUid?`, `reviewedAt?`, `createdAt`.
@@ -126,7 +137,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 | `aidRecords` | `householdId + deliveredAt` | السجل الزمني |
 | `aidRecords` | `orgId + createdAt` | تقارير الجمعية |
 | `needs` | `status + typeId + governorate` | تصفية المتبرعين |
-| `publicCases` | `status + category` | تصفح الحالات |
+| `publicCases` | `status + publishedAt` | تصفح الحالات المنشورة (التصفية بالنوع والمحافظة على الصفحات المحمّلة) |
 | `donations` | `donorUid + createdAt` | متابعة المتبرع |
 | `donations` | `orgId + status + createdAt` | وارد اعتماد الجمعية (بانتظار / معتمد / مرفوض) |
 | `donationProofs` | `_id_` (البصمة) | منع إيصال مكرر |

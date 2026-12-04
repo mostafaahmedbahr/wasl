@@ -97,10 +97,10 @@
 | المجموعة | القراءة | الإنشاء |
 |---|---|---|
 | `households` | عضو جمعية (`orgId` + دور في `orgRoles`) و`ownerOrgId` = جمعيته فقط | أدوار `create` (مدير/تسجيل/باحث) لجمعيته، `status == 'new'`، `createdByUid` = نفسه، `nationalIdHash` (64) و`nationalIdLast4` (4) |
-| `publicCases` | الجميع | عضو جمعية لجمعيته فقط |
+| `publicCases` | الجميع | (v1.5) جمعية **معتمدة** لحالة تملكها: إنشاء بحالة `published`، وتحديث العنوان/القصة/المبلغ/الدفع/`published↔paused` فقط؛ لا حذف |
 | `caseCounters` | أدوار `create` | أدوار `create`، والعداد يزيد بواحد بس |
 | `donations` | المتبرع صاحبه + الجمعية (`orgId`) + مدير التطبيق | **إنشاء:** المتبرع لنفسه بحالة `pending_review` ومعه `donationProofs`. **تحديث:** الجمعية فقط، من `pending_review` إلى `confirmed`/`rejected` مرة واحدة (§4) |
-| `donationProofs` | لا أحد | إنشاء فقط مع التبرع في نفس الـ batch |
+| `donationProofs` | `get` لأي مستخدم مسجّل (للتأكد قبل الرفع أن الإيصال غير مستخدم؛ البصمة لا تكشف شيئاً)، بلا `list` | إنشاء فقط مع التبرع في نفس الـ batch |
 | `caseFunding` | الجمعية صاحبة الحالة + مدير التطبيق + المتبرعين (للعرض) | الجمعية فقط، مربوط بتبرع يُعتمد في نفس الكتابة |
 
 - المتبرع (`DONOR`) أو أي حساب من غير دور جمعية **ما يقدرش يقرأ** `households`.
@@ -120,7 +120,8 @@
 | تسجيل حالة (`createHousehold`) | الجمعية | `create` على `households` + `caseCounters` في transaction | الجمعية نفسها، `status == 'new'`، hash بطول 64، لا رقم خام | منفّذ |
 | البحث بالرقم القومي (`searchIdentity`) | الجمعية | HMAC داخل التطبيق + استعلام على حالاتها فقط | القراءة محصورة في `ownerOrgId` الخاص بها | منفّذ داخل الجمعية فقط؛ البحث عبر الجمعيات غير ممكن بأمان بدون خادم |
 | اعتماد جمعية | مدير التطبيق | تحديث `users/{uid}.organizationProfile.status` | `isAllowedAdminUserUpdate` | منفّذ |
-| رفع تبرع (`submitDonation`) | المتبرع | batch: `donations` (`pending_review`) + `donationProofs/{sha256}` | `donorUid == uid`، المبلغ > 0، الحالة `pending_review`، البصمة غير مستخدمة | القاعدة جاهزة، الواجهة لاحقاً |
+| نشر حالة (`publishCase`) | الجمعية المعتمدة | `set` على `publicCases/{caseId}` | تملك الحالة، معتمدة، حقول محددة وأطوال، `publishedAt == request.time` | منفّذ (v1.5) |
+| رفع تبرع (`submitDonation`) | المتبرع | batch: `donations` (`pending_review`) + `donationProofs/{sha256}` | `donorUid == uid`، المبلغ > 0، الحالة `pending_review`، الحالة المنشورة `published` وجمعيتها = `orgId`، البصمة غير مستخدمة | منفّذ (v1.5) |
 | **اعتماد تبرع** (`confirmDonation`) | **الجمعية صاحبة الحالة** | transaction: التبرع → `confirmed` + `caseFunding.collectedAmount += amount` | الجمعية = `donation.orgId`، الحالة كانت `pending_review`، الحقول المتغيرة فقط، `reviewedAt == request.time`، الزيادة = المبلغ، و`lastDonationId` = نفس التبرع | منفّذ |
 | **رفض تبرع** | **الجمعية صاحبة الحالة** | تحديث التبرع → `rejected` + سبب | نفس الشروط + سبب ٣–٣٠٠ حرف، والعدّاد لا يتغيّر | منفّذ |
 | طلب تعديل / قرار (`requestEdit`/`decideEdit`) | جمعية B / الجمعية المالكة | مستند `editRequests` + قرار يدوي | لاحقاً | لم يبدأ |

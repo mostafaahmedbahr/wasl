@@ -62,7 +62,9 @@ extension DashboardStringsX on AppStrings {
           ? '$count احتياج ($urgentCount عاجل)'
           : '$count احتياج';
     }
-    return urgentCount > 0 ? '$count needs ($urgentCount urgent)' : '$count needs';
+    return urgentCount > 0
+        ? '$count needs ($urgentCount urgent)'
+        : '$count needs';
   }
 
   String get dashboardRecentCasesTitle =>

@@ -33,10 +33,11 @@ class Donation {
     required this.donorUid,
     required this.donorName,
     required this.caseId,
-    required this.caseCode,
     required this.orgId,
     required this.amount,
     required this.status,
+    this.caseCode = '',
+    this.caseTitle = '',
     this.currency = 'EGP',
     this.proofUrl = '',
     this.proofSha256 = '',
@@ -54,6 +55,9 @@ class Donation {
   final String donorName;
   final String caseId;
   final String caseCode;
+
+  /// The published case's title (what the donor saw; docs v1.5).
+  final String caseTitle;
   final String orgId;
 
   /// Stored as written (int or double) so the funding rule's sum matches.
@@ -71,6 +75,9 @@ class Donation {
   bool get isPending => status == DonationStatus.pendingReview;
   bool get hasProof => proofUrl.startsWith('http');
 
+  /// How the case is named on screen: its title, else its code.
+  String get caseLabel => caseTitle.isNotEmpty ? caseTitle : caseCode;
+
   factory Donation.fromMap(String id, Map<String, dynamic> map) {
     final amount = map['amount'];
     return Donation(
@@ -79,6 +86,7 @@ class Donation {
       donorName: (map['donorName'] as String? ?? '').trim(),
       caseId: map['caseId'] as String? ?? '',
       caseCode: map['caseCode'] as String? ?? '',
+      caseTitle: (map['caseTitle'] as String? ?? '').trim(),
       orgId: map['orgId'] as String? ?? '',
       amount: amount is num ? amount : parseDouble(amount) ?? 0,
       currency: map['currency'] as String? ?? 'EGP',
@@ -106,6 +114,7 @@ class Donation {
       donorName: donorName,
       caseId: caseId,
       caseCode: caseCode,
+      caseTitle: caseTitle,
       orgId: orgId,
       amount: amount,
       currency: currency,

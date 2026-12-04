@@ -88,6 +88,34 @@ const funding = (id, collected, count, extra = {}) => ({
   },
 });
 
+function publicCase(extra = {}) {
+  return {
+    ownerOrgId: 'charity-1', orgName: 'جمعية الخير', orgLogoUrl: null,
+    title: 'أسرة تحتاج إيجار', story: 'أسرة من خمسة أفراد متأخرة في سداد الإيجار منذ شهرين.',
+    category: 'housing', governorate: 'cairo', area: 'nasr_city', requiredAmount: 3000,
+    payment: { bankName: 'بنك مصر', bankAccountNumber: '1234567890', note: '' },
+    status: 'published', publishedByUid: 'charity-1', publishedAt: SERVER, updatedAt: SERVER,
+    ...extra,
+  };
+}
+
+async function list(auth, collection, field, value) {
+  const res = await fetch(`${BASE}:runQuery`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: collection }],
+      where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: val(value) } },
+    } }),
+  });
+  return res.ok ? 'allow' : `deny(${res.status})`;
+}
+
+async function getDoc(auth, path) {
+  const res = await fetch(`${BASE}/${path}`, { headers: { Authorization: `Bearer ${auth}` } });
+  return res.ok || res.status === 404 ? 'allow' : `deny(${res.status})`;
+}
+
 let failed = 0;
 async function expect(name, want, got) {
   const ok = got.startsWith(want);
@@ -100,7 +128,13 @@ async function expect(name, want, got) {
     { path: 'users/charity-1', data: { accountType: 'CHARITY_ORG', status: 'active', organizationProfile: { status: 'approved' } } },
     { path: 'users/charity-2', data: { accountType: 'CHARITY_ORG', status: 'active', organizationProfile: { status: 'approved' } } },
     { path: 'users/donor-1', data: { accountType: 'DONOR', status: 'active' } },
+    { path: 'users/charity-3', data: { accountType: 'CHARITY_ORG', status: 'active', organizationProfile: { status: 'pending' } } },
     { path: 'households/case-1', data: { ownerOrgId: 'charity-1', caseCode: 'CASE-00001' } },
+    { path: 'households/case-2', data: { ownerOrgId: 'charity-1', caseCode: 'CASE-00002' } },
+    { path: 'households/case-3', data: { ownerOrgId: 'charity-3', caseCode: 'CASE-00003' } },
+    { path: 'households/case-p', data: { ownerOrgId: 'charity-1', caseCode: 'CASE-00004' } },
+    { path: 'publicCases/case-1', data: publicCase({ publishedAt: new Date(), updatedAt: new Date() }) },
+    { path: 'publicCases/case-p', data: publicCase({ status: 'paused', publishedAt: new Date(), updatedAt: new Date() }) },
     donation('d1', 500), donation('d2', 250.5), donation('d3', 100), donation('d4', 100),
   ]);
 
@@ -143,6 +177,35 @@ async function expect(name, want, got) {
   await expect('donor submits already confirmed', 'deny', await commit(donor, submit('n3', sha('b'), { status: 'confirmed' })));
   await expect('donor sends to the wrong charity', 'deny', await commit(donor, submit('n4', sha('c'), { orgId: 'charity-2' })));
   await expect('charity fakes a donor donation', 'deny', await commit(charity, submit('n5', sha('d'))));
+
+  await expect('donor gives to a paused case', 'deny', await commit(donor, submit('n6', sha('e'), { caseId: 'case-p' })));
+  await expect('donor gives to an unpublished case', 'deny', await commit(donor, submit('n7', sha('f'), { caseId: 'case-2' })));
+  await expect('anyone checks a receipt fingerprint', 'allow', await getDoc(donor, `donationProofs/${sha('a')}`));
+  await expect('nobody lists receipt fingerprints', 'deny', await list(donor, 'donationProofs', 'donorUid', 'donor-1'));
+  await expect('donor lists own donations', 'allow', await list(donor, 'donations', 'donorUid', 'donor-1'));
+  await expect('donor lists another donor', 'deny', await list(donor, 'donations', 'donorUid', 'donor-2'));
+
+  // Publishing (docs v1.5).
+  const publish = (who, caseId, extra = {}) => commit(who, [{ path: `publicCases/${caseId}`, data: publicCase(extra) }]);
+  await expect('approved charity publishes its case', 'allow', await publish(charity, 'case-2'));
+  await expect('anyone reads a published case', 'allow', await getDoc(donor, 'publicCases/case-2'));
+  await expect('publish someone else\'s case', 'deny', await publish(other, 'case-1', { ownerOrgId: 'charity-2', publishedByUid: 'charity-2' }));
+  await expect('claim a case it does not own', 'deny', await publish(other, 'case-p2', { ownerOrgId: 'charity-2', publishedByUid: 'charity-2' }));
+  await expect('pending charity publishes', 'deny', await publish(token('charity-3'), 'case-3', { ownerOrgId: 'charity-3', publishedByUid: 'charity-3' }));
+  await expect('donor publishes', 'deny', await publish(donor, 'case-2', { publishedByUid: 'donor-1' }));
+  await expect('publish with an extra field', 'deny', await publish(charity, 'case-2', { fullName: 'محمود' }));
+  await expect('publish with a short story', 'deny', await publish(charity, 'case-2', { story: 'قصيرة' }));
+  await expect('publish with zero amount', 'deny', await publish(charity, 'case-2', { requiredAmount: 0 }));
+  const patch = (who, data) => commit(who, [{ path: 'publicCases/case-2', mask: [...Object.keys(data), 'updatedAt'], data: { ...data, updatedAt: SERVER } }]);
+  await expect('charity pauses its case', 'allow', await patch(charity, { status: 'paused' }));
+  await expect('charity edits story and amount', 'allow', await patch(charity, { story: 'أسرة من خمسة أفراد تحتاج إيجار ثلاثة أشهر.', requiredAmount: 4500, status: 'published' }));
+  await expect('charity moves the case to another org', 'deny', await patch(charity, { ownerOrgId: 'charity-2' }));
+  await expect('charity closes it (status not allowed)', 'deny', await patch(charity, { status: 'deleted' }));
+  await expect('other charity edits it', 'deny', await patch(other, { title: 'عنوان آخر للحالة' }));
+  await expect('anyone deletes a public case', 'deny', await (async () => {
+    const res = await fetch(`${BASE}/publicCases/case-2`, { method: 'DELETE', headers: { Authorization: `Bearer ${charity}` } });
+    return res.ok ? 'allow' : `deny(${res.status})`;
+  })());
 
   console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED');
   process.exit(failed ? 1 : 0);

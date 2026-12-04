@@ -31,10 +31,6 @@ extension CasesStringsX on AppStrings {
   String casesUrgentNeeds(int count) => isArabic
       ? (count == 1 ? 'احتياج عاجل' : '$count احتياجات عاجلة')
       : (count == 1 ? '1 urgent need' : '$count urgent needs');
-  String get casesDonorTitle => isArabic ? 'الحالات' : 'Cases';
-  String get casesDonorSoon => isArabic
-      ? 'قريباً: تصفّح الحالات المنشورة من الجمعيات والتبرع لها.'
-      : 'Soon: browse the cases charities publish and donate to them.';
 
   // Details.
   String get caseDetailsTitle => isArabic ? 'تفاصيل الحالة' : 'Case details';

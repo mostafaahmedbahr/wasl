@@ -106,7 +106,7 @@ class DonationReviewCard extends StatelessWidget {
           _InfoRow(
             icon: Icons.folder_shared_outlined,
             label: strings.donationCase,
-            value: donation.caseCode.isEmpty ? '—' : donation.caseCode,
+            value: donation.caseLabel.isEmpty ? '—' : donation.caseLabel,
             onTap: donation.caseId.isEmpty ? null : onOpenCase,
             actionLabel: strings.donationOpenCase,
           ),

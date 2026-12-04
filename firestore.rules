@@ -198,13 +198,51 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Donor-facing summaries. Anyone may read; only an org member may publish
-    // for their own organization.
+    // A charity the app admin approved, or a member of an org with claims.
+    function canPublishFor(orgId) {
+      return (hasOrgRole() && orgId == myOrgId())
+        || (orgId == request.auth.uid
+          && isCharityAccount()
+          && myProfile().get('organizationProfile', {}).get('status', 'pending')
+            == 'approved');
+    }
+
+    function isValidPublicCase(data) {
+      return data.keys().hasOnly(['ownerOrgId', 'orgName', 'orgLogoUrl', 'title',
+          'story', 'category', 'governorate', 'area', 'requiredAmount',
+          'payment', 'status', 'publishedByUid', 'publishedAt', 'updatedAt'])
+        && data.title is string
+        && data.title.size() >= 5 && data.title.size() <= 80
+        && data.story is string
+        && data.story.size() >= 20 && data.story.size() <= 1000
+        && data.requiredAmount is number
+        && data.requiredAmount > 0
+        && data.status in ['published', 'paused']
+        && data.payment is map
+        && data.payment.keys().hasOnly(['bankName', 'bankAccountNumber', 'note'])
+        && data.updatedAt == request.time;
+    }
+
+    // Donor-facing copy of a case (docs v1.5): its id is the household id.
+    // Anyone may read; only an approved charity that owns the case writes it,
+    // and only the listed, non-identifying fields.
     match /publicCases/{caseId} {
       allow read: if true;
-      allow create: if actsForOrg(request.resource.data.ownerOrgId)
-        && noRawNationalId();
-      allow update, delete: if false;
+      allow create: if canPublishFor(request.resource.data.ownerOrgId)
+        && noRawNationalId()
+        && isValidPublicCase(request.resource.data)
+        && request.resource.data.status == 'published'
+        && request.resource.data.publishedByUid == request.auth.uid
+        && request.resource.data.publishedAt == request.time
+        && get(/databases/$(database)/documents/households/$(caseId)).data.ownerOrgId
+          == request.resource.data.ownerOrgId;
+      allow update: if canPublishFor(resource.data.ownerOrgId)
+        && noRawNationalId()
+        && isValidPublicCase(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'story', 'category', 'requiredAmount', 'payment', 'status',
+          'orgName', 'orgLogoUrl', 'updatedAt']);
+      allow delete: if false;
     }
 
     // Sequential CASE-00001 codes are allocated in a Firestore transaction
@@ -258,8 +296,10 @@ service cloud.firestore {
         && request.resource.data.currency == 'EGP'
         && request.resource.data.createdAt == request.time
         && request.resource.data.caseId is string
+        && get(/databases/$(database)/documents/publicCases/$(request.resource.data.caseId))
+          .data.status == 'published'
         && request.resource.data.orgId
-          == get(/databases/$(database)/documents/households/$(request.resource.data.caseId))
+          == get(/databases/$(database)/documents/publicCases/$(request.resource.data.caseId))
             .data.ownerOrgId
         && request.resource.data.proofSha256 is string
         && request.resource.data.proofSha256.size() == 64
@@ -290,7 +330,10 @@ service cloud.firestore {
     // Receipt fingerprints. The id is the SHA-256 of the image; creating it
     // a second time is an update, which is refused.
     match /donationProofs/{proofSha256} {
-      allow read: if false;
+      // get only: the app checks a receipt is unused before uploading it.
+      // A fingerprint reveals nothing; listing them stays closed.
+      allow get: if signedIn();
+      allow list: if false;
       allow create: if isDonorAccount()
         && request.resource.data.keys().hasOnly(['donationId', 'donorUid', 'createdAt'])
         && request.resource.data.donorUid == request.auth.uid

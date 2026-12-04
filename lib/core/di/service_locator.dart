@@ -18,6 +18,9 @@ import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/firebase_cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
+import 'package:wasl/features/donate/data/repos/donate_repository.dart';
+import 'package:wasl/features/donate/data/repos_impl/firebase_donate_repository.dart';
+import 'package:wasl/features/donate/data/repos_impl/unavailable_donate_repository.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/data/repos_impl/firebase_donations_repository.dart';
 import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
@@ -35,6 +38,12 @@ import 'package:wasl/features/login/data/repos/login_repository.dart';
 import 'package:wasl/features/login/data/repos_impl/firebase_login_repository.dart';
 import 'package:wasl/features/login/data/repos_impl/unavailable_login_repository.dart';
 import 'package:wasl/features/register/data/repos/register_repository.dart';
+import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
+import 'package:wasl/features/public_cases/data/repos_impl/firebase_public_cases_repository.dart';
+import 'package:wasl/features/public_cases/data/repos_impl/unavailable_public_cases_repository.dart';
+import 'package:wasl/features/publish_case/data/repos/publish_case_repository.dart';
+import 'package:wasl/features/publish_case/data/repos_impl/firebase_publish_case_repository.dart';
+import 'package:wasl/features/publish_case/data/repos_impl/unavailable_publish_case_repository.dart';
 import 'package:wasl/features/reports/data/repos/reports_repository.dart';
 import 'package:wasl/features/reports/data/repos_impl/firebase_reports_repository.dart';
 import 'package:wasl/features/reports/data/repos_impl/unavailable_reports_repository.dart';
@@ -119,6 +128,23 @@ void _registerFirebaseRepositories() {
       sl<CaseOrgResolver>(),
     ),
   );
+  sl.registerLazySingleton<PublishCaseRepository>(
+    () => FirebasePublishCaseRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<PublicCasesRepository>(
+    () => FirebasePublicCasesRepository(sl<FirebaseFirestore>()),
+  );
+  sl.registerLazySingleton<DonateRepository>(
+    () => FirebaseDonateRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<ImageUploader>(),
+    ),
+  );
   sl.registerLazySingleton<DonationsRepository>(
     () => FirebaseDonationsRepository(
       sl<FirebaseAuth>(),
@@ -171,6 +197,15 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<DonationsRepository>(
     () => const UnavailableDonationsRepository(),
+  );
+  sl.registerLazySingleton<PublishCaseRepository>(
+    () => const UnavailablePublishCaseRepository(),
+  );
+  sl.registerLazySingleton<PublicCasesRepository>(
+    () => const UnavailablePublicCasesRepository(),
+  );
+  sl.registerLazySingleton<DonateRepository>(
+    () => const UnavailableDonateRepository(),
   );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => const UnavailableCaseDetailsRepository(),

@@ -95,9 +95,12 @@ class _DonationReviewScreen extends StatelessWidget {
                 onViewReceipt: () => Navigator.of(
                   context,
                 ).push(DonationReceiptViewer.route(donation.proofUrl)),
-                onOpenCase: () => Navigator.of(
-                  context,
-                ).push(CaseDetailsView.route(caseId: donation.caseId)),
+                onOpenCase: () => Navigator.of(context).push(
+                  CaseDetailsView.route(
+                    caseId: donation.caseId,
+                    canPublish: true,
+                  ),
+                ),
                 onConfirm: () => _confirm(context, donation),
                 onReject: () => _reject(context, donation),
               );

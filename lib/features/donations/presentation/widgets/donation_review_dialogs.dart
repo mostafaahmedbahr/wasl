@@ -21,7 +21,7 @@ Future<bool> askConfirmDonation(BuildContext context, Donation donation) async {
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(strings.donationConfirmTitle),
-      content: Text(strings.donationConfirmBody(amount, donation.caseCode)),
+      content: Text(strings.donationConfirmBody(amount, donation.caseLabel)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),

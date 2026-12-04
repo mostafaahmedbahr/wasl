@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
@@ -8,7 +7,6 @@ import 'package:wasl/core/cases/presentation/widgets/case_summary_card.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
-import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:wasl/core/widgets/inputs/app_text_field.dart';
@@ -18,9 +16,10 @@ import 'package:wasl/features/cases/presentation/view_model/cubit/cases_cubit.da
 import 'package:wasl/features/cases/presentation/view_model/states/cases_state.dart';
 import 'package:wasl/features/cases/presentation/widgets/cases_stats_strip.dart';
 import 'package:wasl/features/cases/presentation/widgets/cases_status_filter.dart';
+import 'package:wasl/features/public_cases/presentation/views/public_cases_view.dart';
 
-/// Cases tab. A charity (or org staff) sees its own cases; a donor sees a
-/// note until published cases are browsable.
+/// Cases tab. A charity (or org staff) sees its own cases; a donor sees the
+/// published cases (PublicCasesView).
 class CasesView extends StatelessWidget {
   const CasesView({
     required this.user,
@@ -37,7 +36,7 @@ class CasesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!user.isCharity) return const _DonorCasesPlaceholder();
+    if (!user.isCharity) return PublicCasesView(user: user);
 
     return BlocProvider(
       create: (_) => CasesCubit(
@@ -115,60 +114,17 @@ class _CasesScreenState extends State<_CasesScreen> {
             final item = visible[index];
             return CaseSummaryCard(
               householdCase: item,
-              onTap: () => Navigator.of(
-                context,
-              ).push(CaseDetailsView.route(caseId: item.id, initial: item)),
+              onTap: () => Navigator.of(context).push(
+                CaseDetailsView.route(
+                  caseId: item.id,
+                  initial: item,
+                  canPublish: true,
+                ),
+              ),
             );
           },
         );
       },
-    );
-  }
-}
-
-class _DonorCasesPlaceholder extends StatelessWidget {
-  const _DonorCasesPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.strings;
-
-    return ColoredBox(
-      color: AppColors.background,
-      child: Center(
-        child: Padding(
-          padding: EdgeInsets.all(28.r),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.volunteer_activism_rounded,
-                size: 48.r,
-                color: AppColors.primary,
-              ),
-              SizedBox(height: 12.r),
-              Text(
-                strings.casesDonorTitle,
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              SizedBox(height: 6.r),
-              Text(
-                strings.casesDonorSoon,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 13.sp,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -15,6 +15,9 @@ abstract interface class DonationsRepository {
     int limit = 20,
   });
 
+  /// The signed-in donor's own donations, newest first (DONOR-13).
+  Future<DonationsPage> myDonations({Object? after, int limit = 20});
+
   /// How many donations wait for the charity's review.
   Future<int> pendingCount();
 

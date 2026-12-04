@@ -36,6 +36,10 @@ class FakeDonationsRepository implements DonationsRepository {
   }
 
   @override
+  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async =>
+      DonationsPage(items: _byId.values.toList());
+
+  @override
   Future<int> pendingCount() async =>
       _byId.values.where((d) => d.isPending).length;
 

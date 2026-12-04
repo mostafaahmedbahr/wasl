@@ -59,6 +59,29 @@ class FirebaseDonationsRepository implements DonationsRepository {
   }
 
   @override
+  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async {
+    final uid = _uid();
+    try {
+      var query = _firestore
+          .collection(_donations)
+          .where('donorUid', isEqualTo: uid)
+          .orderBy('createdAt', descending: true)
+          .limit(limit);
+      if (after is DocumentSnapshot) query = query.startAfterDocument(after);
+
+      final docs = (await query.get()).docs;
+      return DonationsPage(
+        items: [for (final doc in docs) Donation.fromMap(doc.id, doc.data())],
+        cursor: docs.isEmpty ? after : docs.last,
+        hasMore: docs.length == limit,
+      );
+    } on FirebaseException catch (error) {
+      _log('myDonations', error);
+      throw DonationFailure(_code(error, 'donations_load_failed'));
+    }
+  }
+
+  @override
   Future<int> pendingCount() async {
     final orgId = await _orgId();
     try {

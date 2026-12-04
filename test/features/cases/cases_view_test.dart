@@ -159,7 +159,7 @@ void main() {
     expect(find.text('CASE-00002'), findsOneWidget);
   });
 
-  testWidgets('a donor sees a note, not the charity list', (tester) async {
+  testWidgets('a donor sees the published cases, not the charity list', (tester) async {
     final repository = FakeCasesRepository();
     await _pump(
       tester,
@@ -173,7 +173,7 @@ void main() {
         repository: repository,
       ),
     );
-    expect(find.textContaining('قريباً'), findsOneWidget);
+    expect(find.text('حالات تحتاج دعمك'), findsOneWidget);
     expect(repository.calls, 0);
   });
 

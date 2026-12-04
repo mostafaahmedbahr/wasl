@@ -42,7 +42,9 @@ class BottomNavView extends StatelessWidget {
         builder: (context, state) => Scaffold(
           body: IndexedStack(
             index: state.selectedIndex,
-            children: [for (final item in items) _screenFor(context, items, item)],
+            children: [
+              for (final item in items) _screenFor(context, items, item),
+            ],
           ),
           bottomNavigationBar: BottomNavBar(
             items: items,

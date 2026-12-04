@@ -17,6 +17,10 @@ class UnavailableDonationsRepository implements DonationsRepository {
   }) async => throw _failure;
 
   @override
+  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async =>
+      throw _failure;
+
+  @override
   Future<int> pendingCount() async => throw _failure;
 
   @override
