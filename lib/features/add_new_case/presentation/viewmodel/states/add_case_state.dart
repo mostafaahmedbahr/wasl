@@ -2,13 +2,21 @@ import 'package:flutter/foundation.dart';
 
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 
-enum CaseFormStep { basics, address, family, assessment, needs, review }
+enum CaseFormStep {
+  basics,
+  address,
+  family,
+  assessment,
+  needs,
+  documents,
+  review,
+}
 
 enum CaseSaveStatus { idle, saving, success, failure }
 
 enum DuplicateStatus { idle, checking, clear, found, failure }
 
-/// State for the six-stage add-case flow.
+/// State for the add-case flow (see [CaseFormStep]).
 @immutable
 class AddCaseState {
   const AddCaseState({
@@ -22,7 +30,7 @@ class AddCaseState {
     this.checkedNationalId,
   });
 
-  static const int totalSteps = 6;
+  static final int totalSteps = CaseFormStep.values.length;
 
   final CaseFormStep step;
   final CaseSaveStatus saveStatus;

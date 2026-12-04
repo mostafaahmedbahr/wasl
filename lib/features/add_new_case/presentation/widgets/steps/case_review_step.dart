@@ -11,29 +11,25 @@ import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
-import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
-import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
+import 'package:wasl/core/lang/add_case_strings.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_review_section.dart';
 
-/// Stage 6: document attachments, employee data and final review.
+/// Last stage: a read-only summary of every step (each with an edit link),
+/// the registering employee and the confirmation.
 class CaseReviewStep extends StatelessWidget {
   const CaseReviewStep({
     required this.form,
     required this.onFormChanged,
     required this.onEditStep,
-    required this.onPickImage,
-    required this.onRemoveImage,
     super.key,
   });
 
   final AddCaseFormData form;
   final VoidCallback onFormChanged;
   final ValueChanged<CaseFormStep> onEditStep;
-  final ValueChanged<CaseImageSlot> onPickImage;
-  final ValueChanged<CaseImageSlot> onRemoveImage;
 
   @override
   Widget build(BuildContext context) {
@@ -53,60 +49,10 @@ class CaseReviewStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CaseFormCard(
-          title: strings.addCaseDocumentsSection,
+          title: strings.addCaseReviewTitle,
           subtitle: strings.addCaseReviewSubtitle,
-          icon: Icons.folder_copy_outlined,
-          children: [
-            CaseResponsiveRow(
-              first: CaseImageFormField(
-                label: strings.addCaseIdFront,
-                hint: strings.addCaseImageHint,
-                file: form.idCardFront,
-                required: true,
-                onPick: () => onPickImage(CaseImageSlot.idFront),
-                onRemove: () => onRemoveImage(CaseImageSlot.idFront),
-                validator: (value) =>
-                    value == null ? strings.addCaseImageRequired : null,
-              ),
-              second: CaseImageFormField(
-                label: strings.addCaseIdBack,
-                hint: strings.addCaseImageHint,
-                file: form.idCardBack,
-                required: true,
-                onPick: () => onPickImage(CaseImageSlot.idBack),
-                onRemove: () => onRemoveImage(CaseImageSlot.idBack),
-                validator: (value) =>
-                    value == null ? strings.addCaseImageRequired : null,
-              ),
-            ),
-            CaseResponsiveRow(
-              first: CaseImageFormField(
-                label:
-                    '${strings.addCasePersonalPhoto} (${strings.addCaseOptional})',
-                hint: strings.addCaseImageHint,
-                file: form.personalPhoto,
-                onPick: () => onPickImage(CaseImageSlot.personalPhoto),
-                onRemove: () => onRemoveImage(CaseImageSlot.personalPhoto),
-              ),
-              second: CaseImageFormField(
-                label:
-                    '${strings.addCaseMedicalDocument} (${strings.addCaseOptional})',
-                hint: strings.addCaseImageHint,
-                file: form.medicalDocument,
-                onPick: () => onPickImage(CaseImageSlot.medicalDocument),
-                onRemove: () => onRemoveImage(CaseImageSlot.medicalDocument),
-              ),
-            ),
-            CaseImageFormField(
-              label:
-                  '${strings.addCaseSocialResearch} (${strings.addCaseOptional})',
-              hint: strings.addCaseImageHint,
-              file: form.socialResearch,
-              aspectRatio: 2.1,
-              onPick: () => onPickImage(CaseImageSlot.socialResearch),
-              onRemove: () => onRemoveImage(CaseImageSlot.socialResearch),
-            ),
-          ],
+          icon: Icons.fact_check_outlined,
+          children: const [],
         ),
         SizedBox(height: 12.r),
         CaseReviewSection(
@@ -360,6 +306,26 @@ class CaseReviewStep extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+        SizedBox(height: 12.r),
+        CaseReviewSection(
+          title: strings.addCaseReviewDocuments,
+          icon: Icons.folder_copy_outlined,
+          onEdit: () => onEditStep(CaseFormStep.documents),
+          children: [
+            for (final (label, file) in [
+              (strings.addCaseIdFront, form.idCardFront),
+              (strings.addCaseIdBack, form.idCardBack),
+              (strings.addCaseMedicalDocument, form.medicalDocument),
+              (strings.addCaseSocialResearch, form.socialResearch),
+            ])
+              CaseReviewRow(
+                label: label,
+                value: file == null
+                    ? strings.addCaseNotAttached
+                    : strings.addCaseAttached,
+              ),
           ],
         ),
         SizedBox(height: 12.r),

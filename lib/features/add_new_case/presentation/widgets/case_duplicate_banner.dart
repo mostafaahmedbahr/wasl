@@ -6,9 +6,9 @@ import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
-import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
 
-import '../add_case_strings.dart';
+import 'package:wasl/core/lang/add_case_strings.dart';
 
 /// Inline duplicate lookup feedback shown under the national-ID field.
 class CaseDuplicateBanner extends StatelessWidget {

@@ -1,4 +1,5 @@
 import 'package:wasl/core/widgets/app_error_banner.dart';
+import 'package:wasl/core/widgets/app_image_source_sheet.dart';
 import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,22 +12,23 @@ import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
-import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
-import 'package:wasl/features/add_new_case/presentation/cubit/add_case_cubit.dart';
-import 'package:wasl/features/add_new_case/presentation/cubit/add_case_form_cubit.dart';
-import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
+import 'package:wasl/core/lang/add_case_strings.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/cubit/add_case_cubit.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/cubit/add_case_form_cubit.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_bottom_bar.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_header.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_success_panel.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_address_step.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_assessment_step.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_basics_step.dart';
+import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_documents_step.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_family_step.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_needs_step.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/steps/case_review_step.dart';
 
-/// Six-stage household-case creation flow.
+/// Step-by-step household-case creation flow (see [CaseFormStep]).
 class AddNewCaseView extends StatelessWidget {
   const AddNewCaseView({
     required this.user,
@@ -97,40 +99,16 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
   Future<void> _pickImage(CaseImageSlot slot) async {
     if (_formCubit.state.isPickingImage) return;
 
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        final strings = sheetContext.strings;
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Material(
-                color: Colors.transparent,
-                child: ListTile(
-                  leading: const Icon(Icons.photo_camera_outlined),
-                  title: Text(strings.addCaseTakePhoto),
-                  onTap: () =>
-                      Navigator.of(sheetContext).pop(ImageSource.camera),
-                ),
-              ),
-              Material(
-                color: Colors.transparent,
-                child: ListTile(
-                  leading: const Icon(Icons.photo_library_outlined),
-                  title: Text(strings.addCaseChooseGallery),
-                  onTap: () =>
-                      Navigator.of(sheetContext).pop(ImageSource.gallery),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    final choice = await showAppImageSourceSheet(
+      context,
+      canRemove: _form.imageFor(slot) != null,
     );
-
-    if (source == null || !mounted) return;
+    if (choice == null || !mounted) return;
+    if (choice == AppImageSourceChoice.remove) {
+      _removeImage(slot);
+      return;
+    }
+    final source = choice.source!;
     if (!_formCubit.startPickingImage()) return;
 
     try {
@@ -264,8 +242,6 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
         onFormChanged: _formCubit.changed,
         onNationalIdChanged: _onNationalIdChanged,
         onDateOfBirthChanged: _formCubit.setDateOfBirth,
-        onPickImage: _pickImage,
-        onRemoveImage: _removeImage,
         onRetryDuplicates: _retryDuplicates,
       ),
       CaseFormStep.address => CaseAddressStep(
@@ -284,12 +260,15 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
         form: _form,
         onFormChanged: _formCubit.changed,
       ),
+      CaseFormStep.documents => CaseDocumentsStep(
+        form: _form,
+        onPickImage: _pickImage,
+        onRemoveImage: _removeImage,
+      ),
       CaseFormStep.review => CaseReviewStep(
         form: _form,
         onFormChanged: _formCubit.changed,
         onEditStep: context.read<AddCaseCubit>().goToStep,
-        onPickImage: _pickImage,
-        onRemoveImage: _removeImage,
       ),
     };
   }

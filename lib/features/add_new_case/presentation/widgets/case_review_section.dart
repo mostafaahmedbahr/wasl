@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/add_new_case/presentation/add_case_strings.dart';
+import 'package:wasl/core/lang/add_case_strings.dart';
 
 /// One titled block inside the final review step.
 class CaseReviewSection extends StatelessWidget {

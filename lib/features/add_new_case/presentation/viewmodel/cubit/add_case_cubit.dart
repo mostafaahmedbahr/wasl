@@ -6,10 +6,10 @@ import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
-import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
 
-/// Owns the six-stage add-case flow, duplicate lookup and submission.
+/// Owns the add-case flow, duplicate lookup and submission.
 class AddCaseCubit extends Cubit<AddCaseState> {
   AddCaseCubit(this._repository, {ImageUploader? imageUploader})
     : _imageUploader = imageUploader ?? const CloudinaryService(),
@@ -128,7 +128,6 @@ class AddCaseCubit extends Cubit<AddCaseState> {
       final documents = CaseDocumentUrls(
         idCardFrontUrl: await _upload(form.idCardFront),
         idCardBackUrl: await _upload(form.idCardBack),
-        personalPhotoUrl: await _upload(form.personalPhoto),
         medicalDocumentUrl: await _upload(form.medicalDocument),
         socialResearchUrl: await _upload(form.socialResearch),
       );

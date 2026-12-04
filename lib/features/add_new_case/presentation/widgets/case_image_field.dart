@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
-import '../add_case_strings.dart';
+import 'package:wasl/core/lang/add_case_strings.dart';
 
 /// Image picker tile with a local preview before upload.
 class CaseImageField extends StatelessWidget {
@@ -42,6 +42,8 @@ class CaseImageField extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 13.sp,
@@ -49,22 +51,26 @@ class CaseImageField extends StatelessWidget {
                 ),
               ),
             ),
-            if (required)
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.r, vertical: 2.r),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  context.strings.addCaseRequired,
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 9.5.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
+            SizedBox(width: 6.r),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 7.r, vertical: 2.r),
+              decoration: BoxDecoration(
+                color: required
+                    ? AppColors.accent.withValues(alpha: 0.16)
+                    : AppColors.muted.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Text(
+                required
+                    ? context.strings.addCaseRequired
+                    : context.strings.addCaseOptional,
+                style: TextStyle(
+                  color: required ? AppColors.text : AppColors.muted,
+                  fontSize: 9.5.sp,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
           ],
         ),
         if (hint != null) ...[
@@ -164,52 +170,58 @@ class _EmptyImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.background,
-      borderRadius: BorderRadius.circular(16.r),
-      child: InkWell(
-        onTap: onTap,
+    // The visible text is a generic call to action, so name the slot.
+    return Semantics(
+      label: label,
+      button: true,
+      child: Material(
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(16.r),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.border, width: 1.2),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 42.r,
-                height: 42.r,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16.r),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: AppColors.border, width: 1.2),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 8.r),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 42.r,
+                  height: 42.r,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.add_a_photo_outlined,
+                    size: 20.r,
+                    color: AppColors.primary,
+                  ),
                 ),
-                child: Icon(
-                  Icons.add_a_photo_outlined,
-                  size: 20.r,
-                  color: AppColors.primary,
+                SizedBox(height: 8.r),
+                Text(
+                  context.strings.addCaseTapToAttach,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              SizedBox(height: 8.r),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 12.5.sp,
-                  fontWeight: FontWeight.w700,
+                SizedBox(height: 2.r),
+                Text(
+                  hint ?? context.strings.addCaseImageHint,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.muted, fontSize: 10.5.sp),
                 ),
-              ),
-              SizedBox(height: 2.r),
-              Text(
-                hint ?? context.strings.addCaseImageHint,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.muted, fontSize: 10.5.sp),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:wasl/features/add_new_case/presentation/models/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/states/add_case_form_state.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_state.dart';
 
 /// Owns the add-case form data and notifies the wizard about every change.
 ///

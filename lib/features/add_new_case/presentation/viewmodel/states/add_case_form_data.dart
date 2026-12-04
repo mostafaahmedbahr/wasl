@@ -9,13 +9,7 @@ import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/family_member.dart';
 import 'package:wasl/core/cases/data/models/need.dart';
 
-enum CaseImageSlot {
-  idFront,
-  idBack,
-  personalPhoto,
-  medicalDocument,
-  socialResearch,
-}
+enum CaseImageSlot { idFront, idBack, medicalDocument, socialResearch }
 
 class FamilyMemberInput {
   FamilyMemberInput();
@@ -124,14 +118,12 @@ class AddCaseFormData {
 
   XFile? idCardFront;
   XFile? idCardBack;
-  XFile? personalPhoto;
   XFile? medicalDocument;
   XFile? socialResearch;
 
   XFile? imageFor(CaseImageSlot slot) => switch (slot) {
     CaseImageSlot.idFront => idCardFront,
     CaseImageSlot.idBack => idCardBack,
-    CaseImageSlot.personalPhoto => personalPhoto,
     CaseImageSlot.medicalDocument => medicalDocument,
     CaseImageSlot.socialResearch => socialResearch,
   };
@@ -142,8 +134,6 @@ class AddCaseFormData {
         idCardFront = file;
       case CaseImageSlot.idBack:
         idCardBack = file;
-      case CaseImageSlot.personalPhoto:
-        personalPhoto = file;
       case CaseImageSlot.medicalDocument:
         medicalDocument = file;
       case CaseImageSlot.socialResearch:
@@ -286,7 +276,6 @@ class AddCaseFormData {
 
     idCardFront = null;
     idCardBack = null;
-    personalPhoto = null;
     medicalDocument = null;
     socialResearch = null;
   }

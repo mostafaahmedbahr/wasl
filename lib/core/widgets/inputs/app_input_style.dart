@@ -123,7 +123,7 @@ class _Palette {
   );
 
   static final _Palette _light = _Palette(
-    fill: AppColors.background,
+    fill: AppColors.surface,
     border: AppColors.border,
     focus: AppColors.primary,
     focusText: AppColors.primary,

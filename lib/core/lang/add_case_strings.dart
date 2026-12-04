@@ -5,8 +5,8 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseEyebrow => isArabic ? 'سجل الأسر' : 'Household registry';
   String get addCaseTitle => isArabic ? 'إضافة حالة جديدة' : 'Add new case';
   String get addCaseSubtitle => isArabic
-      ? 'سجّل بيانات الأسرة على 6 مراحل، ثم راجعها قبل الحفظ.'
-      : 'Capture the household in 6 stages, then review before saving.';
+      ? 'سجّل بيانات الأسرة وأرفق مستنداتها، ثم راجعها قبل الحفظ.'
+      : 'Capture the household and its documents, then review before saving.';
   String get addCaseAutoCode => isArabic ? 'كود تلقائي' : 'Auto code';
   String get addCaseAutoCodeHint => isArabic
       ? 'يُولَّد عند الحفظ بصيغة CASE-00001'
@@ -22,7 +22,8 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseStepAssessment =>
       isArabic ? 'التقييم الاجتماعي' : 'Assessment';
   String get addCaseStepNeeds => isArabic ? 'الاحتياجات والمساعدات' : 'Needs';
-  String get addCaseStepReview => isArabic ? 'المستندات والمراجعة' : 'Review';
+  String get addCaseStepDocuments => isArabic ? 'المستندات' : 'Documents';
+  String get addCaseStepReview => isArabic ? 'المراجعة النهائية' : 'Review';
 
   String get addCaseBasicsTitle =>
       isArabic ? 'بيانات الحالة والهوية' : 'Case and identity details';
@@ -50,11 +51,20 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseNeedsSubtitle => isArabic
       ? 'حدّد نوع كل احتياج وكميته وأولويته، وسجّل المساعدات السابقة.'
       : 'Define each need, its quantity and priority, then record previous aid.';
+  String get addCaseDocumentsTitle =>
+      isArabic ? 'المستندات المرفقة' : 'Attached documents';
+  String get addCaseDocumentsSubtitle => isArabic
+      ? 'صورتا البطاقة مطلوبتان، وباقي المستندات اختيارية.'
+      : 'Both ID card sides are required; the other documents are optional.';
+  String get addCaseOtherDocumentsSection =>
+      isArabic ? 'مستندات إضافية' : 'Other documents';
   String get addCaseReviewTitle =>
-      isArabic ? 'المستندات والمراجعة النهائية' : 'Documents and final review';
+      isArabic ? 'المراجعة النهائية' : 'Final review';
   String get addCaseReviewSubtitle => isArabic
       ? 'راجع البيانات والمستندات؛ لا تُحفظ الحالة قبل تأكيدك.'
       : 'Review the data and documents; nothing is saved before you confirm.';
+  String get addCaseAttached => isArabic ? 'مرفق' : 'Attached';
+  String get addCaseNotAttached => isArabic ? 'غير مرفق' : 'Not attached';
 
   // Actions.
   String get addCaseNext => isArabic ? 'التالي' : 'Next';
@@ -99,13 +109,10 @@ extension AddCaseStringsX on AppStrings {
       isArabic ? 'صورة بطاقة الرقم القومي' : 'National ID images';
   String get addCaseIdFront => isArabic ? 'الوجه الأمامي' : 'Front side';
   String get addCaseIdBack => isArabic ? 'الوجه الخلفي' : 'Back side';
-  String get addCasePersonalPhoto => isArabic ? 'صورة شخصية' : 'Personal photo';
   String get addCaseImageHint => isArabic
       ? 'صورة واضحة، يفضّل إضاءة جيدة'
       : 'A clear photo with good lighting';
-  String get addCaseTakePhoto => isArabic ? 'التقاط صورة' : 'Take a photo';
-  String get addCaseChooseGallery =>
-      isArabic ? 'اختيار من المعرض' : 'Choose from gallery';
+  String get addCaseTapToAttach => isArabic ? 'اضغط للإرفاق' : 'Tap to attach';
   String get addCaseRemoveImage => isArabic ? 'إزالة الصورة' : 'Remove image';
   String get addCaseImageRequired =>
       isArabic ? 'هذه الصورة مطلوبة' : 'This image is required';
@@ -216,7 +223,7 @@ extension AddCaseStringsX on AppStrings {
   String get addCaseDocumentsSection =>
       isArabic ? 'المستندات المرفقة' : 'Attached documents';
   String get addCaseMedicalDocument =>
-      isArabic ? 'مستند طبي (عند الحاجة)' : 'Medical document (if needed)';
+      isArabic ? 'مستند طبي' : 'Medical document';
   String get addCaseSocialResearch =>
       isArabic ? 'بحث اجتماعي مرفق' : 'Attached social research';
   String get addCaseEmployeeName => isArabic

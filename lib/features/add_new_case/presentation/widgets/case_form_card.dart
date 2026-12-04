@@ -83,7 +83,7 @@ class CaseFormCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16.r),
+          if (children.isNotEmpty) SizedBox(height: 16.r),
           for (var index = 0; index < children.length; index++) ...[
             if (index > 0) SizedBox(height: 12.r),
             children[index],
