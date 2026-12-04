@@ -12,4 +12,7 @@ extension BottomNavStringsX on AppStrings {
   String get bottomNavDashboard => isArabic ? 'لوحة التحكم' : 'Dashboard';
   String get bottomNavAddNewCase => isArabic ? 'إضافة' : 'Add';
   String get bottomNavReports => isArabic ? 'التقارير' : 'Reports';
+  String get bottomNavAdminCharities => isArabic ? 'الجمعيات' : 'Charities';
+  String get bottomNavAdminCases => isArabic ? 'كل الحالات' : 'All cases';
+  String get bottomNavAdminUsers => isArabic ? 'المستخدمون' : 'Users';
 }

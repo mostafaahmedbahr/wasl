@@ -52,9 +52,36 @@ class AppUser {
 
   bool get isCharity => accountType == AccountType.charityOrg;
 
+  bool get isAppAdmin => accountType == AccountType.appAdmin;
+
+  /// Suspended accounts cannot sign in (set by the app admin).
+  bool get isSuspended => status == 'suspended';
+
   bool get isCharityPending =>
       isCharity &&
       (organizationStatus == null || organizationStatus != 'approved');
+
+  /// Copy with the fields the app admin can change.
+  AppUser copyWith({String? status, String? organizationStatus}) => AppUser(
+    uid: uid,
+    email: email,
+    displayName: displayName,
+    accountType: accountType,
+    status: status ?? this.status,
+    governorate: governorate,
+    area: area,
+    phoneMasked: phoneMasked,
+    phoneLast4: phoneLast4,
+    donorInterests: donorInterests,
+    showNameInDonations: showNameInDonations,
+    dateOfBirth: dateOfBirth,
+    gender: gender,
+    organizationNameAr: organizationNameAr,
+    organizationNameEn: organizationNameEn,
+    organizationContactEmail: organizationContactEmail,
+    organizationAddress: organizationAddress,
+    organizationStatus: organizationStatus ?? this.organizationStatus,
+  );
 
   factory AppUser.fromMap({
     required String uid,

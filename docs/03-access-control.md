@@ -21,6 +21,15 @@
 الصلاحية الفعلية = `globalRole` + `orgId` + `orgRoles[]` (custom claims يكتبها Admin SDK فقط) + `org.status`.
 في العميل: `UserRoles.fromClaims` و`RolePermissions` (`lib/core/auth/data/models/role_permissions.dart`) — للعرض فقط، والتنفيذ الحقيقي في Rules والدوال.
 
+### حسابات بدون claims (حل مؤقت حتى الـ Cloud Functions)
+
+| الحالة | كيف تُحدَّد | ما تسمح به القواعد |
+|---|---|---|
+| حساب جمعية | `users/{uid}.accountType == CHARITY_ORG` | يعمل كجمعية نفسه (`ownerOrgId = uid`): إضافة حالاته وقراءتها، ما دام `status == active` و`organizationProfile.status != rejected`. |
+| مدير التطبيق | `users/{uid}.accountType == ADMIN_FOR_APP` (يُضبط يدوياً من Firebase Console، ولا يمكن اختياره عند التسجيل) أو claim `SUPER_ADMIN` | قراءة كل المستخدمين وكل الحالات؛ تعديل `status` لأي حساب (`active`/`suspended`) و`organizationProfile.status` للجمعيات (`pending`/`approved`/`rejected`) فقط؛ لا يعدّل نفسه ولا حسابات مديرين آخرين. |
+
+الحساب الموقوف (`status == suspended`) لا يستطيع تسجيل الدخول في التطبيق.
+
 ### النطاقات (Scopes) المقترحة
 `registry_viewer` · `registry_writer` (لصاحب الملف فقط) · `identity_search` · `aid_writer` · `needs_manager` · `edit_requester` · `approval_decider` · `reports_viewer`.
 

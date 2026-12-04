@@ -20,7 +20,8 @@ List<RegisterStep> registerStepsFor(AccountType? type) => switch (type) {
     RegisterStep.details,
     RegisterStep.confirmation,
   ],
-  AccountType.donor || null => const [
+  // The app admin never signs up in the app; it falls back to the donor path.
+  AccountType.donor || AccountType.appAdmin || null => const [
     RegisterStep.accountType,
     RegisterStep.account,
     RegisterStep.details,

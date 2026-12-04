@@ -57,14 +57,53 @@ service cloud.firestore {
         ]);
     }
 
+    // The caller's own users/{uid} profile. Its accountType and status are
+    // only ever written at sign-up or by the app admin, never by the owner.
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveProfile() {
+      return myProfile().get('status', 'active') == 'active';
+    }
+
     // A charity account that signed up in the app has no org claims yet; it
-    // acts as its own organization, whose id is its uid. accountType is set
-    // once at sign-up and the profile cannot be updated by the client.
+    // acts as its own organization, whose id is its uid. A suspended account
+    // or a charity the app admin rejected loses that.
     function isCharityAccount() {
       return signedIn()
         && request.auth.token.get('globalRole', '') != 'DONOR'
-        && get(/databases/$(database)/documents/users/$(request.auth.uid))
-          .data.get('accountType', '') == 'CHARITY_ORG';
+        && myProfile().get('accountType', '') == 'CHARITY_ORG'
+        && isActiveProfile()
+        && myProfile().get('organizationProfile', {}).get('status', 'pending')
+          != 'rejected';
+    }
+
+    // App admin: the SUPER_ADMIN claim, or a profile whose accountType was set
+    // to ADMIN_FOR_APP by hand in the Firebase console (sign-up cannot).
+    function isAppAdmin() {
+      return isAdmin()
+        || (signedIn()
+          && myProfile().get('accountType', '') == 'ADMIN_FOR_APP'
+          && isActiveProfile());
+    }
+
+    // What the app admin may change on another account: its status and the
+    // review fields of a charity profile. Admin accounts are never editable
+    // from the app.
+    function isAllowedAdminUserUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.get('accountType', '') != 'ADMIN_FOR_APP'
+        && changed.hasOnly(['status', 'organizationProfile', 'statusUpdatedAt',
+          'statusUpdatedByUid'])
+        && request.resource.data.get('status', 'active') in ['active', 'suspended']
+        && (!changed.hasAny(['organizationProfile'])
+          || (resource.data.get('accountType', '') == 'CHARITY_ORG'
+            && request.resource.data.organizationProfile
+              .diff(resource.data.organizationProfile).affectedKeys()
+              .hasOnly(['status', 'reviewedAt', 'reviewedByUid'])
+            && request.resource.data.organizationProfile.status
+              in ['pending', 'approved', 'rejected']));
     }
 
     // Acts for [orgId]: any member of it, or the charity account that is it.
@@ -98,9 +137,10 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow read: if (signedIn() && request.auth.uid == uid) || isAppAdmin();
       // A new account may create its own profile once. Privileged fields and
-      // raw contact details are rejected; updates/deletes stay backend-only.
+      // raw contact details are rejected. Only the app admin may update a
+      // profile (see isAllowedAdminUserUpdate); deletes stay backend-only.
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.accountType in ['DONOR', 'CHARITY_ORG']
@@ -117,7 +157,10 @@ service cloud.firestore {
           'phone',
           'password'
         ]);
-      allow update, delete: if false;
+      allow update: if isAppAdmin()
+        && request.auth.uid != uid
+        && isAllowedAdminUserUpdate();
+      allow delete: if false;
     }
 
     match /orgMemberships/{membershipId} {
@@ -139,7 +182,7 @@ service cloud.firestore {
     // as its own organization (isCharityAccount). Updates/deletes stay
     // disabled; status changes will go through a Cloud Function.
     match /households/{householdId} {
-      allow read: if actsForOrg(resource.data.ownerOrgId);
+      allow read: if actsForOrg(resource.data.ownerOrgId) || isAppAdmin();
       allow create: if canCreateCaseFor(request.resource.data.ownerOrgId)
         && noRawNationalId()
         && request.resource.data.createdByUid == request.auth.uid

@@ -9,7 +9,9 @@ import 'package:wasl/features/login/data/repos/login_repository.dart';
 /// Firebase-backed sign-in adapter.
 ///
 /// A session is only valid when its linked `users/{uid}` profile exists; a
-/// missing profile signs the credential out so the form is shown again.
+/// missing profile signs the credential out so the form is shown again, and a
+/// suspended account (`status == suspended`, set by the app admin) is signed
+/// out with `account_suspended`.
 class FirebaseLoginRepository implements LoginRepository {
   const FirebaseLoginRepository(this._auth, this._firestore);
 
@@ -25,7 +27,7 @@ class FirebaseLoginRepository implements LoginRepository {
 
     try {
       final profile = await _readProfile(user.uid);
-      if (profile == null) {
+      if (profile == null || profile.isSuspended) {
         await _signOutQuietly();
         return null;
       }
@@ -52,6 +54,10 @@ class FirebaseLoginRepository implements LoginRepository {
       if (profile == null) {
         await _signOutQuietly();
         throw const AuthFailure('profile_missing');
+      }
+      if (profile.isSuspended) {
+        await _signOutQuietly();
+        throw const AuthFailure('account_suspended');
       }
       return profile;
     } on FirebaseAuthException catch (error) {

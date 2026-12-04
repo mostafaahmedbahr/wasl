@@ -293,6 +293,10 @@ extension AuthStringsX on AppStrings {
       isArabic
           ? 'تم إنشاء الحساب لكن تعذّر حفظ الملف. حاول مجدداً.'
           : 'The account was created but its profile could not be saved. Try again.',
+    'account_suspended' =>
+      isArabic
+          ? 'تم إيقاف هذا الحساب. تواصل مع إدارة التطبيق.'
+          : 'This account is suspended. Contact the app administration.',
     'profile_missing' =>
       isArabic
           ? 'لا يوجد ملف تعريف لهذا الحساب. تواصل مع الدعم.'

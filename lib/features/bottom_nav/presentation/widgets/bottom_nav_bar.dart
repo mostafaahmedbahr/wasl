@@ -80,6 +80,9 @@ class BottomNavBar extends StatelessWidget {
     BottomNavItem.dashboard => strings.bottomNavDashboard,
     BottomNavItem.addNewCase => strings.bottomNavAddNewCase,
     BottomNavItem.reports => strings.bottomNavReports,
+    BottomNavItem.adminCharities => strings.bottomNavAdminCharities,
+    BottomNavItem.adminCases => strings.bottomNavAdminCases,
+    BottomNavItem.adminUsers => strings.bottomNavAdminUsers,
   };
 }
 

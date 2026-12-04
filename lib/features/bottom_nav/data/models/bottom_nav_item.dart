@@ -10,7 +10,10 @@ enum BottomNavItem {
   more,
   dashboard,
   addNewCase,
-  reports;
+  reports,
+  adminCharities,
+  adminCases,
+  adminUsers;
 
   /// Icon glyph shown for the tab on the Material 3 navigation bar.
   IconData get icon => switch (this) {
@@ -21,6 +24,9 @@ enum BottomNavItem {
     BottomNavItem.dashboard => Icons.dashboard_rounded,
     BottomNavItem.addNewCase => Icons.add_circle_rounded,
     BottomNavItem.reports => Icons.bar_chart_rounded,
+    BottomNavItem.adminCharities => Icons.apartment_rounded,
+    BottomNavItem.adminCases => Icons.folder_shared_rounded,
+    BottomNavItem.adminUsers => Icons.manage_accounts_rounded,
   };
 }
 
@@ -34,6 +40,12 @@ extension AccountNavX on AccountType {
       BottomNavItem.home,
       BottomNavItem.cases,
       BottomNavItem.donations,
+      BottomNavItem.more,
+    ],
+    AccountType.appAdmin => const [
+      BottomNavItem.adminCharities,
+      BottomNavItem.adminCases,
+      BottomNavItem.adminUsers,
       BottomNavItem.more,
     ],
     AccountType.charityOrg => const [

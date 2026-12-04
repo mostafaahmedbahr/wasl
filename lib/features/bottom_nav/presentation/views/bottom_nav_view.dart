@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
+import 'package:wasl/features/admin/presentation/views/admin_cases_view.dart';
+import 'package:wasl/features/admin/presentation/views/admin_charities_view.dart';
+import 'package:wasl/features/admin/presentation/views/admin_users_view.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/bottom_nav/presentation/cubit/bottom_nav_cubit.dart';
 import 'package:wasl/features/bottom_nav/presentation/states/bottom_nav_state.dart';
@@ -64,5 +67,8 @@ class BottomNavView extends StatelessWidget {
     BottomNavItem.dashboard => const DashboardView(),
     BottomNavItem.addNewCase => AddNewCaseView(user: user),
     BottomNavItem.reports => const ReportsView(),
+    BottomNavItem.adminCharities => const AdminCharitiesView(),
+    BottomNavItem.adminCases => const AdminCasesView(),
+    BottomNavItem.adminUsers => AdminUsersView(currentUid: user.uid),
   };
 }

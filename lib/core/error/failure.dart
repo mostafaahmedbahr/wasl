@@ -25,6 +25,12 @@ final class CaseFailure extends Failure {
   const CaseFailure(super.code);
 }
 
+/// A failure raised by the app-admin screens. Codes: `admin_load_failed`,
+/// `admin_update_failed`, `permission_denied`, `firebase_unavailable`.
+final class AdminFailure extends Failure {
+  const AdminFailure(super.code);
+}
+
 /// A failure raised while reading the device location. Codes:
 /// `location_service_disabled`, `location_permission_denied`,
 /// `location_permission_denied_forever`, `location_unavailable`.

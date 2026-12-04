@@ -7,6 +7,9 @@ import 'package:wasl/core/location/data/repos_impl/device_location_repository.da
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
+import 'package:wasl/features/admin/data/repos/admin_repository.dart';
+import 'package:wasl/features/admin/data/repos_impl/firebase_admin_repository.dart';
+import 'package:wasl/features/admin/data/repos_impl/unavailable_admin_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos_impl/firebase_add_new_case_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos_impl/unavailable_add_new_case_repository.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
@@ -72,6 +75,9 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<ResetPasswordRepository>(
     () => FirebaseResetPasswordRepository(sl<FirebaseAuth>()),
   );
+  sl.registerLazySingleton<AdminRepository>(
+    () => FirebaseAdminRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
+  );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => FirebaseAddNewCaseRepository(
       sl<FirebaseAuth>(),
@@ -93,5 +99,8 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),
+  );
+  sl.registerLazySingleton<AdminRepository>(
+    () => const UnavailableAdminRepository(),
   );
 }
