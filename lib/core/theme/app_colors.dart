@@ -6,11 +6,16 @@ abstract final class AppColors {
   static const Color primary = Color(0xFF2E7D32);
   static const Color secondary = Color(0xFFA5C66B);
   static const Color accent = Color(0xFFD4AF37);
-  static const Color background = Color(0xFFF8F7F1);
+
+  /// Page canvas behind cards: a soft green-grey that is easy on the eyes.
+  static const Color background = Color(0xFFEAF0EC);
   static const Color surface = Colors.white;
+
+  /// Inset areas inside a white card (switch rows, image tiles, sub-cards).
+  static const Color surfaceMuted = Color(0xFFF4F8F5);
   static const Color text = Color(0xFF252D2A);
   static const Color muted = Color(0xFF6B756F);
-  static const Color border = Color(0xFFE2E6DF);
+  static const Color border = Color(0xFFDCE4DF);
   static const Color error = Color(0xFFB3261E);
 
   // Deep emerald canvas reserved for launch and authentication surfaces.

@@ -5,7 +5,9 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
+import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/cubit/add_case_cubit.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/cubit/add_case_form_cubit.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
@@ -13,12 +15,17 @@ import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field
 import '../../support/auth_test_harness.dart';
 
 class _NoopCaseRepository implements AddNewCaseRepository {
+  _NoopCaseRepository({this.createError});
+
+  final CaseFailure? createError;
+
   @override
   Future<List<CaseDuplicate>> findDuplicates(String nationalId) async =>
       const <CaseDuplicate>[];
 
   @override
-  Future<CreatedCase> createCase(CaseDraft draft) => throw UnimplementedError();
+  Future<CreatedCase> createCase(CaseDraft draft) async =>
+      throw createError ?? UnimplementedError();
 }
 
 const _charity = AppUser(
@@ -28,14 +35,20 @@ const _charity = AppUser(
   accountType: AccountType.charityOrg,
 );
 
-Future<void> _pumpCaseView(WidgetTester tester) async {
+Future<void> _pumpCaseView(
+  WidgetTester tester, {
+  AddNewCaseRepository? repository,
+}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await pumpAuthApp(
     tester,
     Scaffold(
-      body: AddNewCaseView(user: _charity, repository: _NoopCaseRepository()),
+      body: AddNewCaseView(
+        user: _charity,
+        repository: repository ?? _NoopCaseRepository(),
+      ),
     ),
   );
 }
@@ -122,5 +135,26 @@ void main() {
     expect(find.byType(CaseImageFormField), findsNothing);
     // The review scrolls; every row is built, some below the fold.
     expect(find.text('غير مرفق', skipOffstage: false), findsNWidgets(4));
+  });
+
+  testWidgets('a save error is shown as a toast', (tester) async {
+    await _pumpCaseView(
+      tester,
+      repository: _NoopCaseRepository(
+        createError: const CaseFailure('permission_denied'),
+      ),
+    );
+    final form = find.byType(Form);
+    await tester
+        .element(form)
+        .read<AddCaseCubit>()
+        .submit(tester.element(form).read<AddCaseFormCubit>().form);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('لا تملك صلاحية حفظ الحالة.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
   });
 }

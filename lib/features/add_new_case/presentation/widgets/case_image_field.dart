@@ -175,7 +175,7 @@ class _EmptyImageTile extends StatelessWidget {
       label: label,
       button: true,
       child: Material(
-        color: AppColors.background,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16.r),
         child: InkWell(
           onTap: onTap,
@@ -256,7 +256,7 @@ class _FilledImageTile extends StatelessWidget {
                 return Image.memory(snapshot.data!, fit: BoxFit.cover);
               }
               return Container(
-                color: AppColors.background,
+                color: AppColors.surfaceMuted,
                 alignment: Alignment.center,
                 child: snapshot.hasError
                     ? Icon(

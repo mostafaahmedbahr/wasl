@@ -1,6 +1,5 @@
-import 'package:wasl/core/widgets/app_error_banner.dart';
+import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/core/widgets/app_image_source_sheet.dart';
-import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -120,8 +119,9 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
       if (file != null && mounted) _formCubit.setImage(slot, file);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.stringsNow.addCaseImagePickFailed)),
+        AppToast.error(
+          context,
+          message: context.stringsNow.addCaseImagePickFailed,
         );
       }
     } finally {
@@ -156,15 +156,26 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Save errors and success are reported as toasts, like the rest of the
+    // app; field problems stay inline under each field.
     return BlocListener<AddCaseCubit, AddCaseState>(
       listenWhen: (previous, current) =>
-          current.errorCode != null && previous.errorCode != current.errorCode,
+          (current.errorCode != null &&
+              previous.errorCode != current.errorCode) ||
+          (current.isSuccess && !previous.isSuccess),
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.stringsNow.addCaseError(state.errorCode)),
-          ),
-        );
+        final strings = context.stringsNow;
+        if (state.isSuccess) {
+          AppToast.show(
+            context,
+            message: strings.addCaseSavedToast(state.createdCase!.caseCode),
+          );
+        } else {
+          AppToast.error(
+            context,
+            message: strings.addCaseError(state.errorCode),
+          );
+        }
       },
       child: BlocBuilder<AddCaseCubit, AddCaseState>(
         builder: (context, state) {
@@ -193,17 +204,6 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (state.errorCode != null)
-                              AppErrorBanner(
-                                tone: AppInputTone.light,
-                                margin: EdgeInsets.only(bottom: 12.r),
-                                message: context.strings.addCaseError(
-                                  state.errorCode,
-                                ),
-                                onDismiss: context
-                                    .read<AddCaseCubit>()
-                                    .clearError,
-                              ),
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
                               switchInCurve: Curves.easeOutCubic,

@@ -19,7 +19,7 @@ enum BottomNavItem {
     BottomNavItem.donations => Icons.volunteer_activism_rounded,
     BottomNavItem.more => Icons.expand_more_rounded,
     BottomNavItem.dashboard => Icons.dashboard_rounded,
-    BottomNavItem.addNewCase => Icons.add,
+    BottomNavItem.addNewCase => Icons.add_circle_rounded,
     BottomNavItem.reports => Icons.bar_chart_rounded,
   };
 }

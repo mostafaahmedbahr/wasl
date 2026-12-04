@@ -276,6 +276,8 @@ extension AddCaseStringsX on AppStrings {
   String addCaseSuccessBody(String code) => isArabic
       ? 'أُنشئت الحالة بالكود $code وهي الآن «جديد» بانتظار المراجعة.'
       : 'Case $code was created and is now “New”, awaiting review.';
+  String addCaseSavedToast(String code) =>
+      isArabic ? 'تم حفظ الحالة $code بنجاح' : 'Case $code saved successfully';
   String get addCaseSuccessCodeLabel => isArabic ? 'كود الحالة' : 'Case code';
   String get addCaseSuccessStatusLabel =>
       isArabic ? 'حالة الطلب' : 'Case status';

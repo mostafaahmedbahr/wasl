@@ -148,7 +148,7 @@ class _NeedCard extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 10.r),
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.border),
       ),

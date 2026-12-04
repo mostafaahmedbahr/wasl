@@ -19,6 +19,7 @@ abstract final class AppToast {
     required String message,
     IconData icon = Icons.check_circle_rounded,
     Duration duration = const Duration(seconds: 3),
+    bool isError = false,
   }) {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
@@ -31,6 +32,7 @@ abstract final class AppToast {
       builder: (_) => _AppToastCard(
         message: message,
         icon: icon,
+        isError: isError,
         duration: duration,
         onDismissed: () {
           if (identical(_current, entry)) _current = null;
@@ -43,6 +45,20 @@ abstract final class AppToast {
     overlay.insert(entry);
   }
 
+  /// Error variant of [show]: red accent, error icon, and a longer default
+  /// duration so the message can be read.
+  static void error(
+    BuildContext context, {
+    required String message,
+    Duration duration = const Duration(seconds: 5),
+  }) => show(
+    context,
+    message: message,
+    icon: Icons.error_outline_rounded,
+    duration: duration,
+    isError: true,
+  );
+
   /// Removes the visible toast, if any.
   static void hide() {
     _current?.remove();
@@ -54,12 +70,14 @@ class _AppToastCard extends StatefulWidget {
   const _AppToastCard({
     required this.message,
     required this.icon,
+    required this.isError,
     required this.duration,
     required this.onDismissed,
   });
 
   final String message;
   final IconData icon;
+  final bool isError;
   final Duration duration;
   final VoidCallback onDismissed;
 
@@ -110,6 +128,7 @@ class _AppToastCardState extends State<_AppToastCard>
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
+    final accent = widget.isError ? AppColors.error : AppColors.primary;
 
     return Positioned(
       top: topInset + 10.r,
@@ -129,9 +148,7 @@ class _AppToastCardState extends State<_AppToastCard>
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.22),
-                  ),
+                  border: Border.all(color: accent.withValues(alpha: 0.22)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.14),
@@ -146,14 +163,10 @@ class _AppToastCardState extends State<_AppToastCard>
                       width: 34.r,
                       height: 34.r,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.12),
+                        color: accent.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        widget.icon,
-                        size: 20.r,
-                        color: AppColors.primary,
-                      ),
+                      child: Icon(widget.icon, size: 20.r, color: accent),
                     ),
                     SizedBox(width: 10.r),
                     Expanded(

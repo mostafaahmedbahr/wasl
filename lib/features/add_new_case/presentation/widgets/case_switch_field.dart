@@ -23,7 +23,7 @@ class CaseSwitchField extends StatelessWidget {
     // The Material itself paints the fill and border: a coloured box between
     // it and the tile would hide the tile's ink splash.
     return Material(
-      color: AppColors.background,
+      color: AppColors.surfaceMuted,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14.r),

@@ -186,7 +186,7 @@ class _MemberCard extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: 10.r),
       child: Material(
-        color: AppColors.background,
+        color: AppColors.surfaceMuted,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.r),
           side: const BorderSide(color: AppColors.border),
