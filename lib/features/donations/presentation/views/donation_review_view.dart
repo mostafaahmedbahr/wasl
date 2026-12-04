@@ -20,11 +20,23 @@ import 'package:wasl/features/donations/presentation/widgets/donation_review_dia
 
 /// A charity's donation inbox: it opens each receipt and confirms or rejects
 /// the donation by hand (docs/05-user-flows.md §7, no Cloud Functions).
+///
+/// Used as the charity's "Donations" tab ([showBack] false) or pushed as a
+/// page.
 class DonationReviewView extends StatelessWidget {
-  const DonationReviewView({this.repository, super.key});
+  const DonationReviewView({
+    this.repository,
+    this.showBack = true,
+    this.newDonations,
+    super.key,
+  });
 
   /// Optional injection for tests; the app resolves from `sl`.
   final DonationsRepository? repository;
+  final bool showBack;
+
+  /// Fires when new receipts arrive, to reload the open tab quietly.
+  final Stream<Object?>? newDonations;
 
   static Route<void> route({DonationsRepository? repository}) =>
       MaterialPageRoute<void>(
@@ -34,15 +46,19 @@ class DonationReviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          DonationReviewCubit(repository ?? sl<DonationsRepository>())..load(),
-      child: const _DonationReviewScreen(),
+      create: (_) => DonationReviewCubit(
+        repository ?? sl<DonationsRepository>(),
+        newDonations: newDonations,
+      )..load(),
+      child: _DonationReviewScreen(showBack: showBack),
     );
   }
 }
 
 class _DonationReviewScreen extends StatelessWidget {
-  const _DonationReviewScreen();
+  const _DonationReviewScreen({required this.showBack});
+
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +73,7 @@ class _DonationReviewScreen extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<DonationReviewCubit>();
           return AppListPage(
-            leading: const BackButton(color: Colors.white),
+            leading: showBack ? const BackButton(color: Colors.white) : null,
             title: strings.donationReviewTitle,
             subtitle: strings.donationReviewSubtitle(state.pendingCount),
             icon: Icons.volunteer_activism_rounded,

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/widgets/settings_tiles.dart';
-import 'package:wasl/features/more/presentation/more_strings.dart';
+import 'package:wasl/core/lang/more_strings.dart';
 
 /// Confirmed sign-out action with an inline failure notice.
 class MoreSignOutButton extends StatelessWidget {

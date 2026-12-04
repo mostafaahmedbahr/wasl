@@ -4,24 +4,26 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
-import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
 import 'package:wasl/core/lang/dashboard_strings.dart';
+import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
+import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
-import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/cubit/dashboard_cubit.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/states/dashboard_state.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:wasl/features/dashboard/presentation/widgets/dashboard_pending_donations_banner.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_overview_sections.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_quick_actions.dart';
-import 'package:wasl/features/donations/presentation/views/donation_review_view.dart';
+import 'package:wasl/features/notifications/presentation/views/notifications_view.dart';
 import 'package:wasl/features/profile/presentation/widgets/profile_status_notice.dart';
 
 /// Operational dashboard tab for charity accounts: headline KPIs, quick
@@ -30,8 +32,7 @@ class DashboardView extends StatelessWidget {
   const DashboardView({
     this.user,
     this.onNavigate,
-    this.repository,
-    this.changes,
+    this.store,
     this.clock,
     super.key,
   });
@@ -40,22 +41,14 @@ class DashboardView extends StatelessWidget {
   final ValueChanged<BottomNavItem>? onNavigate;
 
   /// Optional injection for tests; the app resolves from `sl`.
-  final DashboardRepository? repository;
-  final Stream<String>? changes;
+  final OrgCasesStore? store;
   final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => DashboardCubit(
-        repository ?? sl<DashboardRepository>(),
-        changes:
-            changes ??
-            (sl.isRegistered<CaseChangeNotifier>()
-                ? sl<CaseChangeNotifier>().changes
-                : null),
-        clock: clock,
-      )..load(),
+      create: (_) =>
+          DashboardCubit(store ?? sl<OrgCasesStore>(), clock: clock)..load(),
       child: _DashboardScreen(user: user, onNavigate: onNavigate),
     );
   }
@@ -102,10 +95,14 @@ class _DashboardScreen extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 ..._statusBanner(user, strings),
+                DashboardPendingDonationsBanner(
+                  onOpen: onNavigate == null
+                      ? null
+                      : () => onNavigate!(BottomNavItem.donationReview),
+                ),
                 DashboardQuickActions(
                   onNavigate: onNavigate,
-                  onOpenDonations: () =>
-                      Navigator.of(context).push(DonationReviewView.route()),
+                  onAddCase: _addCase(context),
                 ),
                 SizedBox(height: 16.r),
                 if (state.truncated && summary != null && !summary.isEmpty) ...[
@@ -115,11 +112,7 @@ class _DashboardScreen extends StatelessWidget {
                   SizedBox(height: 12.r),
                 ],
                 if (summary == null || summary.isEmpty)
-                  _EmptyDashboardCard(
-                    onAddCase: onNavigate == null
-                        ? null
-                        : () => onNavigate!(BottomNavItem.addNewCase),
-                  )
+                  _EmptyDashboardCard(onAddCase: _addCase(context))
                 else
                   ..._populatedSections(context, summary, strings),
               ],
@@ -141,7 +134,8 @@ class _DashboardScreen extends StatelessWidget {
                     summary: summary,
                     onRefresh: state.status == ListLoadStatus.loading
                         ? null
-                        : cubit.load,
+                        : cubit.refresh,
+                    onOpenNotifications: () => _openNotifications(context),
                   ),
                 ),
                 body,
@@ -150,6 +144,25 @@ class _DashboardScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  VoidCallback? _addCase(BuildContext context) {
+    final current = user;
+    if (current == null) return null;
+    return () => Navigator.of(context).push(AddNewCaseView.route(current));
+  }
+
+  void _openNotifications(BuildContext context) {
+    if (context.read<NotificationsCubit?>() == null) return;
+    final navigate = onNavigate;
+    Navigator.of(context).push(
+      NotificationsView.route(
+        context,
+        onOpenDonations: navigate == null
+            ? null
+            : () => navigate(BottomNavItem.donationReview),
+      ),
     );
   }
 

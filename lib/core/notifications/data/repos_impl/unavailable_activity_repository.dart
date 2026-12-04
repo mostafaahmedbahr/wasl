@@ -1,0 +1,16 @@
+import 'package:wasl/core/donations/data/models/donation.dart';
+import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
+
+/// Fallback used when Firebase could not be initialized: no live feeds.
+class UnavailableActivityRepository implements ActivityRepository {
+  const UnavailableActivityRepository();
+
+  @override
+  Stream<List<Donation>> pendingDonations() => const Stream.empty();
+
+  @override
+  Stream<List<Donation>> myDonations() => const Stream.empty();
+
+  @override
+  Stream<String?> charityStatus() => const Stream.empty();
+}

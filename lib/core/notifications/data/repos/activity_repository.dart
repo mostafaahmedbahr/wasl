@@ -1,0 +1,17 @@
+import 'package:wasl/core/donations/data/models/donation.dart';
+
+/// Live Firestore feeds the notification center watches. Each stream reads
+/// its documents once and then only what changes.
+abstract interface class ActivityRepository {
+  /// The charity's donations waiting for review, oldest first. Drives the
+  /// donations badge and the "new donation" alerts.
+  Stream<List<Donation>> pendingDonations();
+
+  /// The donor's latest donations, newest first. Drives the
+  /// "confirmed / rejected" alerts.
+  Stream<List<Donation>> myDonations();
+
+  /// The charity account's review status (`pending` / `approved` /
+  /// `rejected`).
+  Stream<String?> charityStatus();
+}

@@ -3,17 +3,19 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/cases/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/presentation/view_model/states/cases_state.dart';
 
 /// Loads the organization's cases page by page and keeps the search text
-/// and status filter. Reloads by itself when [changes] reports a new case.
+/// and status filter. When [changes] reports a case, only that case is read
+/// again and patched in place, so loaded pages and scroll position stay.
 class CasesCubit extends Cubit<CasesState> {
   CasesCubit(this._repository, {Stream<String>? changes, this.pageSize = 20})
     : super(const CasesState()) {
-    _changes = changes?.listen((_) => load(silent: true));
+    _changes = changes?.listen(_patch);
   }
 
   final CasesRepository _repository;
@@ -79,6 +81,30 @@ class CasesCubit extends Cubit<CasesState> {
     } on Failure {
       if (!isClosed) emit(state.copyWith(isLoadingMore: false, hasMore: false));
     }
+  }
+
+  /// Re-reads one case: replaces its row, adds a new case on top, or drops
+  /// one that is gone. Before the first load there is nothing to patch.
+  Future<void> _patch(String caseId) async {
+    if (state.status != ListLoadStatus.loaded) return;
+    final HouseholdCase? updated;
+    try {
+      updated = await _repository.caseById(caseId);
+    } on Failure {
+      return; // The next pull-to-refresh corrects it.
+    }
+    if (isClosed) return;
+    final items = [...state.items];
+    final index = items.indexWhere((item) => item.id == caseId);
+    if (updated == null) {
+      if (index < 0) return;
+      items.removeAt(index);
+    } else if (index >= 0) {
+      items[index] = updated;
+    } else {
+      items.insert(0, updated);
+    }
+    emit(state.copyWith(items: items));
   }
 
   void search(String query) => emit(state.copyWith(query: query));

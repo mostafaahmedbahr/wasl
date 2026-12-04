@@ -24,6 +24,7 @@ class AppUser {
     this.organizationContactEmail,
     this.organizationAddress,
     this.organizationStatus,
+    this.organizationLogoUrl,
   });
 
   final String uid;
@@ -47,6 +48,7 @@ class AppUser {
   final String? organizationContactEmail;
   final String? organizationAddress;
   final String? organizationStatus;
+  final String? organizationLogoUrl;
 
   bool get isDonor => accountType == AccountType.donor;
 
@@ -81,6 +83,7 @@ class AppUser {
     organizationContactEmail: organizationContactEmail,
     organizationAddress: organizationAddress,
     organizationStatus: organizationStatus ?? this.organizationStatus,
+    organizationLogoUrl: organizationLogoUrl,
   );
 
   factory AppUser.fromMap({
@@ -115,6 +118,7 @@ class AppUser {
       organizationContactEmail: _asString(organization?['contactEmail']),
       organizationAddress: _asString(organization?['addressDetails']),
       organizationStatus: _asString(organization?['status']),
+      organizationLogoUrl: _asString(organization?['logoUrl']),
     );
   }
 

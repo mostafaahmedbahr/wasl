@@ -44,6 +44,11 @@ class AddNewCaseView extends StatelessWidget {
   /// Optional uploader injection; defaults to the Cloudinary adapter.
   final ImageUploader? imageUploader;
 
+  /// Opens the flow as its own page (from the dashboard or the cases list).
+  static Route<void> route(AppUser user) => MaterialPageRoute<void>(
+    builder: (_) => Scaffold(body: AddNewCaseView(user: user)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final caseRepository = repository ?? sl<AddNewCaseRepository>();

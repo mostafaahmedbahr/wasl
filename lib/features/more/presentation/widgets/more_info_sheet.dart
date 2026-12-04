@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/features/more/presentation/more_strings.dart';
+import 'package:wasl/core/lang/more_strings.dart';
 
 /// Opens a scrollable information sheet used by the about and privacy rows.
 Future<void> showMoreInfoSheet(

@@ -50,6 +50,13 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
+  /// Adopts a profile the signed-in user just saved (for example the
+  /// charity editing its details), so every tab sees the new values.
+  void updateUser(AppUser user) {
+    if (!state.isAuthenticated || state.user?.uid != user.uid) return;
+    emit(state.copyWith(user: user));
+  }
+
   /// Takes a session that was already checked (at launch) without asking
   /// the repository again.
   void adopt(AppUser? user) {

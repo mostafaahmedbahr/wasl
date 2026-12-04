@@ -15,6 +15,8 @@ class ReportHeader extends StatelessWidget {
     required this.period,
     required this.onPeriodChanged,
     required this.onRefresh,
+    this.onExport,
+    this.isExporting = false,
     this.report,
     super.key,
   });
@@ -22,6 +24,10 @@ class ReportHeader extends StatelessWidget {
   final ReportPeriod period;
   final ValueChanged<ReportPeriod> onPeriodChanged;
   final VoidCallback? onRefresh;
+
+  /// `null` hides the export button (nothing to export yet).
+  final VoidCallback? onExport;
+  final bool isExporting;
   final CaseReport? report;
 
   @override
@@ -106,6 +112,34 @@ class ReportHeader extends StatelessWidget {
               if (report != null) ...[
                 SizedBox(height: 14.r),
                 _Headlines(report: report, strings: strings),
+              ],
+              if (onExport != null) ...[
+                SizedBox(height: 12.r),
+                OutlinedButton.icon(
+                  onPressed: isExporting ? null : onExport,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.onSplash,
+                    disabledForegroundColor: AppColors.onSplashMuted,
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.35),
+                    ),
+                    minimumSize: Size.fromHeight(44.r),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                  ),
+                  icon: isExporting
+                      ? SizedBox(
+                          width: 16.r,
+                          height: 16.r,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.onSplash,
+                          ),
+                        )
+                      : Icon(Icons.table_view_rounded, size: 18.r),
+                  label: Text(strings.reportsExport),
+                ),
               ],
             ],
           ),

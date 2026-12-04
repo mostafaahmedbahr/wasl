@@ -132,75 +132,7 @@ class SettingsActionTile extends StatelessWidget {
   }
 }
 
-/// Preference row with a trailing switch.
-class SettingsSwitchTile extends StatelessWidget {
-  const SettingsSwitchTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return MergeSemantics(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 14.r, vertical: 9.r),
-        child: Row(
-          children: [
-            _TileIcon(icon: icon),
-            SizedBox(width: 12.r),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontSize: 13.5.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    SizedBox(height: 2.r),
-                    Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 12.sp,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            SizedBox(width: 8.r),
-            Switch.adaptive(
-              value: value,
-              onChanged: onChanged,
-              activeThumbColor: colorScheme.primary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Inline failure notice that follows the active light/dark theme.
+/// Inline failure notice for account screens.
 class SettingsErrorNotice extends StatelessWidget {
   const SettingsErrorNotice({required this.message, super.key});
 

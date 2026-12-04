@@ -1,13 +1,63 @@
 import 'package:wasl/core/lang/app_strings.dart';
 
-/// Bilingual copy for the more/account tab.
-///
-/// Kept inside the feature until the project moves to generated ARB files.
+/// Bilingual copy for the "More" tab.
 extension MoreStringsX on AppStrings {
-  String get moreTitle => isArabic ? 'حسابي' : 'My account';
+  String get moreTitle => isArabic ? 'المزيد' : 'More';
   String get moreSubtitle => isArabic
-      ? 'إدارة حسابك وتفضيلاتك.'
-      : 'Manage your account and preferences.';
+      ? 'إدارة الحساب والإعدادات في مكان واحد.'
+      : 'Your account and settings in one place.';
+
+  // Identity card.
+  String get moreEditCharity =>
+      isArabic ? 'تعديل بيانات الجمعية' : 'Edit charity details';
+  String get moreStatusApproved =>
+      isArabic ? 'جمعية معتمدة' : 'Approved charity';
+  String get moreStatusPending =>
+      isArabic ? 'قيد مراجعة الإدارة' : 'Pending admin review';
+  String get moreStatusRejected =>
+      isArabic ? 'لم يتم الاعتماد' : 'Not approved';
+  String get moreDonorBadge => isArabic ? 'متبرع' : 'Donor';
+  String get moreAdminBadge => isArabic ? 'مسؤول التطبيق' : 'App admin';
+
+  // Charity management.
+  String get moreManageSection =>
+      isArabic ? 'إدارة الجمعية' : 'Charity management';
+  String get moreCharityData =>
+      isArabic ? 'بيانات الجمعية والشعار' : 'Details & logo';
+  String get moreCharityDataHint => isArabic
+      ? 'الاسم، النبذة، التواصل، العنوان'
+      : 'Name, about, contact, address';
+  String get moreBankData =>
+      isArabic ? 'بيانات التبرع والحساب البنكي' : 'Donation & bank details';
+  String get moreBankDataHint => isArabic
+      ? 'تتحدّث تلقائياً في الحالات المنشورة'
+      : 'Synced to your published cases';
+  String get moreNotifications => isArabic ? 'الإشعارات' : 'Notifications';
+  String moreNotificationsHint(int unread) => unread == 0
+      ? (isArabic ? 'لا جديد' : 'All caught up')
+      : (isArabic ? '$unread إشعار جديد' : '$unread new');
+
+  // Operations.
+  String get moreOperationsSection => isArabic ? 'التشغيل' : 'Operations';
+  String get moreCases => isArabic ? 'الحالات' : 'Cases';
+  String get moreCasesHint => isArabic
+      ? 'تسجيل ومتابعة ملفات الأسر'
+      : 'Register and follow up households';
+  String get moreDonations =>
+      isArabic ? 'مراجعة التبرعات وأرشيفها' : 'Donation review & archive';
+  String moreDonationsHint(int pending) => pending == 0
+      ? (isArabic ? 'لا توجد تبرعات بانتظارك' : 'Nothing waiting')
+      : (isArabic
+            ? '$pending بانتظار المراجعة'
+            : '$pending waiting for review');
+  String get moreReports => isArabic ? 'التقارير والتصدير' : 'Reports & export';
+  String get moreReportsHint =>
+      isArabic ? 'أرقام الجمعية وملف Excel' : 'Figures and an Excel file';
+
+  // Donor.
+  String get moreMyDonations => isArabic ? 'تبرعاتي' : 'My donations';
+  String get moreMyDonationsHint =>
+      isArabic ? 'حالة كل تبرع وإيصاله' : 'The status of each donation';
 
   // Account.
   String get moreAccountSection => isArabic ? 'الحساب' : 'Account';
@@ -19,10 +69,6 @@ extension MoreStringsX on AppStrings {
   String get morePreferencesSection => isArabic ? 'التفضيلات' : 'Preferences';
   String get moreLanguage => isArabic ? 'اللغة' : 'Language';
   String get moreSwitchLanguage => isArabic ? 'English' : 'العربية';
-  String get moreTheme => isArabic ? 'الوضع الداكن' : 'Dark mode';
-  String get moreThemeHint => isArabic
-      ? 'استخدم ألواناً داكنة مريحة للعين'
-      : 'Use a darker palette that is easier on the eyes';
 
   // About.
   String get moreAboutSection => isArabic ? 'عن التطبيق' : 'About';

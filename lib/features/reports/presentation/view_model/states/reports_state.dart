@@ -5,9 +5,15 @@ import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/reports/data/models/case_report.dart';
 import 'package:wasl/features/reports/data/models/report_period.dart';
 
+/// Result of the last Excel export, shown once as a toast.
+enum ReportsExportNotice { shared, failed }
+
 @immutable
 class ReportsState {
   const ReportsState({
+    this.isExporting = false,
+    this.exportNotice,
+    this.exportSerial = 0,
     this.status = ListLoadStatus.loading,
     this.cases = const <HouseholdCase>[],
     this.truncated = false,
@@ -27,7 +33,16 @@ class ReportsState {
   /// Why the load failed (see `casesError`).
   final String? errorCode;
 
+  final bool isExporting;
+  final ReportsExportNotice? exportNotice;
+
+  /// Grows with every export result so the same toast can show twice.
+  final int exportSerial;
+
   ReportsState copyWith({
+    bool? isExporting,
+    ReportsExportNotice? exportNotice,
+    int? exportSerial,
     ListLoadStatus? status,
     List<HouseholdCase>? cases,
     bool? truncated,
@@ -36,6 +51,9 @@ class ReportsState {
     String? errorCode,
   }) {
     return ReportsState(
+      isExporting: isExporting ?? this.isExporting,
+      exportNotice: exportNotice ?? this.exportNotice,
+      exportSerial: exportSerial ?? this.exportSerial,
       status: status ?? this.status,
       cases: cases ?? this.cases,
       truncated: truncated ?? this.truncated,

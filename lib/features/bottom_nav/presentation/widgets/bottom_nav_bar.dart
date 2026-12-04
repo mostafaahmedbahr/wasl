@@ -20,6 +20,7 @@ class BottomNavBar extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.badges = const {},
     super.key,
   });
 
@@ -27,12 +28,14 @@ class BottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
 
+  /// Count shown on a tab (for example donations waiting for review).
+  final Map<BottomNavItem, int> badges;
+
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = colorScheme.brightness == Brightness.dark;
 
     return SafeArea(
       top: false,
@@ -40,7 +43,7 @@ class BottomNavBar extends StatelessWidget {
         margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
         padding: EdgeInsets.symmetric(horizontal: 4.r, vertical: 10.r),
         decoration: BoxDecoration(
-          color: colorScheme.surface.withValues(alpha: isDark ? 0.94 : 0.9),
+          color: colorScheme.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
           border: Border(
             top: BorderSide(
@@ -49,7 +52,7 @@ class BottomNavBar extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+              color: Colors.black.withValues(alpha: 0.16),
               blurRadius: 28.r,
               offset: Offset(0, 14.r),
             ),
@@ -62,6 +65,7 @@ class BottomNavBar extends StatelessWidget {
                 child: _NavTab(
                   label: _labelOf(strings, items[index]),
                   icon: items[index].icon,
+                  badge: badges[items[index]] ?? 0,
                   selected: index == selectedIndex,
                   onTap: () => onDestinationSelected(index),
                 ),
@@ -78,7 +82,7 @@ class BottomNavBar extends StatelessWidget {
     BottomNavItem.donations => strings.bottomNavDonations,
     BottomNavItem.more => strings.bottomNavMore,
     BottomNavItem.dashboard => strings.bottomNavDashboard,
-    BottomNavItem.addNewCase => strings.bottomNavAddNewCase,
+    BottomNavItem.donationReview => strings.bottomNavDonations,
     BottomNavItem.reports => strings.bottomNavReports,
     BottomNavItem.adminCharities => strings.bottomNavAdminCharities,
     BottomNavItem.adminCases => strings.bottomNavAdminCases,
@@ -93,10 +97,12 @@ class _NavTab extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    this.badge = 0,
   });
 
   final String label;
   final IconData icon;
+  final int badge;
   final bool selected;
   final VoidCallback onTap;
 
@@ -129,12 +135,17 @@ class _NavTab extends StatelessWidget {
                       )
                     : null,
               ),
-              child: Icon(
-                icon,
-                size: 22,
-                color: selected
-                    ? colorScheme.onPrimary
-                    : colorScheme.onSurfaceVariant,
+              child: Badge(
+                isLabelVisible: badge > 0,
+                label: Text(badge > 99 ? '99+' : '$badge'),
+                backgroundColor: AppColors.error,
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: selected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             SizedBox(height: 6.r),

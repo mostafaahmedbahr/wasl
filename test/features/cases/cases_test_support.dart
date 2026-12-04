@@ -1,5 +1,6 @@
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/cases/data/repos/org_cases_repository.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/case_details/data/models/case_donations_summary.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
@@ -27,6 +28,51 @@ class FakeCasesRepository implements CasesRepository {
       cursor: end,
       hasMore: end < cases.length,
     );
+  }
+
+  @override
+  Future<HouseholdCase?> caseById(String id) async {
+    for (final item in cases) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+}
+
+/// The shared org-cases source behind `OrgCasesStore`, paged like
+/// Firestore; the cursor is the index of the next item.
+class FakeOrgCasesRepository implements OrgCasesRepository {
+  FakeOrgCasesRepository({List<HouseholdCase>? cases, this.error})
+    : cases = cases ?? sampleCases();
+
+  List<HouseholdCase> cases;
+  CaseFailure? error;
+  int pageCalls = 0;
+  int byIdCalls = 0;
+
+  @override
+  String? currentUid = 'charity-1';
+
+  @override
+  Future<OrgCasesPage> page({Object? after, required int limit}) async {
+    pageCalls++;
+    if (error != null) throw error!;
+    final start = after as int? ?? 0;
+    final end = (start + limit).clamp(0, cases.length);
+    return OrgCasesPage(
+      items: cases.sublist(start, end),
+      cursor: end,
+      hasMore: end < cases.length,
+    );
+  }
+
+  @override
+  Future<HouseholdCase?> byId(String id) async {
+    byIdCalls++;
+    for (final item in cases) {
+      if (item.id == id) return item;
+    }
+    return null;
   }
 }
 

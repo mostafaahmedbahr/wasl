@@ -7,9 +7,11 @@ import 'package:wasl/core/cases/presentation/widgets/case_summary_card.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
+import 'package:wasl/core/lang/dashboard_strings.dart';
 import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:wasl/core/widgets/inputs/app_text_field.dart';
+import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/presentation/view_model/cubit/cases_cubit.dart';
@@ -47,13 +49,15 @@ class CasesView extends StatelessWidget {
                 ? sl<CaseChangeNotifier>().changes
                 : null),
       )..load(),
-      child: const _CasesScreen(),
+      child: _CasesScreen(user: user),
     );
   }
 }
 
 class _CasesScreen extends StatefulWidget {
-  const _CasesScreen();
+  const _CasesScreen({required this.user});
+
+  final AppUser user;
 
   @override
   State<_CasesScreen> createState() => _CasesScreenState();
@@ -78,7 +82,7 @@ class _CasesScreenState extends State<_CasesScreen> {
         final cubit = context.read<CasesCubit>();
         final visible = state.visible;
 
-        return AppListPage(
+        final page = AppListPage(
           title: strings.casesTitle,
           subtitle: strings.casesSubtitle(state.items.length),
           icon: Icons.folder_copy_rounded,
@@ -123,6 +127,18 @@ class _CasesScreenState extends State<_CasesScreen> {
               ),
             );
           },
+        );
+
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          body: page,
+          floatingActionButton: FloatingActionButton.extended(
+            heroTag: 'add-case',
+            onPressed: () =>
+                Navigator.of(context).push(AddNewCaseView.route(widget.user)),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(strings.dashboardActionAddCase),
+          ),
         );
       },
     );

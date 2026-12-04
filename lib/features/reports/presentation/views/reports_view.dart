@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
 import 'package:wasl/core/lang/reports_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
-import 'package:wasl/features/reports/data/repos/reports_repository.dart';
+import 'package:wasl/core/widgets/app_toast.dart';
+import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
 import 'package:wasl/features/reports/presentation/view_model/cubit/reports_cubit.dart';
 import 'package:wasl/features/reports/presentation/view_model/states/reports_state.dart';
 import 'package:wasl/features/reports/presentation/widgets/report_header.dart';
@@ -18,23 +19,19 @@ import 'package:wasl/features/reports/presentation/widgets/report_sections.dart'
 /// Charity reports tab: aggregated figures over the charity's own cases
 /// for a chosen period. Nothing on it identifies a family.
 class ReportsView extends StatelessWidget {
-  const ReportsView({this.repository, this.changes, this.clock, super.key});
+  const ReportsView({this.store, this.exporter, this.clock, super.key});
 
-  /// Optional injection for tests; the app provides the Firestore adapter.
-  final ReportsRepository? repository;
-  final Stream<String>? changes;
+  /// Optional injections for tests; the app resolves from `sl`.
+  final OrgCasesStore? store;
+  final ReportExportRepository? exporter;
   final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ReportsCubit(
-        repository ?? sl<ReportsRepository>(),
-        changes:
-            changes ??
-            (sl.isRegistered<CaseChangeNotifier>()
-                ? sl<CaseChangeNotifier>().changes
-                : null),
+        store ?? sl<OrgCasesStore>(),
+        exporter: exporter ?? sl<ReportExportRepository>(),
         clock: clock,
       )..load(),
       child: const _ReportsScreen(),
@@ -47,7 +44,15 @@ class _ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ReportsCubit, ReportsState>(
+    return BlocConsumer<ReportsCubit, ReportsState>(
+      listenWhen: (previous, current) =>
+          current.exportSerial != previous.exportSerial,
+      listener: (context, state) {
+        final strings = context.stringsNow;
+        if (state.exportNotice == ReportsExportNotice.failed) {
+          AppToast.error(context, message: strings.reportsExportFailed);
+        }
+      },
       builder: (context, state) {
         final cubit = context.read<ReportsCubit>();
         final strings = context.strings;
@@ -101,7 +106,7 @@ class _ReportsScreen extends StatelessWidget {
           color: AppColors.background,
           child: RefreshIndicator(
             color: AppColors.primary,
-            onRefresh: () => cubit.load(silent: true),
+            onRefresh: cubit.refresh,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
@@ -111,7 +116,11 @@ class _ReportsScreen extends StatelessWidget {
                     onPeriodChanged: cubit.selectPeriod,
                     onRefresh: state.status == ListLoadStatus.loading
                         ? null
-                        : cubit.load,
+                        : cubit.refresh,
+                    onExport: report == null || state.cases.isEmpty
+                        ? null
+                        : () => cubit.export(context.stringsNow),
+                    isExporting: state.isExporting,
                     report: state.cases.isEmpty ? null : report,
                   ),
                 ),

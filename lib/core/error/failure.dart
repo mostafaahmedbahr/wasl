@@ -46,3 +46,16 @@ final class AdminFailure extends Failure {
 final class LocationFailure extends Failure {
   const LocationFailure(super.code);
 }
+
+/// A failure raised while reading or saving the charity's own profile.
+/// Codes: `profile_load_failed`, `profile_save_failed`, `permission_denied`,
+/// `not_signed_in`, `firebase_unavailable`.
+final class ProfileFailure extends Failure {
+  const ProfileFailure(super.code);
+}
+
+/// A failure raised while building or sharing an exported report. Codes:
+/// `export_failed`.
+final class ExportFailure extends Failure {
+  const ExportFailure(super.code);
+}

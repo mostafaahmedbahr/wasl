@@ -1,57 +1,115 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/features/more/presentation/more_strings.dart';
+import 'package:wasl/core/lang/more_strings.dart';
+import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:wasl/core/theme/app_colors.dart';
+import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/more/presentation/widgets/more_about_card.dart';
+import 'package:wasl/features/more/presentation/widgets/more_account_sections.dart';
+import 'package:wasl/features/more/presentation/widgets/more_identity_card.dart';
 import 'package:wasl/features/more/presentation/widgets/more_preferences_card.dart';
-import 'package:wasl/features/more/presentation/widgets/more_profile_link.dart';
 import 'package:wasl/features/more/presentation/widgets/more_sign_out_button.dart';
+import 'package:wasl/features/notifications/presentation/views/notifications_view.dart';
+import 'package:wasl/features/org_profile/presentation/views/org_profile_edit_view.dart';
+import 'package:wasl/features/profile/presentation/views/profile_view.dart';
 
-/// Account navigation, preferences and session actions for the signed-in user.
+/// The "More" tab, built from the account type: who is signed in, charity
+/// management and operations (charities) or giving (donors), language,
+/// about and sign out.
 class MoreView extends StatelessWidget {
   const MoreView({
     required this.user,
+    this.onNavigate,
     this.onSignOut,
+    this.onUserUpdated,
     this.isSigningOut = false,
     this.signOutErrorCode,
     super.key,
   });
 
   final AppUser user;
+  final ValueChanged<BottomNavItem>? onNavigate;
   final VoidCallback? onSignOut;
+
+  /// Receives the refreshed profile after the charity edits it.
+  final ValueChanged<AppUser>? onUserUpdated;
   final bool isSigningOut;
   final String? signOutErrorCode;
+
+  void _editCharity(BuildContext context) => Navigator.of(
+    context,
+  ).push(OrgProfileEditView.route(onSaved: onUserUpdated));
+
+  void _openNotifications(BuildContext context) {
+    if (context.read<NotificationsCubit?>() == null) return;
+    final navigate = onNavigate;
+    Navigator.of(context).push(
+      NotificationsView.route(
+        context,
+        onOpenDonations: navigate == null
+            ? null
+            : () => navigate(
+                user.isCharity
+                    ? BottomNavItem.donationReview
+                    : BottomNavItem.donations,
+              ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
 
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          context.pagePadding,
-          18.r,
-          context.pagePadding,
-          28.r,
-        ),
-        children: [
-          _MoreHeader(title: strings.moreTitle, subtitle: strings.moreSubtitle),
-          SizedBox(height: 18.r),
-          MoreProfileLink(user: user),
-          SizedBox(height: 22.r),
-          const MorePreferencesCard(),
-          SizedBox(height: 22.r),
-          const MoreAboutCard(),
-          SizedBox(height: 24.r),
-          MoreSignOutButton(
-            onSignOut: onSignOut,
-            isSigningOut: isSigningOut,
-            errorCode: signOutErrorCode,
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            context.pagePadding,
+            18.r,
+            context.pagePadding,
+            28.r,
           ),
-        ],
+          children: [
+            _MoreHeader(
+              title: strings.moreTitle,
+              subtitle: strings.moreSubtitle,
+            ),
+            SizedBox(height: 16.r),
+            MoreIdentityCard(
+              user: user,
+              onEdit: user.isCharity ? () => _editCharity(context) : null,
+            ),
+            SizedBox(height: 22.r),
+            MoreAccountSections(
+              user: user,
+              onNavigate: onNavigate,
+              onEditCharity: () => _editCharity(context),
+              onOpenNotifications: () => _openNotifications(context),
+              onOpenProfile: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ProfileView(user: user),
+                ),
+              ),
+            ),
+            SizedBox(height: 22.r),
+            const MorePreferencesCard(),
+            SizedBox(height: 22.r),
+            const MoreAboutCard(),
+            SizedBox(height: 24.r),
+            MoreSignOutButton(
+              onSignOut: onSignOut,
+              isSigningOut: isSigningOut,
+              errorCode: signOutErrorCode,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -65,9 +123,6 @@ class _MoreHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -75,8 +130,8 @@ class _MoreHeader extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: colorScheme.onSurface,
+            style: TextStyle(
+              color: AppColors.text,
               fontSize: 23.sp,
               fontWeight: FontWeight.w800,
             ),
@@ -85,8 +140,8 @@ class _MoreHeader extends StatelessWidget {
         SizedBox(height: 4.r),
         Text(
           subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+          style: TextStyle(
+            color: AppColors.muted,
             fontSize: 12.5.sp,
             height: 1.4,
           ),

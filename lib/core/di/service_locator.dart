@@ -5,12 +5,26 @@ import 'package:get_it/get_it.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
+import 'package:wasl/core/cases/data/repos/org_cases_repository.dart';
+import 'package:wasl/core/cases/data/repos_impl/firebase_org_cases_repository.dart';
+import 'package:wasl/core/cases/data/repos_impl/unavailable_org_cases_repository.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
+import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
+import 'package:wasl/core/notifications/data/repos_impl/firebase_activity_repository.dart';
+import 'package:wasl/core/notifications/data/repos_impl/unavailable_activity_repository.dart';
+import 'package:wasl/core/notifications/data/services/notification_store.dart';
+import 'package:wasl/core/notifications/data/services/system_notifier.dart';
+import 'package:wasl/features/org_profile/data/repos/org_profile_repository.dart';
+import 'package:wasl/features/org_profile/data/repos_impl/firebase_org_profile_repository.dart';
+import 'package:wasl/features/org_profile/data/repos_impl/unavailable_org_profile_repository.dart';
 import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
+import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
+import 'package:wasl/features/reports/data/repos_impl/excel_report_export_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/case_details/data/repos_impl/firebase_case_details_repository.dart';
@@ -18,7 +32,6 @@ import 'package:wasl/features/case_details/data/repos_impl/unavailable_case_deta
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/firebase_cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
-import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/aid_records/data/repos/aid_records_repository.dart';
 import 'package:wasl/features/aid_records/data/repos_impl/firebase_aid_records_repository.dart';
 import 'package:wasl/features/aid_records/data/repos_impl/unavailable_aid_records_repository.dart';
@@ -28,8 +41,6 @@ import 'package:wasl/features/donate/data/repos_impl/unavailable_donate_reposito
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/data/repos_impl/firebase_donations_repository.dart';
 import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
-import 'package:wasl/features/dashboard/data/repos_impl/firebase_dashboard_repository.dart';
-import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/home/data/repos/home_repository.dart';
 import 'package:wasl/features/home/data/repos_impl/firebase_home_repository.dart';
@@ -51,9 +62,6 @@ import 'package:wasl/features/public_cases/data/repos_impl/unavailable_public_ca
 import 'package:wasl/features/publish_case/data/repos/publish_case_repository.dart';
 import 'package:wasl/features/publish_case/data/repos_impl/firebase_publish_case_repository.dart';
 import 'package:wasl/features/publish_case/data/repos_impl/unavailable_publish_case_repository.dart';
-import 'package:wasl/features/reports/data/repos/reports_repository.dart';
-import 'package:wasl/features/reports/data/repos_impl/firebase_reports_repository.dart';
-import 'package:wasl/features/reports/data/repos_impl/unavailable_reports_repository.dart';
 import 'package:wasl/features/register/data/repos_impl/firebase_register_repository.dart';
 import 'package:wasl/features/register/data/repos_impl/unavailable_register_repository.dart';
 
@@ -82,6 +90,13 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   );
   sl.registerLazySingleton<PhoneDialer>(() => const UrlLauncherPhoneDialer());
   sl.registerLazySingleton<CaseChangeNotifier>(CaseChangeNotifier.new);
+  sl.registerLazySingleton<NotificationStore>(
+    () => const SharedPreferencesNotificationStore(),
+  );
+  sl.registerLazySingleton<SystemNotifier>(LocalSystemNotifier.new);
+  sl.registerLazySingleton<ReportExportRepository>(
+    () => const ExcelReportExportRepository(),
+  );
   sl.registerLazySingleton<LocationRepository>(
     () => const DeviceLocationRepository(),
   );
@@ -94,6 +109,15 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   } else {
     _registerUnavailableRepositories();
   }
+
+  // One shared copy of the organization's cases for the dashboard and
+  // reports; it patches single cases as CaseChangeNotifier reports them.
+  sl.registerLazySingleton<OrgCasesStore>(
+    () => OrgCasesStore(
+      sl<OrgCasesRepository>(),
+      changes: sl<CaseChangeNotifier>().changes,
+    ),
+  );
 }
 
 ({FirebaseAuth auth, FirebaseFirestore firestore})? _resolveFirebase() {
@@ -121,18 +145,28 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<AdminRepository>(
     () => FirebaseAdminRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
   );
-  sl.registerLazySingleton<CasesRepository>(
-    () => FirebaseCasesRepository(
+  sl.registerLazySingleton<OrgCasesRepository>(
+    () => FirebaseOrgCasesRepository(
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
       sl<CaseOrgResolver>(),
     ),
   );
-  sl.registerLazySingleton<DashboardRepository>(
-    () => FirebaseDashboardRepository(
+  sl.registerLazySingleton<CasesRepository>(
+    () => FirebaseCasesRepository(sl<OrgCasesRepository>()),
+  );
+  sl.registerLazySingleton<ActivityRepository>(
+    () => FirebaseActivityRepository(
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
       sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<OrgProfileRepository>(
+    () => FirebaseOrgProfileRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<ImageUploader>(),
     ),
   );
   sl.registerLazySingleton<PublishCaseRepository>(
@@ -177,13 +211,6 @@ void _registerFirebaseRepositories() {
       sl<CaseChangeNotifier>(),
     ),
   );
-  sl.registerLazySingleton<ReportsRepository>(
-    () => FirebaseReportsRepository(
-      sl<FirebaseAuth>(),
-      sl<FirebaseFirestore>(),
-      sl<CaseOrgResolver>(),
-    ),
-  );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => FirebaseCaseDetailsRepository(
       sl<FirebaseAuth>(),
@@ -215,11 +242,14 @@ void _registerUnavailableRepositories() {
   sl.registerLazySingleton<CasesRepository>(
     () => const UnavailableCasesRepository(),
   );
-  sl.registerLazySingleton<DashboardRepository>(
-    () => const UnavailableDashboardRepository(),
+  sl.registerLazySingleton<OrgCasesRepository>(
+    () => const UnavailableOrgCasesRepository(),
   );
-  sl.registerLazySingleton<ReportsRepository>(
-    () => const UnavailableReportsRepository(),
+  sl.registerLazySingleton<OrgProfileRepository>(
+    () => const UnavailableOrgProfileRepository(),
+  );
+  sl.registerLazySingleton<ActivityRepository>(
+    () => const UnavailableActivityRepository(),
   );
   sl.registerLazySingleton<DonationsRepository>(
     () => const UnavailableDonationsRepository(),

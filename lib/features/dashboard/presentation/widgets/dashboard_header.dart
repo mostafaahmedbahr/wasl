@@ -5,6 +5,7 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/dashboard_strings.dart';
+import 'package:wasl/core/notifications/presentation/widgets/notifications_bell.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
 
@@ -15,12 +16,14 @@ class DashboardHeader extends StatelessWidget {
     required this.user,
     required this.summary,
     required this.onRefresh,
+    this.onOpenNotifications,
     super.key,
   });
 
   final AppUser? user;
   final DashboardSummary? summary;
   final VoidCallback? onRefresh;
+  final VoidCallback? onOpenNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +100,8 @@ class DashboardHeader extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (onOpenNotifications != null)
+                    NotificationsBell(onPressed: onOpenNotifications!),
                   IconButton(
                     onPressed: onRefresh,
                     tooltip: strings.refresh,

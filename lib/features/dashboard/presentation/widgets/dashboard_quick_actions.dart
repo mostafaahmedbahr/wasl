@@ -13,17 +13,17 @@ import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 class DashboardQuickActions extends StatelessWidget {
   const DashboardQuickActions({
     required this.onNavigate,
-    this.onOpenDonations,
+    this.onAddCase,
     super.key,
   });
 
   final ValueChanged<BottomNavItem>? onNavigate;
 
-  /// Opens the donation review screen (it is not a tab).
-  final VoidCallback? onOpenDonations;
+  /// Opens the add-case flow as a page (it is not a tab).
+  final VoidCallback? onAddCase;
 
-  VoidCallback? _onTap(BottomNavItem target) {
-    if (target == BottomNavItem.donations) return onOpenDonations;
+  VoidCallback? _onTap(BottomNavItem? target) {
+    if (target == null) return onAddCase;
     final navigate = onNavigate;
     return navigate == null ? null : () => navigate(target);
   }
@@ -35,7 +35,7 @@ class DashboardQuickActions extends StatelessWidget {
       (
         icon: Icons.add_circle_rounded,
         label: strings.dashboardActionAddCase,
-        target: BottomNavItem.addNewCase,
+        target: null,
         primary: true,
       ),
       (
@@ -47,7 +47,7 @@ class DashboardQuickActions extends StatelessWidget {
       (
         icon: Icons.volunteer_activism_rounded,
         label: strings.donationActionLabel,
-        target: BottomNavItem.donations,
+        target: BottomNavItem.donationReview,
         primary: false,
       ),
       (

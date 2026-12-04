@@ -149,6 +149,7 @@ class _LoginScreenState extends State<_LoginScreen> {
     return BottomNavView(
       user: state.user!,
       onSignOut: context.read<LoginCubit>().signOut,
+      onUserUpdated: context.read<LoginCubit>().updateUser,
       isSigningOut: state.isSigningOut,
       signOutErrorCode: state.errorCode,
     );

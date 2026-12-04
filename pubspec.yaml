@@ -55,6 +55,10 @@ dependencies:
   crypto: ^3.0.8
   geocoding: ^5.0.1
   url_launcher: ^6.3.3
+  flutter_local_notifications: ^19.5.0
+  excel: ^4.0.6
+  share_plus: ^13.3.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

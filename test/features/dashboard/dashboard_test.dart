@@ -6,12 +6,13 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
-import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/dashboard/presentation/views/dashboard_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -29,19 +30,8 @@ const _charity = AppUser(
   organizationStatus: 'approved',
 );
 
-class _FakeDashboardRepository implements DashboardRepository {
-  _FakeDashboardRepository(this.cases, {this.error, this.truncated = false});
-
-  List<HouseholdCase> cases;
-  CaseFailure? error;
-  bool truncated;
-
-  @override
-  Future<DashboardSource> organizationCases() async {
-    if (error != null) throw error!;
-    return DashboardSource(cases: cases, truncated: truncated);
-  }
-}
+OrgCasesStore _store(List<HouseholdCase> cases, {Stream<String>? changes}) =>
+    OrgCasesStore(FakeOrgCasesRepository(cases: cases), changes: changes);
 
 Future<void> _pump(WidgetTester tester, Widget view) async {
   tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
@@ -130,7 +120,7 @@ void main() {
         tester,
         DashboardView(
           user: _charity,
-          repository: _FakeDashboardRepository(sampleCases()),
+          store: _store(sampleCases()),
           clock: () => _now,
           onNavigate: (item) => navigatedTo = item,
         ),
@@ -144,9 +134,9 @@ void main() {
       expect(find.text('أبرز الاحتياجات المطلوبة'), findsOneWidget);
       expect(find.text('CASE-00001'), findsWidgets);
 
-      await tester.tap(find.text('إضافة حالة'));
+      await tester.tap(find.text('التبرعات'));
       await tester.pumpAndSettle();
-      expect(navigatedTo, BottomNavItem.addNewCase);
+      expect(navigatedTo, BottomNavItem.donationReview);
 
       await tester.tap(find.text('التقارير'));
       await tester.pumpAndSettle();
@@ -162,7 +152,7 @@ void main() {
         tester,
         DashboardView(
           user: pendingCharity,
-          repository: _FakeDashboardRepository(const []),
+          store: _store(const []),
           clock: () => _now,
           onNavigate: (item) => navigatedTo = item,
         ),
@@ -173,21 +163,23 @@ void main() {
 
       await tester.tap(find.text('إضافة حالة').last);
       await tester.pumpAndSettle();
-      expect(navigatedTo, BottomNavItem.addNewCase);
+      // Adding a case opens its own page now (it is no longer a tab).
+      expect(find.byType(AddNewCaseView), findsOneWidget);
+      expect(navigatedTo, isNull);
     });
 
     testWidgets('shows failure message and retries successfully', (
       tester,
     ) async {
-      final repository = _FakeDashboardRepository(
-        const [],
+      final repository = FakeOrgCasesRepository(
+        cases: const [],
         error: const CaseFailure('permission_denied'),
       );
       await _pump(
         tester,
         DashboardView(
           user: _charity,
-          repository: repository,
+          store: OrgCasesStore(repository),
           clock: () => _now,
         ),
       );
@@ -202,10 +194,10 @@ void main() {
       expect(find.text('CASE-00001'), findsWidgets);
     });
 
-    testWidgets('reloads quietly when CaseChangeNotifier emits', (
+    testWidgets('patches only the changed case when CaseChangeNotifier emits', (
       tester,
     ) async {
-      final repository = _FakeDashboardRepository(const []);
+      final repository = FakeOrgCasesRepository(cases: const []);
       final changes = StreamController<String>.broadcast();
       addTearDown(changes.close);
 
@@ -213,8 +205,7 @@ void main() {
         tester,
         DashboardView(
           user: _charity,
-          repository: repository,
-          changes: changes.stream,
+          store: OrgCasesStore(repository, changes: changes.stream),
           clock: () => _now,
         ),
       );
@@ -225,6 +216,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('CASE-00001'), findsWidgets);
+      // One read for the changed case, no full reload.
+      expect(repository.pageCalls, 1);
+      expect(repository.byIdCalls, 1);
     });
 
     testWidgets('tapping a case opens CaseDetailsView', (tester) async {
@@ -237,7 +231,7 @@ void main() {
         tester,
         DashboardView(
           user: _charity,
-          repository: _FakeDashboardRepository(cases),
+          store: _store(cases),
           clock: () => _now,
         ),
       );

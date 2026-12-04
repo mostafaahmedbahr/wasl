@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/widgets/section_card.dart';
 import 'package:wasl/core/widgets/settings_tiles.dart';
-import 'package:wasl/features/more/presentation/more_strings.dart';
+import 'package:wasl/core/lang/more_strings.dart';
 import 'package:wasl/features/more/presentation/widgets/more_info_sheet.dart';
 
 /// App information, privacy copy and the current build version.

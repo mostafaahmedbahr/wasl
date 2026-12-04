@@ -15,7 +15,6 @@ import 'package:wasl/core/services/onboarding_store.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
-import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/unavailable_admin_repository.dart';
@@ -24,8 +23,13 @@ import 'package:wasl/features/case_details/data/repos/case_details_repository.da
 import 'package:wasl/features/case_details/data/repos_impl/unavailable_case_details_repository.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
-import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
-import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
+import 'package:wasl/core/cases/data/repos/org_cases_repository.dart';
+import 'package:wasl/core/cases/data/repos_impl/unavailable_org_cases_repository.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
+import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
+import 'package:wasl/core/notifications/data/repos_impl/unavailable_activity_repository.dart';
+import 'package:wasl/core/notifications/data/services/notification_store.dart';
+import 'package:wasl/core/notifications/data/services/system_notifier.dart';
 import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/features/home/data/repos/home_repository.dart';
 import 'package:wasl/features/home/data/repos_impl/unavailable_home_repository.dart';
@@ -44,8 +48,6 @@ import 'package:wasl/features/forgot_password/data/repos/reset_password_reposito
 import 'package:wasl/features/login/data/models/login_credentials.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
 import 'package:wasl/features/register/data/models/registration_draft.dart';
-import 'package:wasl/features/reports/data/repos/reports_repository.dart';
-import 'package:wasl/features/reports/data/repos_impl/unavailable_reports_repository.dart';
 import 'package:wasl/features/register/data/repos/register_repository.dart';
 
 /// In-memory fakes for every auth feature, backed by one shared session.
@@ -134,10 +136,13 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
     ..registerSingleton<OnboardingStore>(MemoryOnboardingStore())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
-    ..registerSingleton<DashboardRepository>(
-      const UnavailableDashboardRepository(),
+    ..registerSingleton<OrgCasesRepository>(const UnavailableOrgCasesRepository())
+    ..registerSingleton<OrgCasesStore>(
+      OrgCasesStore(const UnavailableOrgCasesRepository()),
     )
-    ..registerSingleton<ReportsRepository>(const UnavailableReportsRepository())
+    ..registerSingleton<ActivityRepository>(const UnavailableActivityRepository())
+    ..registerSingleton<NotificationStore>(MemoryNotificationStore())
+    ..registerSingleton<SystemNotifier>(const NoopSystemNotifier())
     ..registerSingleton<DonationsRepository>(
       const UnavailableDonationsRepository(),
     )
@@ -210,10 +215,7 @@ Widget authTestApp(Widget child, {FakeAuthRepository? repositories}) {
   registerAuthFakes(repositories ?? FakeAuthRepository());
 
   return MultiBlocProvider(
-    providers: [
-      BlocProvider<LangCubit>(create: (_) => LangCubit()),
-      BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
-    ],
+    providers: [BlocProvider<LangCubit>(create: (_) => LangCubit())],
     child: AppScreenUtil.init(
       child: MaterialApp(
         theme: AppTheme.light,

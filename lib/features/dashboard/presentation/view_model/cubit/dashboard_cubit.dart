@@ -2,43 +2,40 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
-import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/states/dashboard_state.dart';
 
-/// Loads the charity's cases and builds [DashboardSummary].
+/// Builds [DashboardSummary] from the shared [OrgCasesStore].
 ///
-/// Reloads quietly when [changes] emits an added or updated case id.
+/// The store loads once and patches single cases as they change, so this
+/// cubit only rebuilds the summary; it never reads Firestore itself.
 class DashboardCubit extends Cubit<DashboardState> {
-  DashboardCubit(
-    this._repository, {
-    Stream<String>? changes,
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now,
-       super(const DashboardState()) {
-    _changes = changes?.listen((_) => load(silent: true));
+  DashboardCubit(this._store, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const DashboardState()) {
+    _snapshots = _store.snapshots.listen(_apply);
   }
 
-  final DashboardRepository _repository;
+  final OrgCasesStore _store;
   final DateTime Function() _clock;
-  StreamSubscription<String>? _changes;
+  late final StreamSubscription<OrgCasesSnapshot> _snapshots;
 
-  Future<void> load({bool silent = false}) async {
-    if (!silent || state.status != ListLoadStatus.loaded) {
-      emit(state.copyWith(status: ListLoadStatus.loading, clearError: true));
-    }
+  Future<void> load() async {
+    final current = _store.current;
+    if (current != null) return _apply(current);
+    emit(state.copyWith(status: ListLoadStatus.loading, clearError: true));
+    await _run(_store.ensureLoaded);
+  }
+
+  /// Pull-to-refresh: keeps the current figures on screen while reloading.
+  Future<void> refresh() => _run(_store.refresh);
+
+  Future<void> _run(Future<OrgCasesSnapshot> Function() action) async {
     try {
-      final source = await _repository.organizationCases();
-      if (isClosed) return;
-      emit(
-        DashboardState(
-          status: ListLoadStatus.loaded,
-          summary: DashboardSummary.build(source.cases, now: _clock()),
-          truncated: source.truncated,
-        ),
-      );
+      _apply(await action());
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(
@@ -47,11 +44,21 @@ class DashboardCubit extends Cubit<DashboardState> {
     }
   }
 
-  Future<void> refresh() => load(silent: true);
+  void _apply(OrgCasesSnapshot snapshot) {
+    if (isClosed) return;
+    emit(
+      DashboardState(
+        status: ListLoadStatus.loaded,
+        summary: DashboardSummary.build(snapshot.cases, now: _clock()),
+        truncated: snapshot.truncated,
+        isPartial: !snapshot.isComplete,
+      ),
+    );
+  }
 
   @override
   Future<void> close() async {
-    await _changes?.cancel();
+    await _snapshots.cancel();
     return super.close();
   }
 }

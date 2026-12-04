@@ -1,0 +1,70 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
+import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
+
+/// Snapshot listeners on `donations` and the user's own profile. The
+/// queries match the read rules and use the existing composite indexes
+/// `(orgId, status, createdAt)` and `(donorUid, createdAt desc)`.
+class FirebaseActivityRepository implements ActivityRepository {
+  const FirebaseActivityRepository(
+    this._auth,
+    this._firestore,
+    this._orgResolver,
+  );
+
+  /// Enough for the badge ("99+") without reading an unbounded list.
+  static const int pendingLimit = 100;
+  static const int myDonationsLimit = 30;
+
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
+  final CaseOrgResolver _orgResolver;
+
+  @override
+  Stream<List<Donation>> pendingDonations() async* {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final orgId = await _orgResolver.ownerOrgIdOf(user);
+    yield* _firestore
+        .collection('donations')
+        .where('orgId', isEqualTo: orgId)
+        .where('status', isEqualTo: DonationStatus.pendingReview.backendValue)
+        .orderBy('createdAt')
+        .limit(pendingLimit)
+        .snapshots()
+        .map(_donations);
+  }
+
+  @override
+  Stream<List<Donation>> myDonations() {
+    final user = _auth.currentUser;
+    if (user == null) return const Stream.empty();
+    return _firestore
+        .collection('donations')
+        .where('donorUid', isEqualTo: user.uid)
+        .orderBy('createdAt', descending: true)
+        .limit(myDonationsLimit)
+        .snapshots()
+        .map(_donations);
+  }
+
+  @override
+  Stream<String?> charityStatus() {
+    final user = _auth.currentUser;
+    if (user == null) return const Stream.empty();
+    return _firestore.collection('users').doc(user.uid).snapshots().map((doc) {
+      final org = doc.data()?['organizationProfile'];
+      return org is Map ? org['status'] as String? : null;
+    });
+  }
+
+  static List<Donation> _donations(QuerySnapshot<Map<String, dynamic>> s) => [
+    // Skip local echoes without a server time; they arrive again once
+    // written, with createdAt set.
+    for (final doc in s.docs)
+      if (doc.data()['createdAt'] != null) Donation.fromMap(doc.id, doc.data()),
+  ];
+}

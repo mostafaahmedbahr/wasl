@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/reports/data/models/case_report.dart';
 import 'package:wasl/features/reports/data/models/report_period.dart';
-import 'package:wasl/features/reports/data/repos/reports_repository.dart';
+import 'package:wasl/features/reports/data/models/report_workbook.dart';
+import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
 import 'package:wasl/features/reports/presentation/views/reports_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -15,18 +17,19 @@ import '../cases/cases_test_support.dart';
 
 final _now = DateTime(2026, 12, 4);
 
-class _FakeReportsRepository implements ReportsRepository {
-  _FakeReportsRepository(this.cases, {this.error});
-
-  List<HouseholdCase> cases;
-  CaseFailure? error;
+class _FakeExporter implements ReportExportRepository {
+  ReportWorkbook? last;
+  bool fail = false;
 
   @override
-  Future<ReportSource> organizationCases() async {
-    if (error != null) throw error!;
-    return ReportSource(cases: cases);
+  Future<void> exportAndShare(ReportWorkbook workbook) async {
+    if (fail) throw const ExportFailure('export_failed');
+    last = workbook;
   }
 }
+
+OrgCasesStore _store(List<HouseholdCase> cases) =>
+    OrgCasesStore(FakeOrgCasesRepository(cases: cases));
 
 /// sampleCases (Dec 1, Nov 28, Nov 20) plus one in October with no needs.
 List<HouseholdCase> _cases() => [
@@ -107,7 +110,8 @@ void main() {
       await _pump(
         tester,
         ReportsView(
-          repository: _FakeReportsRepository(_cases()),
+          store: _store(_cases()),
+          exporter: _FakeExporter(),
           clock: () => _now,
         ),
       );
@@ -131,7 +135,8 @@ void main() {
       await _pump(
         tester,
         ReportsView(
-          repository: _FakeReportsRepository([
+          exporter: _FakeExporter(),
+          store: _store([
             householdCase(createdAt: '2025-01-01T10:00:00.000'),
           ]),
           clock: () => _now,
@@ -145,13 +150,17 @@ void main() {
     });
 
     testWidgets('no cases at all, then a failure with retry', (tester) async {
-      final repository = _FakeReportsRepository(
-        const [],
+      final repository = FakeOrgCasesRepository(
+        cases: const [],
         error: const CaseFailure('permission_denied'),
       );
       await _pump(
         tester,
-        ReportsView(repository: repository, clock: () => _now),
+        ReportsView(
+          store: OrgCasesStore(repository),
+          exporter: _FakeExporter(),
+          clock: () => _now,
+        ),
       );
       expect(find.textContaining('لا تملك صلاحية'), findsOneWidget);
 
@@ -165,14 +174,14 @@ void main() {
     });
 
     testWidgets('a new case reloads the report', (tester) async {
-      final repository = _FakeReportsRepository(const []);
+      final repository = FakeOrgCasesRepository(cases: const []);
       final changes = StreamController<String>.broadcast();
       addTearDown(changes.close);
       await _pump(
         tester,
         ReportsView(
-          repository: repository,
-          changes: changes.stream,
+          store: OrgCasesStore(repository, changes: changes.stream),
+          exporter: _FakeExporter(),
           clock: () => _now,
         ),
       );

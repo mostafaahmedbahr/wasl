@@ -64,4 +64,39 @@ extension ReportsStringsX on AppStrings {
       ? 'التقرير مبني على أحدث $count حالة فقط.'
       : 'This report covers the newest $count cases only.';
   String get reportsUnknown => isArabic ? 'غير محدد' : 'Not set';
+
+  // Excel export.
+  String get reportsExport => isArabic ? 'تصدير Excel' : 'Export to Excel';
+  String get reportsExportFailed => isArabic
+      ? 'تعذّر تجهيز ملف التقرير. حاول مجدداً.'
+      : 'Could not build the report file. Try again.';
+  String get reportsExportReady =>
+      isArabic ? 'ملف التقرير جاهز للمشاركة' : 'The report file is ready';
+  String get reportsSheetSummary => isArabic ? 'ملخص' : 'Summary';
+  String get reportsSheetCases => isArabic ? 'الحالات' : 'Cases';
+  String get reportsSheetNeeds => isArabic ? 'الاحتياجات' : 'Needs';
+  String reportsExportTitle(String period) =>
+      isArabic ? 'تقرير الجمعية — $period' : 'Charity report — $period';
+  String reportsExportGenerated(String date) =>
+      isArabic ? 'تاريخ الإصدار: $date' : 'Generated: $date';
+  String get reportsExportPrivacy => isArabic
+      ? 'لا يحتوي الملف على أسماء أو أرقام قومية أو أرقام هواتف.'
+      : 'No names, national IDs or phone numbers are included.';
+  String get reportsColItem => isArabic ? 'البند' : 'Item';
+  String get reportsColValue => isArabic ? 'القيمة' : 'Value';
+  String get reportsColCount => isArabic ? 'العدد' : 'Count';
+  String get reportsColUrgent => isArabic ? 'عاجل' : 'Urgent';
+  String get reportsColCaseCode => isArabic ? 'كود الحالة' : 'Case code';
+  String get reportsColStatus => isArabic ? 'حالة الملف' : 'Status';
+  String get reportsColGovernorate => isArabic ? 'المحافظة' : 'Governorate';
+  String get reportsColArea => isArabic ? 'المنطقة' : 'Area';
+  String get reportsColFamily => isArabic ? 'عدد الأفراد' : 'Family size';
+  String get reportsColClassification =>
+      isArabic ? 'التصنيف' : 'Classification';
+  String get reportsColNeeds => isArabic ? 'الاحتياجات' : 'Needs';
+  String get reportsColUrgentNeeds =>
+      isArabic ? 'احتياجات عاجلة' : 'Urgent needs';
+  String get reportsColCost =>
+      isArabic ? 'التكلفة التقديرية' : 'Estimated cost';
+  String get reportsColCreated => isArabic ? 'تاريخ التسجيل' : 'Registered on';
 }

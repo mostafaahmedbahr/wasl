@@ -9,12 +9,16 @@ class DashboardState {
     this.status = ListLoadStatus.loading,
     this.summary,
     this.truncated = false,
+    this.isPartial = false,
     this.errorCode,
   });
 
   final ListLoadStatus status;
   final DashboardSummary? summary;
   final bool truncated;
+
+  /// `true` while older cases are still loading in the background.
+  final bool isPartial;
 
   /// Why the load failed (see `casesError`).
   final String? errorCode;
@@ -23,6 +27,7 @@ class DashboardState {
     ListLoadStatus? status,
     DashboardSummary? summary,
     bool? truncated,
+    bool? isPartial,
     String? errorCode,
     bool clearError = false,
   }) {
@@ -30,6 +35,7 @@ class DashboardState {
       status: status ?? this.status,
       summary: summary ?? this.summary,
       truncated: truncated ?? this.truncated,
+      isPartial: isPartial ?? this.isPartial,
       errorCode: clearError ? null : errorCode ?? this.errorCode,
     );
   }

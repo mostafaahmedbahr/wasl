@@ -7,7 +7,6 @@ import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
-import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/splash/presentation/views/app_launch.dart';
 
 /// App shell. Screens are added as their features come online.
@@ -20,10 +19,7 @@ class WaslApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider<LangCubit>(create: (_) => LangCubit()),
-        BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
-      ],
+      providers: [BlocProvider<LangCubit>(create: (_) => LangCubit())],
       child: const _WaslAppView(),
     );
   }
@@ -35,7 +31,6 @@ class _WaslAppView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LangCubit>().state;
-    final theme = context.watch<ThemeCubit>().state;
 
     return AppScreenUtil.init(
       child: MaterialApp(
@@ -49,8 +44,7 @@ class _WaslAppView extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: theme.mode,
+        themeMode: ThemeMode.light,
         builder: (context, child) => Directionality(
           textDirection: lang.direction,
           child: child ?? const SizedBox.shrink(),

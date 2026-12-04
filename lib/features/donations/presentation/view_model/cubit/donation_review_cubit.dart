@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/error/failure.dart';
@@ -8,13 +10,30 @@ import 'package:wasl/features/donations/presentation/view_model/states/donation_
 
 /// Loads a charity's donations tab by tab and confirms or rejects them by
 /// hand (DONOR-3). A decided donation leaves the pending tab at once.
+///
+/// [newDonations] fires when donors upload new receipts (the live listener
+/// of the notification center); the open tab then reloads quietly.
 class DonationReviewCubit extends Cubit<DonationReviewState> {
-  DonationReviewCubit(this._repository, {this.pageSize = 20})
-    : super(const DonationReviewState());
+  DonationReviewCubit(
+    this._repository, {
+    this.pageSize = 20,
+    Stream<Object?>? newDonations,
+  }) : super(const DonationReviewState()) {
+    _newDonations = newDonations?.listen((_) {
+      if (state.status == ListLoadStatus.loaded) refresh();
+    });
+  }
 
   final DonationsRepository _repository;
   final int pageSize;
   int _serial = 0;
+  StreamSubscription<Object?>? _newDonations;
+
+  @override
+  Future<void> close() async {
+    await _newDonations?.cancel();
+    return super.close();
+  }
 
   /// Reads the first page of the current tab and the pending count. [silent]
   /// keeps the list on screen while it loads.

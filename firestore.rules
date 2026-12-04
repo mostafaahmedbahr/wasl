@@ -110,6 +110,41 @@ service cloud.firestore {
               in ['pending', 'approved', 'rejected']));
     }
 
+    // What a charity account may change on its own users/{uid}: its account
+    // name, region, masked phone and the public organizationProfile fields.
+    // Review fields (status, reviewedAt, reviewedByUid), isActive and
+    // createdAt stay with the app admin / sign-up.
+    function isAllowedCharitySelfUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let before = resource.data.get('organizationProfile', {});
+      let after = request.resource.data.get('organizationProfile', {});
+      return resource.data.get('accountType', '') == 'CHARITY_ORG'
+        && resource.data.get('status', 'active') == 'active'
+        && noRawNationalId()
+        && changed.hasOnly(['displayName', 'governorate', 'area',
+          'phoneMasked', 'phoneLast4', 'organizationProfile', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 120
+        && (!changed.hasAny(['updatedAt'])
+          || request.resource.data.updatedAt == request.time)
+        && (!changed.hasAny(['phoneLast4'])
+          || (request.resource.data.phoneLast4 is string
+            && request.resource.data.phoneLast4.matches('^[0-9]{4}$')))
+        && after is map
+        && after.diff(before).affectedKeys().hasOnly(['nameAr', 'nameEn',
+          'about', 'contactEmail', 'websiteUrl', 'addressDetails', 'logoUrl',
+          'logoPublicId', 'bankId', 'bankName', 'bankAccountNumber',
+          'coordinates', 'locationSource'])
+        && after.get('nameAr', '') is string
+        && after.get('nameAr', '').size() >= 2
+        && after.get('nameAr', '').size() <= 120
+        && after.get('about', '') is string
+        && after.get('about', '').size() <= 600
+        && after.get('bankAccountNumber', '') is string
+        && after.get('bankAccountNumber', '').size() <= 40;
+    }
+
     // Acts for [orgId]: any member of it, or the charity account that is it.
     function actsForOrg(orgId) {
       return (hasOrgRole() && orgId == myOrgId())
@@ -161,9 +196,12 @@ service cloud.firestore {
           'phone',
           'password'
         ]);
-      allow update: if isAppAdmin()
-        && request.auth.uid != uid
-        && isAllowedAdminUserUpdate();
+      allow update: if (isAppAdmin()
+          && request.auth.uid != uid
+          && isAllowedAdminUserUpdate())
+        || (signedIn()
+          && request.auth.uid == uid
+          && isAllowedCharitySelfUpdate());
       allow delete: if false;
     }
 

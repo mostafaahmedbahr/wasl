@@ -44,6 +44,18 @@ class CaseHeader extends StatelessWidget {
           children: [
             Row(
               children: [
+                // Opened as a page (from the dashboard or the cases list).
+                if (Navigator.of(context).canPop()) ...[
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    color: AppColors.onSplash,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                  SizedBox(width: 2.r),
+                ],
                 Container(
                   width: 42.r,
                   height: 42.r,

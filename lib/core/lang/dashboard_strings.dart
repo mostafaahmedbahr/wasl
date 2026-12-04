@@ -16,6 +16,18 @@ extension DashboardStringsX on AppStrings {
   String get dashboardStatusApproved => isArabic ? 'معتمدة' : 'Approved';
   String get dashboardStatusRejected => isArabic ? 'مرفوضة' : 'Rejected';
 
+  String dashboardPendingDonations(int count) => isArabic
+      ? (count == 1
+            ? 'تبرع واحد بانتظار مراجعتك'
+            : '$count تبرعات بانتظار مراجعتك')
+      : (count == 1
+            ? '1 donation waiting for your review'
+            : '$count donations waiting for your review');
+  String get dashboardPendingDonationsHint => isArabic
+      ? 'راجع الإيصالات واعتمدها عشان شريط التمويل يتحرك.'
+      : 'Review the receipts so the funding bar moves.';
+  String get dashboardReviewNow => isArabic ? 'راجع الآن' : 'Review now';
+
   String get dashboardPendingNoticeTitle =>
       isArabic ? 'الجمعية قيد الاعتماد' : 'Charity pending approval';
   String get dashboardPendingNoticeBody => isArabic

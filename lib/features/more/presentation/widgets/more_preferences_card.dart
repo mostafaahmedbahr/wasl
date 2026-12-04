@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
-import 'package:wasl/core/theme/cubit/theme_cubit.dart';
+import 'package:wasl/core/lang/more_strings.dart';
 import 'package:wasl/core/widgets/section_card.dart';
 import 'package:wasl/core/widgets/settings_tiles.dart';
-import 'package:wasl/features/more/presentation/more_strings.dart';
 
-/// Language and appearance controls.
+/// Language switch (the app has one light theme).
 class MorePreferencesCard extends StatelessWidget {
   const MorePreferencesCard({super.key});
 
@@ -17,13 +16,7 @@ class MorePreferencesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final lang = context.watch<LangCubit>().state;
-    final theme = context.watch<ThemeCubit>().state;
     final colorScheme = Theme.of(context).colorScheme;
-    final systemIsDark =
-        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final isDark =
-        theme.mode == ThemeMode.dark ||
-        (theme.mode == ThemeMode.system && systemIsDark);
 
     return SectionCard(
       title: strings.morePreferencesSection,
@@ -51,15 +44,6 @@ class MorePreferencesCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-        SettingsSwitchTile(
-          icon: Icons.dark_mode_outlined,
-          title: strings.moreTheme,
-          subtitle: strings.moreThemeHint,
-          value: isDark,
-          onChanged: (value) => context.read<ThemeCubit>().setMode(
-            value ? ThemeMode.dark : ThemeMode.light,
           ),
         ),
       ],
