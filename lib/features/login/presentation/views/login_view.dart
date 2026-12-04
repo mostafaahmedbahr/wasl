@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -19,19 +20,40 @@ import 'package:wasl/features/login/presentation/widgets/login_form.dart';
 import 'package:wasl/features/login/presentation/widgets/login_header.dart';
 import 'package:wasl/features/register/presentation/views/register_view.dart';
 
+/// The result of a session check already made elsewhere (the launch
+/// splash): [user] is `null` when nobody is signed in.
+class RestoredSession {
+  const RestoredSession(this.user);
+
+  final AppUser? user;
+}
+
 /// Email/password sign-in with session restore and sign-out.
 class LoginView extends StatelessWidget {
-  const LoginView({this.repository, super.key});
+  const LoginView({this.repository, this.restoredSession, super.key});
 
   /// Optional injection for tests; the app provides the Firebase adapter.
   final LoginRepository? repository;
+
+  /// When set, the screen opens straight on the form or the app shell
+  /// instead of checking the session again.
+  final RestoredSession? restoredSession;
 
   @override
   Widget build(BuildContext context) {
     final authRepository = repository ?? sl<LoginRepository>();
 
     return BlocProvider(
-      create: (_) => LoginCubit(authRepository)..restore(),
+      create: (_) {
+        final cubit = LoginCubit(authRepository);
+        final session = restoredSession;
+        if (session == null) {
+          cubit.restore();
+        } else {
+          cubit.adopt(session.user);
+        }
+        return cubit;
+      },
       child: _LoginScreen(repository: authRepository),
     );
   }

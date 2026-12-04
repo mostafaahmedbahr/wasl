@@ -22,12 +22,19 @@ import '../widgets/splash_wordmark.dart';
 class SplashView extends StatelessWidget {
   const SplashView({
     this.nextBuilder,
-    this.duration = AppConfig.splashDuration,
+    this.duration = defaultDuration,
+    this.bootstrap,
     super.key,
   });
 
+  static const Duration defaultDuration = AppConfig.splashDuration;
+
   final WidgetBuilder? nextBuilder;
   final Duration duration;
+
+  /// Work that runs while the splash plays; [nextBuilder] opens only after
+  /// it finishes (and the minimum [duration] has passed).
+  final Future<void> Function()? bootstrap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +45,9 @@ class SplashView extends StatelessWidget {
         : duration;
 
     return BlocProvider(
-      create: (_) => SplashCubit(minimumDuration: effectiveDuration)..start(),
+      create: (_) =>
+          SplashCubit(minimumDuration: effectiveDuration, bootstrap: bootstrap)
+            ..start(),
       child: _SplashScreen(
         nextBuilder: nextBuilder,
         duration: effectiveDuration,

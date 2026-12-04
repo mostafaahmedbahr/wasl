@@ -21,9 +21,13 @@ import '../widgets/onboarding_slide.dart';
 /// builder replaces the onboarding with that screen as soon as the user
 /// finishes or skips.
 class OnboardingView extends StatelessWidget {
-  const OnboardingView({this.nextBuilder, super.key});
+  const OnboardingView({this.nextBuilder, this.onFinished, super.key});
 
   final WidgetBuilder? nextBuilder;
+
+  /// Called once when the user finishes or skips (e.g. to remember that the
+  /// intro was seen).
+  final Future<void> Function()? onFinished;
 
   @override
   Widget build(BuildContext context) {
@@ -31,16 +35,25 @@ class OnboardingView extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => OnboardingCubit(pageCount: pages.length),
-      child: _OnboardingScreen(pages: pages, nextBuilder: nextBuilder),
+      child: _OnboardingScreen(
+        pages: pages,
+        nextBuilder: nextBuilder,
+        onFinished: onFinished,
+      ),
     );
   }
 }
 
 class _OnboardingScreen extends StatefulWidget {
-  const _OnboardingScreen({required this.pages, required this.nextBuilder});
+  const _OnboardingScreen({
+    required this.pages,
+    required this.nextBuilder,
+    required this.onFinished,
+  });
 
   final List<OnboardingPageData> pages;
   final WidgetBuilder? nextBuilder;
+  final Future<void> Function()? onFinished;
 
   @override
   State<_OnboardingScreen> createState() => _OnboardingScreenState();
@@ -56,6 +69,8 @@ class _OnboardingScreenState extends State<_OnboardingScreen> {
   }
 
   void _finish() {
+    // Fire and forget: storage must never hold the user on the intro.
+    widget.onFinished?.call();
     final next = widget.nextBuilder;
     if (next == null) {
       context.read<OnboardingCubit>().complete();

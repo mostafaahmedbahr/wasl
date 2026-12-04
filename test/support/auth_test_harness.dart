@@ -11,6 +11,7 @@ import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
+import 'package:wasl/core/services/onboarding_store.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
@@ -115,6 +116,7 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<LocationRepository>(FakeLocationRepository())
     ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
+    ..registerSingleton<OnboardingStore>(MemoryOnboardingStore())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
     ..registerSingleton<ReportsRepository>(const UnavailableReportsRepository())
     ..registerSingleton<CaseDetailsRepository>(

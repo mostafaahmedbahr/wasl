@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wasl/app.dart';
 import 'package:wasl/core/di/service_locator.dart';
 
 void main() {
-  setUp(() => setupServiceLocator(firebaseReady: false));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    return setupServiceLocator(firebaseReady: false);
+  });
 
   testWidgets('splash leads through onboarding to the login screen', (
     tester,

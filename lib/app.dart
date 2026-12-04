@@ -8,9 +8,7 @@ import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
-import 'package:wasl/features/login/presentation/views/login_view.dart';
-import 'package:wasl/features/onboarding/presentation/views/onboarding_view.dart';
-import 'package:wasl/features/splash/presentation/views/splash_view.dart';
+import 'package:wasl/features/splash/presentation/views/app_launch.dart';
 
 /// App shell. Screens are added as their features come online.
 ///
@@ -57,10 +55,7 @@ class _WaslAppView extends StatelessWidget {
           textDirection: lang.direction,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: SplashView(
-          nextBuilder: (_) =>
-              OnboardingView(nextBuilder: (_) => const LoginView()),
-        ),
+        home: const AppLaunch(),
       ),
     );
   }

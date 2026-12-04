@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
@@ -47,6 +48,16 @@ class LoginCubit extends Cubit<LoginState> {
         );
       }
     }
+  }
+
+  /// Takes a session that was already checked (at launch) without asking
+  /// the repository again.
+  void adopt(AppUser? user) {
+    emit(
+      user == null
+          ? const LoginState()
+          : LoginState(status: LoginStatus.authenticated, user: user),
+    );
   }
 
   Future<void> signIn({required String email, required String password}) async {
