@@ -118,7 +118,7 @@ class _CasesScreenState extends State<_CasesScreen> {
                 CaseDetailsView.route(
                   caseId: item.id,
                   initial: item,
-                  canPublish: true,
+                  canManage: true,
                 ),
               ),
             );

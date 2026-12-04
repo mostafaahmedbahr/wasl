@@ -47,7 +47,7 @@ class PublishCaseCubit extends Cubit<PublishCaseState> {
 
   Future<void> togglePaused() async {
     final existing = state.context?.existing;
-    if (existing == null || state.isSaving) return;
+    if (existing == null || existing.isClosed || state.isSaving) return;
     final next = existing.isPublished
         ? PublicCaseStatus.paused
         : PublicCaseStatus.published;

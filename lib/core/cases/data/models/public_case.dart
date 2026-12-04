@@ -7,7 +7,11 @@ import 'package:wasl/core/utils/date_parsing.dart';
 /// Whether donors can give to a published case right now.
 enum PublicCaseStatus implements BackendEnum {
   published('published'),
-  paused('paused');
+  paused('paused'),
+
+  /// The case was closed (completed, rejected or archived): final, and hidden
+  /// from donors (HH-9).
+  closed('closed');
 
   const PublicCaseStatus(this.backendValue);
 
@@ -89,6 +93,7 @@ class PublicCase {
   final DateTime? publishedAt;
 
   bool get isPublished => status == PublicCaseStatus.published;
+  bool get isClosed => status == PublicCaseStatus.closed;
 
   factory PublicCase.fromMap(String id, Map<String, dynamic> map) {
     final amount = map['requiredAmount'];

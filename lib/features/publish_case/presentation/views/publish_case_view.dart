@@ -79,6 +79,9 @@ class _PublishCaseScreen extends StatelessWidget {
             text: strings.publishError(state.errorCode),
             onRetry: context.read<PublishCaseCubit>().load,
           ),
+          _ when state.context!.existing?.isClosed ?? false => _Message(
+            text: strings.publishClosed,
+          ),
           _ =>
             state.context!.isApproved
                 ? _PublishForm(

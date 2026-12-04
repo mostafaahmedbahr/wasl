@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
+import 'package:wasl/core/utils/date_parsing.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
@@ -129,6 +131,39 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     } catch (_) {
       throw const CaseFailure('case_write_failed');
     }
+  }
+
+  @override
+  Future<void> updateCase(HouseholdCase original, CaseDraft draft) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const CaseFailure('not_signed_in');
+    final caseRef = _firestore.collection(_households).doc(original.id);
+    try {
+      await _firestore.runTransaction<void>((transaction) async {
+        final snapshot = await transaction.get(caseRef);
+        final data = snapshot.data();
+        if (data == null) throw const CaseFailure('case_not_found');
+        final version = parseInt(data['version']) ?? 1;
+        if (version != original.version) {
+          throw const CaseFailure('case_changed');
+        }
+        transaction.update(caseRef, <String, dynamic>{
+          ...draft.editableFields(),
+          'updatedAt': FieldValue.serverTimestamp(),
+          'updatedByUid': user.uid,
+          'version': version + 1,
+        });
+      });
+    } on CaseFailure {
+      rethrow;
+    } on FirebaseException catch (error) {
+      throw CaseFailure(
+        error.code == 'permission-denied'
+            ? 'permission_denied'
+            : 'case_update_failed',
+      );
+    }
+    _changes?.caseChanged(original.id);
   }
 
   /// See [CaseOrgResolver]; a failed profile read is reported as a failed

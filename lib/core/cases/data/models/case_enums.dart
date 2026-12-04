@@ -203,6 +203,22 @@ enum CaseStatus implements BackendEnum {
   bool canTransitionTo(CaseStatus next) => allowedNext.contains(next);
 
   bool get isFinal => this == CaseStatus.archived;
+
+  /// Completed, rejected or archived: the case is closed and its public copy
+  /// is closed with it (HH-9).
+  bool get isClosed =>
+      this == CaseStatus.completed ||
+      this == CaseStatus.rejected ||
+      this == CaseStatus.archived;
+
+  /// Moving to this status needs a written reason (HH-8).
+  bool get needsReason =>
+      this == CaseStatus.rejected ||
+      this == CaseStatus.archived ||
+      this == CaseStatus.needsCompletion;
+
+  static const int reasonMin = 3;
+  static const int reasonMax = 300;
 }
 
 /// Aid / need categories. Values match `RegistrationCatalog.aidTypes` ids

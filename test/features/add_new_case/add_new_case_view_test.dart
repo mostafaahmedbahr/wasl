@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/core/error/failure.dart';
@@ -26,6 +27,10 @@ class _NoopCaseRepository implements AddNewCaseRepository {
   @override
   Future<CreatedCase> createCase(CaseDraft draft) async =>
       throw createError ?? UnimplementedError();
+
+  @override
+  Future<void> updateCase(HouseholdCase original, CaseDraft draft) async =>
+      throw UnimplementedError();
 }
 
 const _charity = AppUser(

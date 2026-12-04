@@ -1,5 +1,7 @@
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/features/case_details/data/models/case_donations_summary.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/cases/data/models/cases_page.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
@@ -29,11 +31,44 @@ class FakeCasesRepository implements CasesRepository {
 }
 
 class FakeCaseDetailsRepository implements CaseDetailsRepository {
-  FakeCaseDetailsRepository({this.byId = const {}, this.error});
+  FakeCaseDetailsRepository({
+    this.byId = const {},
+    this.error,
+    this.summary = CaseDonationsSummary.none,
+    this.statusError,
+  });
 
   Map<String, HouseholdCase> byId;
   CaseFailure? error;
+  CaseDonationsSummary summary;
+  CaseFailure? statusError;
   int calls = 0;
+
+  /// The last status change asked for.
+  CaseStatus? lastStatus;
+  String? lastReason;
+
+  @override
+  Future<CaseDonationsSummary> donationsSummary(String caseId) async =>
+      summary;
+
+  @override
+  Future<HouseholdCase> changeStatus(
+    HouseholdCase item,
+    CaseStatus next, {
+    String? reason,
+  }) async {
+    if (statusError != null) throw statusError!;
+    lastStatus = next;
+    lastReason = reason;
+    final changed = HouseholdCase.fromMap(item.id, {
+      ...item.toMap(),
+      'status': next.backendValue,
+      'version': item.version + 1,
+    });
+    byId = {...byId, item.id: changed};
+    return changed;
+  }
 
   @override
   Future<HouseholdCase> caseById(String id) async {

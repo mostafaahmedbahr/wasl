@@ -182,7 +182,7 @@ class _DashboardScreen extends StatelessWidget {
     AppStrings strings,
   ) {
     void openCase(HouseholdCase item) => Navigator.of(context).push(
-      CaseDetailsView.route(caseId: item.id, initial: item, canPublish: true),
+      CaseDetailsView.route(caseId: item.id, initial: item, canManage: true),
     );
 
     return [

@@ -49,6 +49,14 @@ reports/{reportId}                     (مخرجات معتمدة)
 
 > **ممنوع** أي حقل `nationalId` خام هنا. الأسماء الكاملة للأفراد في المستندات الفرعية المقيدة.
 
+### `households/{householdId}` (v1.6 — كما هو منفّذ)
+مستند واحد مسطّح: `caseCode` (`CASE-00001`), `ownerOrgId`, `status` (`new|under_review|needs_completion|accepted|rejected|approved|completed|archived`),
+`fullName`, `nationalIdHash`, `nationalIdKeyVersion`, `nationalIdLast4`, `dob`, `primaryPhone`, `alternatePhone?`, `maritalStatus`,
+`address` (`governorate, area, details, housingType, rentAmount`), `family` (العدد + `members[]`), `assessment`, `needs[]`, `previousAid`, `documents`,
+`statusHistory[]` = `{from, to, byUid, byName, at, reason?}`, `employeeName`, `createdByUid`, `createdAt`, `updatedAt`, `updatedByUid?`, `version`.
+> (v1.6) نوعان فقط من التحديث: **تعديل البيانات** (`primaryPhone`, `alternatePhone`, `address`, `family`, `assessment`, `needs`, `previousAid`) أو **تغيير الحالة** (`status` + عنصر جديد في آخر `statusHistory`)، ومع كل منهما `updatedAt` (خادم) و`updatedByUid` و`version + 1`.
+> `statusHistory[].at` وقت الجهاز (الـ serverTimestamp غير مسموح داخل المصفوفات)، والقاعدة تقبله فقط لو في حدود ١٠ دقائق من وقت الخادم؛ `updatedAt` هو المرجع.
+
 ### `householdMembers/{memberId}` (subcollection)
 `householdId`, `role` (`father|mother|grandmother|child|other`), `fullName`, `fullNameMasked`,
 `nationalIdHmac`, `nationalIdLast4`, `keyVersion`, `dob`, `occupation`, `phoneMasked`,
@@ -71,6 +79,12 @@ reports/{reportId}                     (مخرجات معتمدة)
 `proofPath?`, `notes`, `sourceNeedId?`, `supersedes?`, `createdAt`.
 > **للإضافة فقط**: لا update ولا delete. التصحيح = مستند جديد بـ `supersedes`.
 
+### `aidRecords/{aidId}` (v1.6 — كما هو منفّذ)
+`caseId` (= `households/{id}`), `orgId` (= `ownerOrgId`), `type` (من `NeedType`), `value?` (جنيه > 0), `quantity?` (> 0),
+`date` (تاريخ التسليم), `deliveryMethod` (`in_person|home_delivery|bank_transfer|mobile_wallet|voucher|other`),
+`deliveredByUid`, `deliveredByName`, `proofUrl?` + `proofPublicId?` (Cloudinary), `notes?`, `supersedes?`, `createdAt`.
+> إنشاء فقط. يُقرأ باستعلام `orgId == X && caseId == Y` (بدون فهرس مركّب، والترتيب في التطبيق).
+
 ### `needs/{needId}`
 `householdId`, `typeId`, `description`, `requiredAmount`, `collectedAmount`, `priority`
 (`low|medium|high|urgent`), `status`, `responsibleOrgId`, `createdBy`, `approvedBy?`,
@@ -86,7 +100,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 `category` (من `NeedType`), `governorate`, `area` (منسوخة من عنوان الحالة، بلا تفاصيل),
 `requiredAmount` (> 0، يُقترح من مجموع `needs[].estimatedCost`),
 `payment` = `{ bankName, bankAccountNumber, note }` (من ملف الجمعية + تعليمات اختيارية مثل رقم إنستاباي/محفظة),
-`status` (`published|paused`), `publishedByUid`, `publishedAt`, `updatedAt`.
+`status` (`published|paused|closed`؛ (v1.6) `closed` نهائي ويحدث فقط مع إغلاق الحالة), `publishedByUid`, `publishedAt`, `updatedAt`.
 > المتحصّل يُقرأ من `caseFunding/{caseId}`، والمتبقي = `max(0, requiredAmount − collectedAmount)` للعرض.
 > لا ينشر إلا جمعية **معتمدة** (`organizationProfile.status == approved`) لحالة تملكها.
 

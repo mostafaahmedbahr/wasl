@@ -112,6 +112,12 @@ extension PublicCasesStringsX on AppStrings {
       ? '١. حوّل المبلغ بالطريقة الموضحة.\n٢. اضغط «تبرّع» وارفع صورة الإيصال.\n٣. الجمعية تراجع الإيصال، ويتحرك الشريط بعد الاعتماد.'
       : '1. Send the money as shown.\n2. Tap “Donate” and upload the receipt.\n3. The charity checks it; the bar moves once confirmed.';
   String get publicCaseDonate => isArabic ? 'تبرّع' : 'Donate';
+  String get publicCaseClosed => isArabic
+      ? 'الحالة اتقفلت، شكراً لكل من ساهم.'
+      : 'This case is closed. Thank you to everyone who helped.';
+  String get publishClosed => isArabic
+      ? 'الحالة اتقفلت، فنسختها المنشورة اتقفلت كمان ومش بتظهر للمتبرعين.'
+      : 'The case is closed, so its public copy is closed and hidden from donors.';
   String get publicCasePaused => isArabic
       ? 'الجمعية أوقفت التبرعات لهذه الحالة مؤقتاً.'
       : 'The charity paused donations to this case.';

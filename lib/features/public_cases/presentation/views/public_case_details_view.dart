@@ -180,7 +180,9 @@ class _Body extends StatelessWidget {
             child: _Payment(payment: publicCase.payment),
           ),
           SizedBox(height: 8.r),
-          if (!publicCase.isPublished)
+          if (publicCase.isClosed)
+            _Notice(text: strings.publicCaseClosed)
+          else if (!publicCase.isPublished)
             _Notice(text: strings.publicCasePaused)
           else if (item.isFunded)
             _Notice(text: strings.publicCasesFunded)

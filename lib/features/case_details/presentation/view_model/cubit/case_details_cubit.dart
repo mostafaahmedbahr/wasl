@@ -1,31 +1,63 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/case_details/presentation/view_model/states/case_details_state.dart';
 
 /// Shows [initial] at once (when the list passed it) and reads the case
-/// again so the screen reflects the stored document.
+/// again so the screen reflects the stored document. For the owning charity
+/// ([withSummary]) it also reads the public copy's funding, and moves the
+/// status (HH-8).
 class CaseDetailsCubit extends Cubit<CaseDetailsState> {
-  CaseDetailsCubit(this._repository, this.caseId, {HouseholdCase? initial})
-    : super(CaseDetailsState(householdCase: initial));
+  CaseDetailsCubit(
+    this._repository,
+    this.caseId, {
+    HouseholdCase? initial,
+    this.withSummary = false,
+  }) : super(CaseDetailsState(householdCase: initial));
 
   final CaseDetailsRepository _repository;
   final String caseId;
+  final bool withSummary;
 
   Future<void> load() async {
-    emit(CaseDetailsState(householdCase: state.householdCase, isLoading: true));
+    emit(state.copyWith(isLoading: true, clearError: true));
+    if (withSummary) _loadSummary();
     try {
       final item = await _repository.caseById(caseId);
-      if (!isClosed) emit(CaseDetailsState(householdCase: item));
+      if (!isClosed) {
+        emit(state.copyWith(householdCase: item, isLoading: false));
+      }
+    } on Failure catch (failure) {
+      if (isClosed) return;
+      emit(state.copyWith(isLoading: false, errorCode: failure.code));
+    }
+  }
+
+  Future<void> _loadSummary() async {
+    final summary = await _repository.donationsSummary(caseId);
+    if (!isClosed) emit(state.copyWith(summary: summary));
+  }
+
+  Future<void> changeStatus(CaseStatus next, {String? reason}) async {
+    final item = state.householdCase;
+    if (item == null || state.isSaving) return;
+    emit(state.copyWith(isSaving: true));
+    try {
+      final saved = await _repository.changeStatus(item, next, reason: reason);
+      if (isClosed) return;
+      emit(
+        state
+            .copyWith(householdCase: saved)
+            .withNotice(CaseDetailsNotice.statusChanged, changedTo: next),
+      );
+      if (withSummary && next.isClosed) _loadSummary();
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(
-        CaseDetailsState(
-          householdCase: state.householdCase,
-          errorCode: failure.code,
-        ),
+        state.withNotice(CaseDetailsNotice.actionFailed, code: failure.code),
       );
     }
   }

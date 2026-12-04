@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/cases/data/models/case_documents.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
 import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
@@ -14,11 +15,24 @@ enum CaseImageSlot { idFront, idBack, medicalDocument, socialResearch }
 class FamilyMemberInput {
   FamilyMemberInput();
 
+  /// Prefilled from a stored member (editing a case, HH-7).
+  FamilyMemberInput.from(FamilyMember member)
+    : relation = member.relation,
+      education = member.education,
+      employment = member.employment,
+      monthlyIncome = member.monthlyIncome {
+    name.text = member.name;
+    age.text = member.age > 0 ? '${member.age}' : '';
+  }
+
   final TextEditingController name = TextEditingController();
   final TextEditingController age = TextEditingController();
   MemberRelation? relation;
   EducationStatus? education;
   EmploymentStatus? employment;
+
+  /// Not on the form; kept so editing a case does not drop it.
+  double? monthlyIncome;
 
   FamilyMember toDraft() {
     return FamilyMember(
@@ -27,6 +41,7 @@ class FamilyMemberInput {
       age: parseCount(age.text) ?? 0,
       education: education,
       employment: employment,
+      monthlyIncome: monthlyIncome,
     );
   }
 
@@ -39,11 +54,26 @@ class FamilyMemberInput {
 class NeedInput {
   NeedInput();
 
+  /// Prefilled from a stored need (editing a case, HH-7).
+  NeedInput.from(Need need)
+    : typeId = need.type.backendValue,
+      unit = need.unit,
+      priority = need.priority,
+      estimatedCost = need.estimatedCost,
+      notes = need.notes {
+    description.text = need.description;
+    quantity.text = _plain(need.quantity);
+  }
+
   final TextEditingController description = TextEditingController();
   final TextEditingController quantity = TextEditingController();
   String? typeId;
   NeedUnit? unit;
   NeedPriority? priority;
+
+  /// Not on the form; kept so editing a case does not drop them.
+  double? estimatedCost;
+  String? notes;
 
   Need toDraft() {
     return Need(
@@ -52,6 +82,8 @@ class NeedInput {
       quantity: parseAmount(quantity.text) ?? 0,
       unit: unit ?? NeedUnit.piece,
       priority: priority ?? NeedPriority.normal,
+      estimatedCost: estimatedCost,
+      notes: notes,
     );
   }
 
@@ -180,6 +212,67 @@ class AddCaseFormData {
   }
 
   bool get hasIdCardImages => idCardFront != null && idCardBack != null;
+
+  /// Fills the editable stages from a stored case (HH-7). Identity fields are
+  /// filled too, for display; editing never writes them.
+  void fill(HouseholdCase item) {
+    fullName.text = item.headFullName;
+    primaryPhone.text = item.primaryPhone;
+    alternatePhone.text = item.alternatePhone ?? '';
+    dateOfBirth = item.dateOfBirth;
+    maritalStatus = item.maritalStatus;
+
+    final address = item.address;
+    governorate = address.governorate.isEmpty ? null : address.governorate;
+    city = address.area.isEmpty ? null : address.area;
+    addressDetails.text = address.details;
+    housingType = address.housingType;
+    rentAmount.text = _plain(address.rentAmount);
+
+    final family = item.family;
+    familySize.text = '${family.size}';
+    workingCount.text = '${family.workingCount}';
+    childrenCount.text = '${family.childrenCount}';
+    elderlyCount.text = '${family.elderlyCount}';
+    disabledCount.text = '${family.disabledCount}';
+    studentsCount.text = '${family.studentsCount}';
+    for (final member in members) {
+      member.dispose();
+    }
+    members
+      ..clear()
+      ..addAll(family.members.map(FamilyMemberInput.from));
+
+    final assessment = item.assessment;
+    classification = assessment.classification;
+    socialStatusDetails.text = assessment.socialStatusDetails;
+    incomeSource.text = assessment.incomeSource;
+    monthlyIncome.text = _plain(assessment.monthlyIncome);
+    monthlyExpenses.text = _plain(assessment.monthlyExpenses);
+    hasDebts = assessment.hasDebts;
+    debtsAmount.text = _plain(assessment.debtsAmount);
+    hasBreadwinner = assessment.hasBreadwinner;
+    hasHealthIssues = assessment.hasHealthIssues;
+    healthDetails.text = assessment.healthDetails ?? '';
+    researcherNotes.text = assessment.notes ?? '';
+    visitDate = assessment.visitDate;
+    visitResult.text = assessment.visitResult ?? '';
+
+    for (final need in needs) {
+      need.dispose();
+    }
+    needs
+      ..clear()
+      ..addAll(item.needs.map(NeedInput.from));
+    if (needs.isEmpty) needs.add(NeedInput());
+
+    final previous = item.previousAid;
+    receivedAidBefore = previous.received;
+    lastAidDate = previous.lastDate;
+    lastAidValue.text = _plain(previous.lastValue);
+    lastAidDescription.text = previous.description;
+    employeeName.text = item.employeeName;
+  }
 
   CaseDraft toDraft({required CaseDocumentUrls documents}) {
     return CaseDraft(
@@ -317,4 +410,10 @@ class AddCaseFormData {
       need.dispose();
     }
   }
+}
+
+/// A stored number as the form shows it: empty for none, no trailing ".0".
+String _plain(num? value) {
+  if (value == null || value == 0) return value == 0 ? '0' : '';
+  return value == value.roundToDouble() ? '${value.toInt()}' : '$value';
 }

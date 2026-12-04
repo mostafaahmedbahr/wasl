@@ -180,11 +180,74 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ===== Cases: client-write stopgap until trusted functions ship =====
+    // ===== Cases (docs v1.6): written from the app, no Cloud Functions =====
     // Households are private to their owning organization. Donors and users
     // without an org role cannot read or create them; a charity account acts
-    // as its own organization (isCharityAccount). Updates/deletes stay
-    // disabled; status changes will go through a Cloud Function.
+    // as its own organization (isCharityAccount). The owner may edit the
+    // listed fields or move the status along the state machine; never delete.
+
+    function householdDoc(caseId) {
+      return /databases/$(database)/documents/households/$(caseId);
+    }
+
+    // CaseStatus.allowedNext in the app.
+    function nextStatuses(from) {
+      return {
+        'new': ['under_review', 'rejected', 'archived'],
+        'under_review': ['needs_completion', 'accepted', 'rejected'],
+        'needs_completion': ['under_review', 'archived'],
+        'accepted': ['approved', 'rejected'],
+        'approved': ['completed', 'archived'],
+        'rejected': ['archived'],
+        'completed': ['archived'],
+        'archived': []
+      }.get(from, []);
+    }
+
+    function closedStatuses() {
+      return ['rejected', 'completed', 'archived'];
+    }
+
+    // HH-7: contact, address, family, assessment, needs, previous aid.
+    function isCaseEdit() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'primaryPhone', 'alternatePhone', 'address', 'family', 'assessment',
+          'needs', 'previousAid', 'updatedAt', 'updatedByUid', 'version'])
+        && resource.data.status != 'archived'
+        && request.resource.data.address is map
+        && request.resource.data.family is map
+        && request.resource.data.assessment is map
+        && request.resource.data.needs is list
+        && request.resource.data.needs.size() <= 30;
+    }
+
+    // HH-8: one step of the state machine, appended to statusHistory.
+    function isStatusChange() {
+      let from = resource.data.status;
+      let to = request.resource.data.status;
+      let before = resource.data.get('statusHistory', []);
+      let history = request.resource.data.statusHistory;
+      let entry = history[history.size() - 1];
+      let reason = entry.get('reason', '');
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'statusHistory', 'updatedAt', 'updatedByUid', 'version'])
+        && to in nextStatuses(from)
+        && history is list
+        && history.size() == before.size() + 1
+        && history[0:before.size()] == before
+        && entry.keys().hasOnly(['from', 'to', 'byUid', 'byName', 'at', 'reason'])
+        && entry.from == from
+        && entry.to == to
+        && entry.byUid == request.auth.uid
+        && entry.byName is string
+        && entry.at is timestamp
+        && entry.at > request.time - duration.value(10, 'm')
+        && entry.at < request.time + duration.value(10, 'm')
+        && (reason == null || reason is string)
+        && (!(to in ['rejected', 'archived', 'needs_completion'])
+          || (reason is string && reason.size() >= 3 && reason.size() <= 300));
+    }
+
     match /households/{householdId} {
       allow read: if actsForOrg(resource.data.ownerOrgId) || isAppAdmin();
       allow create: if canCreateCaseFor(request.resource.data.ownerOrgId)
@@ -195,6 +258,45 @@ service cloud.firestore {
         && request.resource.data.nationalIdHash.size() == 64
         && request.resource.data.nationalIdLast4 is string
         && request.resource.data.nationalIdLast4.size() == 4;
+      allow update: if canCreateCaseFor(resource.data.ownerOrgId)
+        && noRawNationalId()
+        && request.resource.data.version == resource.data.get('version', 1) + 1
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedByUid == request.auth.uid
+        && (isCaseEdit() || isStatusChange());
+      allow delete: if false;
+    }
+
+    // ===== Aid delivered (docs v1.6, AID-7): append only =====
+    match /aidRecords/{aidId} {
+      allow read: if actsForOrg(resource.data.orgId) || isAppAdmin();
+      allow create: if canCreateCaseFor(request.resource.data.orgId)
+        && noRawNationalId()
+        && request.resource.data.keys().hasOnly(['caseId', 'orgId', 'type',
+          'quantity', 'value', 'date', 'deliveredByUid', 'deliveredByName',
+          'deliveryMethod', 'proofUrl', 'proofPublicId', 'notes', 'supersedes',
+          'createdAt'])
+        && request.resource.data.caseId is string
+        && get(householdDoc(request.resource.data.caseId)).data.ownerOrgId
+          == request.resource.data.orgId
+        && get(householdDoc(request.resource.data.caseId)).data.status != 'archived'
+        && request.resource.data.type is string
+        && request.resource.data.deliveryMethod is string
+        && request.resource.data.date is timestamp
+        && request.resource.data.date < request.time + duration.value(1, 'd')
+        && request.resource.data.deliveredByUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.get('value', null) == null
+          || (request.resource.data.value is number && request.resource.data.value > 0))
+        && (request.resource.data.get('quantity', null) == null
+          || (request.resource.data.quantity is number && request.resource.data.quantity > 0))
+        && (request.resource.data.get('value', null) != null
+          || request.resource.data.get('quantity', null) != null)
+        && (request.resource.data.get('notes', null) == null
+          || (request.resource.data.notes is string && request.resource.data.notes.size() <= 500))
+        && (request.resource.data.get('supersedes', null) == null
+          || get(/databases/$(database)/documents/aidRecords/$(request.resource.data.supersedes))
+            .data.caseId == request.resource.data.caseId);
       allow update, delete: if false;
     }
 
@@ -217,7 +319,7 @@ service cloud.firestore {
         && data.story.size() >= 20 && data.story.size() <= 1000
         && data.requiredAmount is number
         && data.requiredAmount > 0
-        && data.status in ['published', 'paused']
+        && data.status in ['published', 'paused', 'closed']
         && data.payment is map
         && data.payment.keys().hasOnly(['bankName', 'bankAccountNumber', 'note'])
         && data.updatedAt == request.time;
@@ -234,14 +336,24 @@ service cloud.firestore {
         && request.resource.data.status == 'published'
         && request.resource.data.publishedByUid == request.auth.uid
         && request.resource.data.publishedAt == request.time
-        && get(/databases/$(database)/documents/households/$(caseId)).data.ownerOrgId
-          == request.resource.data.ownerOrgId;
-      allow update: if canPublishFor(resource.data.ownerOrgId)
-        && noRawNationalId()
+        && get(householdDoc(caseId)).data.ownerOrgId
+          == request.resource.data.ownerOrgId
+        && !(get(householdDoc(caseId)).data.get('status', 'new') in closedStatuses());
+      // Edits and pause/resume by an approved owner; closing (HH-9) by the
+      // owner only together with closing the case itself. Closed is final.
+      allow update: if noRawNationalId()
+        && resource.data.status != 'closed'
         && isValidPublicCase(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'title', 'story', 'category', 'requiredAmount', 'payment', 'status',
-          'orgName', 'orgLogoUrl', 'updatedAt']);
+        && ((request.resource.data.status != 'closed'
+            && canPublishFor(resource.data.ownerOrgId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'title', 'story', 'category', 'requiredAmount', 'payment', 'status',
+              'orgName', 'orgLogoUrl', 'updatedAt']))
+          || (request.resource.data.status == 'closed'
+            && canCreateCaseFor(resource.data.ownerOrgId)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'updatedAt'])
+            && getAfter(householdDoc(caseId)).data.status in closedStatuses()));
       allow delete: if false;
     }
 

@@ -18,6 +18,9 @@ import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/firebase_cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
+import 'package:wasl/features/aid_records/data/repos/aid_records_repository.dart';
+import 'package:wasl/features/aid_records/data/repos_impl/firebase_aid_records_repository.dart';
+import 'package:wasl/features/aid_records/data/repos_impl/unavailable_aid_records_repository.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
 import 'package:wasl/features/donate/data/repos_impl/firebase_donate_repository.dart';
 import 'package:wasl/features/donate/data/repos_impl/unavailable_donate_repository.dart';
@@ -138,6 +141,13 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<PublicCasesRepository>(
     () => FirebasePublicCasesRepository(sl<FirebaseFirestore>()),
   );
+  sl.registerLazySingleton<AidRecordsRepository>(
+    () => FirebaseAidRecordsRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<ImageUploader>(),
+    ),
+  );
   sl.registerLazySingleton<DonateRepository>(
     () => FirebaseDonateRepository(
       sl<FirebaseAuth>(),
@@ -163,6 +173,7 @@ void _registerFirebaseRepositories() {
     () => FirebaseCaseDetailsRepository(
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
+      sl<CaseChangeNotifier>(),
     ),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
@@ -206,6 +217,9 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<DonateRepository>(
     () => const UnavailableDonateRepository(),
+  );
+  sl.registerLazySingleton<AidRecordsRepository>(
+    () => const UnavailableAidRecordsRepository(),
   );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => const UnavailableCaseDetailsRepository(),

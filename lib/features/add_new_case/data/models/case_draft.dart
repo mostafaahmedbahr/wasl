@@ -124,6 +124,41 @@ class CaseDraft {
 
   static String nationalIdLast4Of(String value) => egypt.nationalIdLast4(value);
 
+  /// The fields a charity may change after registering the case (HH-7):
+  /// contact, address, family, assessment, needs and previous aid.
+  Map<String, dynamic> editableFields() => <String, dynamic>{
+    'primaryPhone': normalizedPrimaryPhone,
+    'alternatePhone': normalizedAlternatePhone.isEmpty
+        ? null
+        : normalizedAlternatePhone,
+    'address': <String, dynamic>{
+      'governorate': governorate,
+      'area': area,
+      'details': addressDetails?.trim() ?? '',
+      'housingType': housingType.backendValue,
+      'rentAmount': rentAmount,
+    },
+    'family': <String, dynamic>{
+      'size': familySize,
+      'workingCount': workingCount,
+      'childrenCount': childrenCount,
+      'elderlyCount': elderlyCount,
+      'disabledCount': disabledCount,
+      'studentsCount': studentsCount,
+      'members': familyMembers
+          .map((member) => member.toMap())
+          .toList(growable: false),
+    },
+    'assessment': assessment.toMap(),
+    'needs': needs.map((need) => need.toMap()).toList(growable: false),
+    'previousAid': <String, dynamic>{
+      'received': receivedAidBefore,
+      'lastDate': formatDateOnly(lastAidDate),
+      'lastValue': lastAidValue,
+      'description': lastAidDescription?.trim() ?? '',
+    },
+  };
+
   /// Single Firestore document. The repository supplies the allocated case
   /// code, the signed-in uid and a server timestamp.
   ///
@@ -146,38 +181,9 @@ class CaseDraft {
       'nationalIdHash': nationalIdHash,
       'nationalIdKeyVersion': nationalIdKeyVersion,
       'nationalIdLast4': nationalIdLast4,
-      'primaryPhone': normalizedPrimaryPhone,
-      'alternatePhone': normalizedAlternatePhone.isEmpty
-          ? null
-          : normalizedAlternatePhone,
       'dob': formatDateOnly(dateOfBirth),
       'maritalStatus': maritalStatus.backendValue,
-      'address': <String, dynamic>{
-        'governorate': governorate,
-        'area': area,
-        'details': addressDetails?.trim() ?? '',
-        'housingType': housingType.backendValue,
-        'rentAmount': rentAmount,
-      },
-      'family': <String, dynamic>{
-        'size': familySize,
-        'workingCount': workingCount,
-        'childrenCount': childrenCount,
-        'elderlyCount': elderlyCount,
-        'disabledCount': disabledCount,
-        'studentsCount': studentsCount,
-        'members': familyMembers
-            .map((member) => member.toMap())
-            .toList(growable: false),
-      },
-      'assessment': assessment.toMap(),
-      'needs': needs.map((need) => need.toMap()).toList(growable: false),
-      'previousAid': <String, dynamic>{
-        'received': receivedAidBefore,
-        'lastDate': formatDateOnly(lastAidDate),
-        'lastValue': lastAidValue,
-        'description': lastAidDescription?.trim() ?? '',
-      },
+      ...editableFields(),
       'documents': documents.toMap(),
       'employeeName': employeeName.trim(),
       'createdByUid': createdByUid,

@@ -152,4 +152,16 @@ void main() {
     expect(repo.lastStatus, PublicCaseStatus.published);
     expect(find.text('إيقاف التبرعات مؤقتاً'), findsOneWidget);
   });
+
+  testWidgets('a closed case cannot be edited or resumed', (tester) async {
+    await _pump(
+      tester,
+      FakePublishCaseRepository(
+        existing: _publicCase(status: PublicCaseStatus.closed),
+      ),
+    );
+    expect(find.textContaining('الحالة اتقفلت'), findsOneWidget);
+    expect(find.byKey(const ValueKey('publish-title')), findsNothing);
+    expect(find.text('استئناف النشر'), findsNothing);
+  });
 }

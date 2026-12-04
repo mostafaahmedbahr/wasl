@@ -20,9 +20,12 @@ class AidRecord {
     this.orgId,
     this.quantity,
     this.value,
+    this.deliveredByName = '',
     this.proofUrl,
+    this.proofPublicId,
     this.notes,
     this.supersedes,
+    this.createdAt,
   });
 
   /// Firestore document id; `null` before the record is written.
@@ -36,12 +39,17 @@ class AidRecord {
   final double? value;
   final DateTime date;
   final String deliveredByUid;
+  final String deliveredByName;
   final DeliveryMethod deliveryMethod;
   final String? proofUrl;
+  final String? proofPublicId;
   final String? notes;
 
   /// Id of the record this one corrects.
   final String? supersedes;
+
+  /// Server time of the write; `null` before it is read back.
+  final DateTime? createdAt;
 
   bool get isCorrection => supersedes != null;
 
@@ -57,13 +65,18 @@ class AidRecord {
           parseFlexibleDate(map['date']) ??
           DateTime.fromMillisecondsSinceEpoch(0),
       deliveredByUid: map['deliveredByUid'] as String? ?? '',
+      deliveredByName: map['deliveredByName'] as String? ?? '',
       deliveryMethod: DeliveryMethod.fromBackend(map['deliveryMethod']),
       proofUrl: map['proofUrl'] as String?,
+      proofPublicId: map['proofPublicId'] as String?,
       notes: map['notes'] as String?,
       supersedes: map['supersedes'] as String?,
+      createdAt: parseFlexibleDate(map['createdAt']),
     );
   }
 
+  /// Every field the rules allow except `createdAt`, which the repository
+  /// sets to the server time.
   Map<String, dynamic> toMap() => <String, dynamic>{
     'caseId': caseId,
     'orgId': orgId,
@@ -72,8 +85,10 @@ class AidRecord {
     'value': value,
     'date': date,
     'deliveredByUid': deliveredByUid,
+    'deliveredByName': deliveredByName,
     'deliveryMethod': deliveryMethod.backendValue,
     'proofUrl': proofUrl,
+    'proofPublicId': proofPublicId,
     'notes': notes,
     'supersedes': supersedes,
   };
