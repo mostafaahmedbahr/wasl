@@ -24,6 +24,13 @@ extension CasesStringsX on AppStrings {
   String casesFamilySize(int size) => isArabic
       ? (size == 1 ? 'فرد واحد' : 'أسرة من $size أفراد')
       : (size == 1 ? '1 person' : 'Family of $size');
+  String get casesStatTotal => isArabic ? 'الإجمالي' : 'Total';
+  String get casesStatWaiting => isArabic ? 'في الانتظار' : 'Waiting';
+  String get casesStatAccepted => isArabic ? 'مقبولة' : 'Accepted';
+  String get casesStatUrgent => isArabic ? 'احتياج عاجل' : 'Urgent';
+  String casesUrgentNeeds(int count) => isArabic
+      ? (count == 1 ? 'احتياج عاجل' : '$count احتياجات عاجلة')
+      : (count == 1 ? '1 urgent need' : '$count urgent needs');
   String get casesDonorTitle => isArabic ? 'الحالات' : 'Cases';
   String get casesDonorSoon => isArabic
       ? 'قريباً: تصفّح الحالات المنشورة من الجمعيات والتبرع لها.'
@@ -34,11 +41,6 @@ extension CasesStringsX on AppStrings {
   String get caseDetailsPreviousAid =>
       isArabic ? 'المساعدات السابقة' : 'Previous aid';
   String get caseDetailsHistory => isArabic ? 'سجل الحالة' : 'Status history';
-  String get caseDetailsHistoryEmpty => isArabic
-      ? 'لم تتغير حالة الملف منذ تسجيله.'
-      : 'The status has not changed since registration.';
-  String get caseDetailsCreatedAt => isArabic ? 'تاريخ الإضافة' : 'Added on';
-  String get caseDetailsUpdatedAt => isArabic ? 'آخر تحديث' : 'Last updated';
   String get caseDetailsAddedBy => isArabic ? 'أضافها' : 'Added by';
   String get caseDetailsBalance =>
       isArabic ? 'الفرق الشهري' : 'Monthly balance';
@@ -46,6 +48,17 @@ extension CasesStringsX on AppStrings {
   String get caseDetailsCallFailed => isArabic
       ? 'تعذّر فتح الاتصال على هذا الجهاز.'
       : 'Could not open the dialer on this device.';
+  String get caseDetailsCallHead =>
+      isArabic ? 'اتصال برب الأسرة' : 'Call the head of household';
+  String get caseDetailsCodeCopied =>
+      isArabic ? 'تم نسخ كود الحالة' : 'Case code copied';
+  String get caseDetailsFamilyMembers => isArabic ? 'أفراد' : 'Members';
+  String get caseDetailsFinance => isArabic ? 'الوضع المالي' : 'Finances';
+  String get caseDetailsCreated =>
+      isArabic ? 'تم تسجيل الحالة' : 'Case registered';
+  String get caseDetailsNeedsShort => isArabic ? 'احتياجات' : 'Needs';
+  String get caseDetailsIncomeShort => isArabic ? 'الدخل' : 'Income';
+  String get caseDetailsExpensesShort => isArabic ? 'المصروفات' : 'Expenses';
   String get caseDetailsCopyPhone => isArabic ? 'نسخ الرقم' : 'Copy number';
   String get caseDetailsPhoneCopied =>
       isArabic ? 'تم نسخ الرقم' : 'Number copied';

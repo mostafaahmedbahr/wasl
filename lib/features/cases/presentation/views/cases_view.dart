@@ -16,6 +16,7 @@ import 'package:wasl/features/case_details/presentation/views/case_details_view.
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/presentation/view_model/cubit/cases_cubit.dart';
 import 'package:wasl/features/cases/presentation/view_model/states/cases_state.dart';
+import 'package:wasl/features/cases/presentation/widgets/cases_stats_strip.dart';
 import 'package:wasl/features/cases/presentation/widgets/cases_status_filter.dart';
 
 /// Cases tab. A charity (or org staff) sees its own cases; a donor sees a
@@ -90,6 +91,9 @@ class _CasesScreenState extends State<_CasesScreen> {
           emptyMessage: state.items.isEmpty
               ? strings.casesEmpty
               : strings.casesNoResults,
+          headerFooter: state.items.isEmpty
+              ? null
+              : CasesStatsStrip(items: state.items),
           controls: [
             AppTextField(
               tone: AppInputTone.light,

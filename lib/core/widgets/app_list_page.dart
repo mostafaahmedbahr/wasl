@@ -9,7 +9,9 @@ import 'package:wasl/core/utils/list_load_status.dart';
 /// branded header, optional controls (search, filters), then a refreshable
 /// list with loading, error and empty states. When [onLoadMore] is set it is
 /// called as the list nears its end, and [isLoadingMore] shows a spinner
-/// after the last item.
+/// after the last item. [headerFooter] sits inside the header under the
+/// title (for example summary figures). [headerFooter] sits inside the header under the
+/// title (for example summary figures).
 class AppListPage extends StatelessWidget {
   const AppListPage({
     required this.title,
@@ -24,6 +26,7 @@ class AppListPage extends StatelessWidget {
     this.onLoadMore,
     this.isLoadingMore = false,
     this.controls = const <Widget>[],
+    this.headerFooter,
     super.key,
   });
 
@@ -36,6 +39,7 @@ class AppListPage extends StatelessWidget {
   final bool isLoadingMore;
   final Future<void> Function() onRefresh;
   final List<Widget> controls;
+  final Widget? headerFooter;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final String emptyMessage;
@@ -51,6 +55,7 @@ class AppListPage extends StatelessWidget {
             subtitle: subtitle,
             icon: icon,
             onRefresh: status == ListLoadStatus.loading ? null : onRefresh,
+            footer: headerFooter,
           ),
           if (controls.isNotEmpty)
             Padding(
@@ -143,12 +148,14 @@ class _ListHeader extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onRefresh,
+    this.footer,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
   final VoidCallback? onRefresh;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -165,49 +172,57 @@ class _ListHeader extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 42.r,
-              height: 42.r,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(13.r),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              child: Icon(icon, color: AppColors.accent, size: 22.r),
-            ),
-            SizedBox(width: 10.r),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColors.onSplash,
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
+            Row(
+              children: [
+                Container(
+                  width: 42.r,
+                  height: 42.r,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(13.r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.14),
                     ),
                   ),
-                  SizedBox(height: 2.r),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: AppColors.onSplashMuted,
-                      fontSize: 11.5.sp,
-                      height: 1.4,
-                    ),
+                  child: Icon(icon, color: AppColors.accent, size: 22.r),
+                ),
+                SizedBox(width: 10.r),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: AppColors.onSplash,
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 2.r),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: AppColors.onSplashMuted,
+                          fontSize: 11.5.sp,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                IconButton(
+                  onPressed: onRefresh,
+                  tooltip: context.strings.refresh,
+                  color: AppColors.onSplash,
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
             ),
-            IconButton(
-              onPressed: onRefresh,
-              tooltip: context.strings.refresh,
-              color: AppColors.onSplash,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
+            if (footer != null) ...[SizedBox(height: 14.r), footer!],
           ],
         ),
       ),
