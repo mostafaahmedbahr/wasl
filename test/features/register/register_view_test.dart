@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/location/data/models/device_location.dart';
 import 'package:wasl/features/register/presentation/views/register_view.dart';
 import 'package:wasl/features/register/presentation/widgets/register_stepper.dart';
 
@@ -35,6 +37,18 @@ Future<void> _fillAccount(WidgetTester tester) async {
 Future<void> _continue(WidgetTester tester) async {
   await tester.ensureVisible(find.text('متابعة'));
   await tester.tap(find.text('متابعة'));
+  await tester.pumpAndSettle();
+}
+
+/// Step 4 (charity): website, bank account and bank.
+Future<void> _fillConfirmation(WidgetTester tester) async {
+  final confirmation = find.byType(TextFormField);
+  await tester.enterText(confirmation.at(0), 'https://alkhair.org');
+  await tester.enterText(confirmation.at(1), '1234 5678');
+  await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
+  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('البنك الأهلي المصري').last);
   await tester.pumpAndSettle();
 }
 
@@ -204,6 +218,79 @@ void main() {
     await _continue(tester);
 
     expect(find.text('الخطوة 4 من 4'), findsOneWidget);
+  });
+
+  testWidgets('current location fills the charity address and coordinates', (
+    tester,
+  ) async {
+    final repository = FakeAuthRepository();
+    final location = FakeLocationRepository(
+      location: const DeviceLocation(
+        latitude: 31.2001,
+        longitude: 29.9187,
+        address: 'طريق الحرية، الإسكندرية',
+        governorateId: 'alexandria',
+        cityId: 'smouha',
+      ),
+    );
+    await pumpAuthApp(
+      tester,
+      RegisterView(repository: repository, locationRepository: location),
+      repositories: repository,
+    );
+
+    await _chooseType(tester, 'جمعية');
+    await _fillAccount(tester);
+    await _continue(tester);
+
+    await tester.ensureVisible(find.text('استخدم موقعي الحالي'));
+    await tester.tap(find.text('استخدم موقعي الحالي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('طريق الحرية، الإسكندرية'), findsOneWidget);
+    expect(find.textContaining('تم حفظ الإحداثيات'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'جمعية الخير');
+    await _continue(tester);
+    await tester.ensureVisible(find.text('إنشاء الحساب'));
+    await tester.tap(find.text('إنشاء الحساب'));
+    await tester.pumpAndSettle();
+
+    final draft = repository.lastDraft!;
+    expect(draft.organizationAddress, 'طريق الحرية، الإسكندرية');
+    expect(draft.organizationLatitude, 31.2001);
+    expect(draft.organizationLongitude, 29.9187);
+    // A full governorate + city match replaces the account-step choice.
+    expect(draft.governorate, 'alexandria');
+    expect(draft.area, 'smouha');
+  });
+
+  testWidgets('location permission denied forever shows the settings action', (
+    tester,
+  ) async {
+    final location = FakeLocationRepository(
+      error: const LocationFailure('location_permission_denied_forever'),
+    );
+    await pumpAuthApp(
+      tester,
+      RegisterView(
+        repository: FakeAuthRepository(),
+        locationRepository: location,
+      ),
+    );
+
+    await _chooseType(tester, 'جمعية');
+    await _fillAccount(tester);
+    await _continue(tester);
+    await tester.ensureVisible(find.text('استخدم موقعي الحالي'));
+    await tester.tap(find.text('استخدم موقعي الحالي'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('مرفوض نهائياً'), findsOneWidget);
+    await tester.ensureVisible(find.text('فتح إعدادات التطبيق'));
+    await tester.tap(find.text('فتح إعدادات التطبيق'));
+    await tester.pumpAndSettle();
+    expect(location.appSettingsOpened, 1);
   });
 
   testWidgets('validates the account step before advancing', (tester) async {

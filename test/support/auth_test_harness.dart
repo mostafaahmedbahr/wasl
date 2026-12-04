@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/location/data/models/device_location.dart';
+import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/di/service_locator.dart';
-import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
@@ -100,7 +102,38 @@ void registerAuthFakes(FakeAuthRepository fake) {
       const UnavailableAddNewCaseRepository(),
     )
     ..registerSingleton<ImageUploader>(const CloudinaryService())
-    ..registerSingleton<OrganizationImageUploader>(const CloudinaryService());
+    ..registerSingleton<OrganizationImageUploader>(const CloudinaryService())
+    ..registerSingleton<LocationRepository>(FakeLocationRepository());
+}
+
+/// Scriptable location source: returns [location] or throws [error].
+class FakeLocationRepository implements LocationRepository {
+  FakeLocationRepository({this.location, this.error});
+
+  DeviceLocation? location;
+  LocationFailure? error;
+  int appSettingsOpened = 0;
+  int locationSettingsOpened = 0;
+
+  @override
+  Future<DeviceLocation> currentLocation({required bool isArabic}) async {
+    final failure = error;
+    if (failure != null) throw failure;
+    return location ??
+        const DeviceLocation(latitude: 30.0444, longitude: 31.2357);
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    appSettingsOpened++;
+    return true;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    locationSettingsOpened++;
+    return true;
+  }
 }
 
 /// Bilingual, Arabic-first test shell matching the real app shell.

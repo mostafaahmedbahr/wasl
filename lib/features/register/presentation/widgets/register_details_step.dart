@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/location/data/models/device_location.dart';
+import 'package:wasl/core/location/presentation/widgets/current_location_button.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/validators/input_validators.dart';
 import 'package:wasl/features/register/presentation/cubit/register_cubit.dart';
@@ -61,6 +63,26 @@ class RegisterDetailsStep extends StatelessWidget {
     }
     if (file == null) return;
     await cubit.uploadOrganizationLogo(file);
+  }
+
+  /// Fills the address from the device location and stores its coordinates;
+  /// a matched governorate and city also update the dropdown selections.
+  void _applyLocation(BuildContext context, DeviceLocation location) {
+    final formCubit = context.read<RegisterFormCubit>();
+    if (location.hasAddress) form.organizationAddress.text = location.address!;
+    formCubit.setLocation(
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+
+    // Only a full governorate + city match replaces the account-step
+    // choice; a governorate alone would clear the city and block submit.
+    final governorateId = location.governorateId;
+    final cityId = location.cityId;
+    if (governorateId == null || cityId == null) return;
+    formCubit
+      ..selectGovernorate(governorateId)
+      ..selectArea(cityId);
   }
 
   @override
@@ -177,10 +199,20 @@ class RegisterDetailsStep extends StatelessWidget {
                   maxLines: 2,
                   minLines: 2,
                   validator: (value) {
+                    // REG-10: a written address or device coordinates.
                     final hasAddress = (value ?? '').trim().isNotEmpty;
-                    if (!hasAddress) return strings.authOrgAddressRequired;
+                    final hasLocation = context
+                        .read<RegisterFormCubit>()
+                        .state
+                        .hasLocation;
+                    if (!hasAddress && !hasLocation) {
+                      return strings.authOrgAddressRequired;
+                    }
                     return null;
                   },
+                ),
+                CurrentLocationButton(
+                  onLocated: (location) => _applyLocation(context, location),
                 ),
               ],
               if (!state.isCharity) ...[

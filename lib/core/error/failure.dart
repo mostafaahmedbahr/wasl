@@ -24,3 +24,10 @@ final class ImageUploadFailure extends Failure {
 final class CaseFailure extends Failure {
   const CaseFailure(super.code);
 }
+
+/// A failure raised while reading the device location. Codes:
+/// `location_service_disabled`, `location_permission_denied`,
+/// `location_permission_denied_forever`, `location_unavailable`.
+final class LocationFailure extends Failure {
+  const LocationFailure(super.code);
+}

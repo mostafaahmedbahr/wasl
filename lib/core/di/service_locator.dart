@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/core/location/data/repos/location_repository.dart';
+import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
@@ -37,6 +39,9 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   );
 
   sl.registerLazySingleton<NationalIdHasher>(NationalIdHasher.new);
+  sl.registerLazySingleton<LocationRepository>(
+    () => const DeviceLocationRepository(),
+  );
 
   final firebase = firebaseReady ? _resolveFirebase() : null;
   if (firebase != null) {

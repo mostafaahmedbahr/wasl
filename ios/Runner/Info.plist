@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>WASL uses your location to fill in the charity address during sign-up.</string>
+	<string>يستخدم وصل موقعك لملء عنوان الجمعية أثناء التسجيل. WASL uses your location to fill in the charity address during sign-up.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>WASL needs photo library access to upload the charity image.</string>
 	<key>NSCameraUsageDescription</key>

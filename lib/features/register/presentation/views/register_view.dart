@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/location/data/repos/location_repository.dart';
+import 'package:wasl/core/location/presentation/cubit/location_cubit.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/core/widgets/auth_page.dart';
@@ -26,13 +28,21 @@ import '../widgets/register_confirmation_step.dart';
 /// Sign-up: account type (REG-1), account (REG-2), details (REG-3), and for
 /// charities a confirmation step (REG-4). See [registerStepsFor].
 class RegisterView extends StatelessWidget {
-  const RegisterView({this.repository, this.imageUploader, super.key});
+  const RegisterView({
+    this.repository,
+    this.imageUploader,
+    this.locationRepository,
+    super.key,
+  });
 
   /// Optional injection for tests; the app provides the Firebase adapter.
   final RegisterRepository? repository;
 
   /// Optional logo uploader injection; defaults to the Cloudinary adapter.
   final OrganizationImageUploader? imageUploader;
+
+  /// Optional device-location source for the charity address.
+  final LocationRepository? locationRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +51,10 @@ class RegisterView extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => RegisterFormCubit()),
+        BlocProvider(
+          create: (_) =>
+              LocationCubit(locationRepository ?? sl<LocationRepository>()),
+        ),
         BlocProvider(
           create: (_) => RegisterCubit(
             authRepository,
