@@ -54,6 +54,7 @@ dependencies:
   flutter_screenutil: ^5.9.3
   crypto: ^3.0.8
   geocoding: ^5.0.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

@@ -151,6 +151,8 @@ void main() {
         AdminUsersView(currentUid: 'admin-1', repository: repository),
       );
 
+      await tester.ensureVisible(find.text('موقوفون (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('موقوفون (1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('إعادة تفعيل'));

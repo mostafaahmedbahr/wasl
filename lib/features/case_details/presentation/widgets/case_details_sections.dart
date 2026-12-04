@@ -7,10 +7,12 @@ import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/family_member.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/models/need.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/add_case_strings.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
+import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
@@ -395,7 +397,7 @@ class _NeedRow extends StatelessWidget {
   }
 }
 
-/// A phone number with a copy button (no dialer package in the app yet).
+/// A phone number with call and copy buttons.
 class _PhoneRow extends StatelessWidget {
   const _PhoneRow({required this.label, required this.phone});
 
@@ -414,6 +416,21 @@ class _PhoneRow extends StatelessWidget {
       children: [
         Expanded(
           child: InfoRow(label: label, value: _ltr(number)),
+        ),
+        IconButton(
+          tooltip: strings.caseDetailsCallPhone,
+          visualDensity: VisualDensity.compact,
+          color: AppColors.primary,
+          iconSize: 18.r,
+          icon: const Icon(Icons.call_rounded),
+          onPressed: () async {
+            final opened = await sl<PhoneDialer>().dial(number);
+            if (opened || !context.mounted) return;
+            AppToast.error(
+              context,
+              message: context.stringsNow.caseDetailsCallFailed,
+            );
+          },
         ),
         IconButton(
           tooltip: strings.caseDetailsCopyPhone,

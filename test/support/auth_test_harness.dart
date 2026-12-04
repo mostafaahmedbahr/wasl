@@ -11,6 +11,7 @@ import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
+import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
@@ -111,10 +112,25 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<OrganizationImageUploader>(const CloudinaryService())
     ..registerSingleton<LocationRepository>(FakeLocationRepository())
     ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
+    ..registerSingleton<PhoneDialer>(FakePhoneDialer())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
     ..registerSingleton<CaseDetailsRepository>(
       const UnavailableCaseDetailsRepository(),
     );
+}
+
+/// Records dialled numbers; [opens] decides what [dial] reports.
+class FakePhoneDialer implements PhoneDialer {
+  FakePhoneDialer({this.opens = true});
+
+  bool opens;
+  final List<String> dialled = [];
+
+  @override
+  Future<bool> dial(String phone) async {
+    dialled.add(phone);
+    return opens;
+  }
 }
 
 /// Scriptable location source: returns [location] or throws [error].

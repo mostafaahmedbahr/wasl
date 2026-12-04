@@ -42,6 +42,10 @@ extension CasesStringsX on AppStrings {
   String get caseDetailsAddedBy => isArabic ? 'أضافها' : 'Added by';
   String get caseDetailsBalance =>
       isArabic ? 'الفرق الشهري' : 'Monthly balance';
+  String get caseDetailsCallPhone => isArabic ? 'اتصال' : 'Call';
+  String get caseDetailsCallFailed => isArabic
+      ? 'تعذّر فتح الاتصال على هذا الجهاز.'
+      : 'Could not open the dialer on this device.';
   String get caseDetailsCopyPhone => isArabic ? 'نسخ الرقم' : 'Copy number';
   String get caseDetailsPhoneCopied =>
       isArabic ? 'تم نسخ الرقم' : 'Number copied';

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -94,6 +96,31 @@ void main() {
     expect(find.text('محمود سعيد علي حسن'), findsNWidgets(2));
     expect(find.textContaining('تعذّر تحميل الحالات'), findsOneWidget);
     // Let the error toast time out.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the call button dials the number, or says it cannot', (
+    tester,
+  ) async {
+    final dialer = FakePhoneDialer();
+    await _pump(
+      tester,
+      CaseDetailsView(
+        caseId: 'h1',
+        repository: FakeCaseDetailsRepository(byId: {'h1': householdCase()}),
+      ),
+    );
+    sl.registerSingleton<PhoneDialer>(dialer);
+
+    await tester.tap(find.byTooltip('اتصال'));
+    await tester.pumpAndSettle();
+    expect(dialer.dialled, ['+201012345678']);
+
+    dialer.opens = false;
+    await tester.tap(find.byTooltip('اتصال'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعذّر فتح الاتصال على هذا الجهاز.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
   });

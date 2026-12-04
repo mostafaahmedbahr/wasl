@@ -8,6 +8,7 @@ import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
+import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/case_details/data/repos_impl/firebase_case_details_repository.dart';
@@ -50,6 +51,7 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   );
 
   sl.registerLazySingleton<NationalIdHasher>(NationalIdHasher.new);
+  sl.registerLazySingleton<PhoneDialer>(() => const UrlLauncherPhoneDialer());
   sl.registerLazySingleton<CaseChangeNotifier>(CaseChangeNotifier.new);
   sl.registerLazySingleton<LocationRepository>(
     () => const DeviceLocationRepository(),
