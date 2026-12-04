@@ -258,9 +258,12 @@ class _UserTile extends StatelessWidget {
             else if (user.isSuspended)
               FilledButton(
                 onPressed: onToggle,
+                // The theme makes filled buttons full width; in a Row that
+                // is an unbounded width.
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(0, 40),
                 ),
                 child: Text(strings.adminReactivate),
               )

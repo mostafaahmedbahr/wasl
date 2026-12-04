@@ -14,6 +14,7 @@ import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
+import 'package:wasl/core/theme/app_theme.dart';
 import 'package:wasl/core/theme/cubit/theme_cubit.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
@@ -210,6 +211,7 @@ Widget authTestApp(Widget child, {FakeAuthRepository? repositories}) {
     ],
     child: AppScreenUtil.init(
       child: MaterialApp(
+        theme: AppTheme.light,
         locale: const Locale('ar'),
         supportedLocales: AppStrings.supportedLocales,
         localizationsDelegates: const [
