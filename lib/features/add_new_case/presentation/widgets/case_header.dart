@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/lang/add_case_strings.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 
 /// Branded header with the step progress rail.
 class CaseHeader extends StatelessWidget {

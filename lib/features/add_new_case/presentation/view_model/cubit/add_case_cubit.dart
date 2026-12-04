@@ -6,8 +6,8 @@ import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 
 /// Owns the add-case flow, duplicate lookup and submission.
 class AddCaseCubit extends Cubit<AddCaseState> {

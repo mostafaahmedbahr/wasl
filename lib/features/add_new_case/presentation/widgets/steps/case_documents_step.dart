@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/add_case_strings.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_form_data.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
 

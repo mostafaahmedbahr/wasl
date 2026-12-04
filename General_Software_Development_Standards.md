@@ -32,6 +32,32 @@ project.
     there is a strong, explained reason to improve it.
 -   Make dependencies explicit and keep coupling low.
 
+### Feature folder structure (WASL)
+
+Every feature under `lib/features/<feature>/` uses exactly two layers:
+
+```text
+lib/features/<feature>/
+├── data/
+│   ├── models/        # plain data classes, toMap/fromMap
+│   ├── repos/         # abstract repository contracts
+│   └── repos_impl/    # Firebase/HTTP implementations of the contracts
+└── presentation/
+    ├── view_model/
+    │   ├── cubit/     # Cubits only
+    │   └── states/    # states and form-data holders
+    ├── views/         # screens (one entry view per route/tab)
+    └── widgets/       # widgets used only by this feature
+```
+
+-   Widgets, styles and helpers used by more than one feature go to
+    `lib/core/` (for example form fields in `core/widgets/inputs`), not
+    into a feature.
+-   Feature strings live in `lib/core/lang/` as an `AppStrings`
+    extension.
+-   `presentation` may import `data`; `data` never imports
+    `presentation`.
+
 ## 3. State & Data Flow
 
 -   Use the state-management approach already adopted by the project.

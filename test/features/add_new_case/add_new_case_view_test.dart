@@ -5,8 +5,8 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/cubit/add_case_cubit.dart';
-import 'package:wasl/features/add_new_case/presentation/viewmodel/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/cubit/add_case_cubit.dart';
+import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
 
