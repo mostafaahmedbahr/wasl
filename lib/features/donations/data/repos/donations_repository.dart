@@ -1,5 +1,5 @@
 import 'package:wasl/core/error/failure.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/models/donations_page.dart';
 
 /// A charity's donation inbox and its manual review (DONOR-3, DONOR-8..10).
@@ -15,8 +15,9 @@ abstract interface class DonationsRepository {
     int limit = 20,
   });
 
-  /// The signed-in donor's own donations, newest first (DONOR-13).
-  Future<DonationsPage> myDonations({Object? after, int limit = 20});
+  /// The signed-in donor's newest [limit] donations, live: a charity's
+  /// decision shows at once (DONOR-13).
+  Stream<List<Donation>> watchMyDonations({int limit = 20});
 
   /// How many donations wait for the charity's review.
   Future<int> pendingCount();

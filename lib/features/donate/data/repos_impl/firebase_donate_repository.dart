@@ -8,7 +8,7 @@ import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/donate/data/models/donation_draft.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// Uploads the receipt to Cloudinary, then writes `donations/{id}` and
 /// `donationProofs/{sha256}` in one batch. The rules refuse a reused

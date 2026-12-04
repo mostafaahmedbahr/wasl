@@ -49,8 +49,7 @@ class FakeCaseDetailsRepository implements CaseDetailsRepository {
   String? lastReason;
 
   @override
-  Future<CaseDonationsSummary> donationsSummary(String caseId) async =>
-      summary;
+  Future<CaseDonationsSummary> donationsSummary(String caseId) async => summary;
 
   @override
   Future<HouseholdCase> changeStatus(

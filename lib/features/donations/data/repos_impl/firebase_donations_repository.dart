@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/models/donations_page.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 
@@ -59,26 +59,32 @@ class FirebaseDonationsRepository implements DonationsRepository {
   }
 
   @override
-  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async {
-    final uid = _uid();
+  Stream<List<Donation>> watchMyDonations({int limit = 20}) {
+    final String uid;
     try {
-      var query = _firestore
-          .collection(_donations)
-          .where('donorUid', isEqualTo: uid)
-          .orderBy('createdAt', descending: true)
-          .limit(limit);
-      if (after is DocumentSnapshot) query = query.startAfterDocument(after);
-
-      final docs = (await query.get()).docs;
-      return DonationsPage(
-        items: [for (final doc in docs) Donation.fromMap(doc.id, doc.data())],
-        cursor: docs.isEmpty ? after : docs.last,
-        hasMore: docs.length == limit,
-      );
-    } on FirebaseException catch (error) {
-      _log('myDonations', error);
-      throw DonationFailure(_code(error, 'donations_load_failed'));
+      uid = _uid();
+    } on DonationFailure catch (failure) {
+      return Stream.error(failure);
     }
+    return _firestore
+        .collection(_donations)
+        .where('donorUid', isEqualTo: uid)
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .snapshots()
+        .map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              Donation.fromMap(doc.id, doc.data()),
+          ],
+        )
+        .handleError((Object error) {
+          if (error is FirebaseException) {
+            _log('watchMyDonations', error);
+            throw DonationFailure(_code(error, 'donations_load_failed'));
+          }
+          throw error;
+        });
   }
 
   @override

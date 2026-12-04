@@ -56,12 +56,24 @@ class BottomNavView extends StatelessWidget {
     );
   }
 
+  void _select(
+    BuildContext context,
+    List<BottomNavItem> items,
+    BottomNavItem target,
+  ) {
+    final index = items.indexOf(target);
+    if (index >= 0) context.read<BottomNavCubit>().select(index);
+  }
+
   Widget _screenFor(
     BuildContext context,
     List<BottomNavItem> items,
     BottomNavItem item,
   ) => switch (item) {
-    BottomNavItem.home => const HomeView(),
+    BottomNavItem.home => HomeView(
+      user: user,
+      onNavigate: (target) => _select(context, items, target),
+    ),
     BottomNavItem.cases => CasesView(user: user),
     BottomNavItem.donations => const DonationsView(),
     BottomNavItem.more => MoreView(
@@ -72,10 +84,7 @@ class BottomNavView extends StatelessWidget {
     ),
     BottomNavItem.dashboard => DashboardView(
       user: user,
-      onNavigate: (target) {
-        final index = items.indexOf(target);
-        if (index >= 0) context.read<BottomNavCubit>().select(index);
-      },
+      onNavigate: (target) => _select(context, items, target),
     ),
     BottomNavItem.addNewCase => AddNewCaseView(user: user),
     BottomNavItem.reports => const ReportsView(),

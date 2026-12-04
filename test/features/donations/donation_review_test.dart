@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/core/utils/money_format.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/models/donations_page.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/presentation/view_model/cubit/donation_review_cubit.dart';
@@ -36,8 +36,8 @@ class FakeDonationsRepository implements DonationsRepository {
   }
 
   @override
-  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async =>
-      DonationsPage(items: _byId.values.toList());
+  Stream<List<Donation>> watchMyDonations({int limit = 20}) =>
+      Stream.value(_byId.values.toList());
 
   @override
   Future<int> pendingCount() async =>

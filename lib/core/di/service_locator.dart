@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
@@ -30,6 +31,9 @@ import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_re
 import 'package:wasl/features/dashboard/data/repos_impl/firebase_dashboard_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
+import 'package:wasl/features/home/data/repos/home_repository.dart';
+import 'package:wasl/features/home/data/repos_impl/firebase_home_repository.dart';
+import 'package:wasl/features/home/data/repos_impl/unavailable_home_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/firebase_admin_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/unavailable_admin_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos_impl/firebase_add_new_case_repository.dart';
@@ -141,6 +145,16 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<PublicCasesRepository>(
     () => FirebasePublicCasesRepository(sl<FirebaseFirestore>()),
   );
+  sl.registerLazySingleton<LivePublicCases>(
+    () => FirebaseLivePublicCases(sl<FirebaseFirestore>()),
+  );
+  sl.registerLazySingleton<HomeRepository>(
+    () => FirebaseHomeRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<LivePublicCases>(),
+    ),
+  );
   sl.registerLazySingleton<AidRecordsRepository>(
     () => FirebaseAidRecordsRepository(
       sl<FirebaseAuth>(),
@@ -214,6 +228,12 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<PublicCasesRepository>(
     () => const UnavailablePublicCasesRepository(),
+  );
+  sl.registerLazySingleton<LivePublicCases>(
+    () => const UnavailableLivePublicCases(),
+  );
+  sl.registerLazySingleton<HomeRepository>(
+    () => const UnavailableHomeRepository(),
   );
   sl.registerLazySingleton<DonateRepository>(
     () => const UnavailableDonateRepository(),

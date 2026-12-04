@@ -11,6 +11,7 @@ import 'package:wasl/core/widgets/app_filter_chips.dart';
 import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
 import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
+import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/features/public_cases/presentation/view_model/cubit/public_cases_cubit.dart';
 import 'package:wasl/features/public_cases/presentation/view_model/states/public_cases_state.dart';
 import 'package:wasl/features/public_cases/presentation/views/public_case_details_view.dart';
@@ -35,8 +36,10 @@ class PublicCasesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          PublicCasesCubit(repository ?? sl<PublicCasesRepository>())..load(),
+      create: (_) => PublicCasesCubit(
+        repository ?? sl<PublicCasesRepository>(),
+        live: repository == null ? sl<LivePublicCases>() : null,
+      )..load(),
       child: _PublicCasesScreen(
         user: user,
         repository: repository,

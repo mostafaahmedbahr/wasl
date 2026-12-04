@@ -1,5 +1,5 @@
 import 'package:wasl/core/error/failure.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
 
 /// Fallback used when Firebase could not be initialized.

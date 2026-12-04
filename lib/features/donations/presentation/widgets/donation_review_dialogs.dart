@@ -7,7 +7,7 @@ import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/money_format.dart';
 import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:wasl/core/widgets/inputs/app_text_field.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 
 /// Asks before confirming [donation]; resolves to `true` on confirm.

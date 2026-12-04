@@ -7,7 +7,7 @@ import 'package:wasl/core/lang/donations_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/utils/money_format.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// One donation in the review list: amount, case, donor, dates, the receipt
 /// and — while it is pending — the confirm / reject buttons.

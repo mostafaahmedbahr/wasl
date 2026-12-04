@@ -26,6 +26,9 @@ import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
+import 'package:wasl/core/cases/data/services/live_public_cases.dart';
+import 'package:wasl/features/home/data/repos/home_repository.dart';
+import 'package:wasl/features/home/data/repos_impl/unavailable_home_repository.dart';
 import 'package:wasl/features/aid_records/data/repos/aid_records_repository.dart';
 import 'package:wasl/features/aid_records/data/repos_impl/unavailable_aid_records_repository.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
@@ -145,6 +148,8 @@ void registerAuthFakes(FakeAuthRepository fake) {
       const UnavailablePublicCasesRepository(),
     )
     ..registerSingleton<DonateRepository>(const UnavailableDonateRepository())
+    ..registerSingleton<LivePublicCases>(const UnavailableLivePublicCases())
+    ..registerSingleton<HomeRepository>(const UnavailableHomeRepository())
     ..registerSingleton<AidRecordsRepository>(
       const UnavailableAidRecordsRepository(),
     )

@@ -12,11 +12,12 @@ import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
 import 'package:wasl/features/donate/presentation/views/donate_view.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
 import 'package:wasl/features/public_cases/presentation/view_model/cubit/public_case_details_cubit.dart';
 import 'package:wasl/features/public_cases/presentation/view_model/states/public_case_details_state.dart';
-import 'package:wasl/features/public_cases/presentation/widgets/funding_progress.dart';
+import 'package:wasl/core/cases/presentation/widgets/funding_progress.dart';
 
 /// A published case for the donor: story, charity, how to pay and «Donate».
 class PublicCaseDetailsView extends StatelessWidget {
@@ -26,6 +27,7 @@ class PublicCaseDetailsView extends StatelessWidget {
     this.initial,
     this.repository,
     this.donateRepository,
+    this.live,
     super.key,
   });
 
@@ -35,12 +37,17 @@ class PublicCaseDetailsView extends StatelessWidget {
   final PublicCasesRepository? repository;
   final DonateRepository? donateRepository;
 
+  /// Live updates; the app uses `sl`. Tests that inject [repository] get a
+  /// one-off read unless they pass this too.
+  final LivePublicCases? live;
+
   static Route<void> route({
     required String caseId,
     required AppUser user,
     PublicCaseItem? initial,
     PublicCasesRepository? repository,
     DonateRepository? donateRepository,
+    LivePublicCases? live,
   }) => MaterialPageRoute<void>(
     builder: (_) => PublicCaseDetailsView(
       caseId: caseId,
@@ -48,6 +55,7 @@ class PublicCaseDetailsView extends StatelessWidget {
       initial: initial,
       repository: repository,
       donateRepository: donateRepository,
+      live: live,
     ),
   );
 
@@ -58,6 +66,7 @@ class PublicCaseDetailsView extends StatelessWidget {
         repository ?? sl<PublicCasesRepository>(),
         caseId,
         initial: initial,
+        live: live ?? (repository == null ? sl<LivePublicCases>() : null),
       )..load(),
       child: Builder(
         builder: (context) => Scaffold(

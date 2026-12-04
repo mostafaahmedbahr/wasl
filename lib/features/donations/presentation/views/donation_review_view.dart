@@ -10,7 +10,7 @@ import 'package:wasl/core/widgets/app_filter_chips.dart';
 import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/presentation/view_model/cubit/donation_review_cubit.dart';
 import 'package:wasl/features/donations/presentation/view_model/states/donation_review_state.dart';

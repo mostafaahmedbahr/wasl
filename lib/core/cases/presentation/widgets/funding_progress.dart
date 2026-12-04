@@ -6,7 +6,7 @@ import 'package:wasl/core/lang/donations_strings.dart';
 import 'package:wasl/core/lang/public_cases_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/money_format.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 
 /// Collected / required bar with the remaining amount (DONOR-4).
 class FundingProgress extends StatelessWidget {

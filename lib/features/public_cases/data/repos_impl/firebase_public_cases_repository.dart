@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/cases/data/models/public_case.dart';
 import 'package:wasl/core/error/failure.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
 
 /// Reads `publicCases` (public) and `caseFunding` (any signed-in user).

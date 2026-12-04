@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/utils/list_load_status.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// The donor's own donations (DONOR-13).
 @immutable

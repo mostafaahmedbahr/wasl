@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/presentation/view_model/states/donation_review_state.dart';
 

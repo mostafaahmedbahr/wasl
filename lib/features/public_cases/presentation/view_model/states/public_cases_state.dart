@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 
 /// Published cases plus the donor's type / governorate filters (DONOR-6).
 @immutable

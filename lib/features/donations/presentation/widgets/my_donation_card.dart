@@ -8,7 +8,7 @@ import 'package:wasl/core/lang/public_cases_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/utils/money_format.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// One of the donor's donations: amount, case, date, status and — when the
 /// charity rejected it — the reason.

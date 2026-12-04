@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// One page of a charity's donations in a single status.
 @immutable

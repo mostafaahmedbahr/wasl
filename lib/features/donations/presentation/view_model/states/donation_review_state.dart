@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/utils/list_load_status.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// Result of one confirm/reject, shown once as a toast.
 @immutable

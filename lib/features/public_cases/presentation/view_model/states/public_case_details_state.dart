@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 
 /// One published case being read again.
 @immutable

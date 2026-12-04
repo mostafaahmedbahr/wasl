@@ -12,11 +12,11 @@ import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/donate/data/models/donation_draft.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
 import 'package:wasl/features/donate/presentation/views/donate_view.dart';
-import 'package:wasl/features/donations/data/models/donation.dart';
+import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/features/donations/data/models/donations_page.dart';
 import 'package:wasl/features/donations/data/repos/donations_repository.dart';
 import 'package:wasl/features/donations/presentation/views/donations_view.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/features/public_cases/data/repos/public_cases_repository.dart';
 import 'package:wasl/features/public_cases/presentation/views/public_case_details_view.dart';
 import 'package:wasl/features/public_cases/presentation/views/public_cases_view.dart';
@@ -102,8 +102,8 @@ class FakeMyDonationsRepository implements DonationsRepository {
   final List<Donation> items;
 
   @override
-  Future<DonationsPage> myDonations({Object? after, int limit = 20}) async =>
-      DonationsPage(items: items);
+  Stream<List<Donation>> watchMyDonations({int limit = 20}) =>
+      Stream.value(items);
 
   @override
   Future<DonationsPage> organizationDonations({

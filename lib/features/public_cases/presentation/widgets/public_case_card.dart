@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/public_cases_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/public_cases/data/models/public_case_item.dart';
-import 'package:wasl/features/public_cases/presentation/widgets/funding_progress.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
+import 'package:wasl/core/cases/presentation/widgets/funding_progress.dart';
 
 /// A published case in the donor's list: type, title, place, charity and
 /// the progress bar.

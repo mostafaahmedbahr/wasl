@@ -117,9 +117,7 @@ class _Section extends StatelessWidget {
                       key: const ValueKey('aid-add'),
                       // The theme makes filled buttons full width; in a Row
                       // that is an unbounded width.
-                      style: FilledButton.styleFrom(
-                        minimumSize: Size(0, 40.r),
-                      ),
+                      style: FilledButton.styleFrom(minimumSize: Size(0, 40.r)),
                       onPressed: () => _open(context),
                       icon: const Icon(Icons.add_rounded),
                       label: Text(strings.aidAdd),
