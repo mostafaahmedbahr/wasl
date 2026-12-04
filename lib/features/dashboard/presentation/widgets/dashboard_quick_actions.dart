@@ -3,15 +3,30 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/dashboard_strings.dart';
+import 'package:wasl/core/lang/donations_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 
 /// Quick navigation strip allowing charity staff to jump straight to adding
-/// a case, browsing the cases list, or viewing aggregated reports.
+/// a case, browsing the cases list, reviewing donations, or viewing
+/// aggregated reports.
 class DashboardQuickActions extends StatelessWidget {
-  const DashboardQuickActions({required this.onNavigate, super.key});
+  const DashboardQuickActions({
+    required this.onNavigate,
+    this.onOpenDonations,
+    super.key,
+  });
 
   final ValueChanged<BottomNavItem>? onNavigate;
+
+  /// Opens the donation review screen (it is not a tab).
+  final VoidCallback? onOpenDonations;
+
+  VoidCallback? _onTap(BottomNavItem target) {
+    if (target == BottomNavItem.donations) return onOpenDonations;
+    final navigate = onNavigate;
+    return navigate == null ? null : () => navigate(target);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +42,12 @@ class DashboardQuickActions extends StatelessWidget {
         icon: Icons.assignment_rounded,
         label: strings.dashboardActionAllCases,
         target: BottomNavItem.cases,
+        primary: false,
+      ),
+      (
+        icon: Icons.volunteer_activism_rounded,
+        label: strings.donationActionLabel,
+        target: BottomNavItem.donations,
         primary: false,
       ),
       (
@@ -60,9 +81,7 @@ class DashboardQuickActions extends StatelessWidget {
                   icon: actions[i].icon,
                   label: actions[i].label,
                   primary: actions[i].primary,
-                  onTap: onNavigate == null
-                      ? null
-                      : () => onNavigate!(actions[i].target),
+                  onTap: _onTap(actions[i].target),
                 ),
               ),
             ],

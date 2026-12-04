@@ -18,6 +18,9 @@ import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/firebase_cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
+import 'package:wasl/features/donations/data/repos/donations_repository.dart';
+import 'package:wasl/features/donations/data/repos_impl/firebase_donations_repository.dart';
+import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/firebase_dashboard_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
@@ -116,6 +119,13 @@ void _registerFirebaseRepositories() {
       sl<CaseOrgResolver>(),
     ),
   );
+  sl.registerLazySingleton<DonationsRepository>(
+    () => FirebaseDonationsRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
   sl.registerLazySingleton<ReportsRepository>(
     () => FirebaseReportsRepository(
       sl<FirebaseAuth>(),
@@ -158,6 +168,9 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<ReportsRepository>(
     () => const UnavailableReportsRepository(),
+  );
+  sl.registerLazySingleton<DonationsRepository>(
+    () => const UnavailableDonationsRepository(),
   );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => const UnavailableCaseDetailsRepository(),

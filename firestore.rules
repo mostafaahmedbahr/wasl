@@ -223,6 +223,116 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ===== Donations: manual review, no Cloud Functions (docs v1.4) =====
+    // A donor uploads a receipt (pending_review); the charity that owns the
+    // case confirms or rejects it once. Confirming must raise the case's
+    // caseFunding.collectedAmount by exactly the donation amount in the same
+    // write, and the two documents name each other (lastDonationId), so the
+    // counter can only move with a real, just-confirmed donation.
+
+    function donationDoc(donationId) {
+      return /databases/$(database)/documents/donations/$(donationId);
+    }
+
+    function isDonorAccount() {
+      return signedIn()
+        && myProfile().get('accountType', '') == 'DONOR'
+        && isActiveProfile();
+    }
+
+    match /donations/{donationId} {
+      allow read: if signedIn()
+        && (resource.data.donorUid == request.auth.uid
+          || actsForOrg(resource.data.orgId)
+          || isAppAdmin());
+
+      // The donor's own receipt for an existing case, reviewed by that
+      // case's charity. donationProofs/{sha256} is created in the same batch,
+      // so a receipt already used makes the batch fail.
+      allow create: if isDonorAccount()
+        && noRawNationalId()
+        && request.resource.data.donorUid == request.auth.uid
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.currency == 'EGP'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.caseId is string
+        && request.resource.data.orgId
+          == get(/databases/$(database)/documents/households/$(request.resource.data.caseId))
+            .data.ownerOrgId
+        && request.resource.data.proofSha256 is string
+        && request.resource.data.proofSha256.size() == 64
+        && getAfter(/databases/$(database)/documents/donationProofs/$(request.resource.data.proofSha256))
+          .data.donationId == donationId
+        && !request.resource.data.keys().hasAny(
+          ['reviewedByUid', 'reviewedAt', 'rejectReason']);
+
+      // One decision, by the case's charity, from pending_review only.
+      allow update: if actsForOrg(resource.data.orgId)
+        && resource.data.status == 'pending_review'
+        && request.resource.data.reviewedByUid == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && ((request.resource.data.status == 'confirmed'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'reviewedByUid', 'reviewedAt'])
+            && getAfter(/databases/$(database)/documents/caseFunding/$(resource.data.caseId))
+              .data.lastDonationId == donationId)
+          || (request.resource.data.status == 'rejected'
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'reviewedByUid', 'reviewedAt', 'rejectReason'])
+            && request.resource.data.rejectReason is string
+            && request.resource.data.rejectReason.size() >= 3
+            && request.resource.data.rejectReason.size() <= 300));
+      allow delete: if false;
+    }
+
+    // Receipt fingerprints. The id is the SHA-256 of the image; creating it
+    // a second time is an update, which is refused.
+    match /donationProofs/{proofSha256} {
+      allow read: if false;
+      allow create: if isDonorAccount()
+        && request.resource.data.keys().hasOnly(['donationId', 'donorUid', 'createdAt'])
+        && request.resource.data.donorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && getAfter(donationDoc(request.resource.data.donationId)).data.proofSha256
+          == proofSha256
+        && getAfter(donationDoc(request.resource.data.donationId)).data.donorUid
+          == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // What a case has collected from confirmed donations. Amounts only, so
+    // any signed-in user may read it (donors see the progress bar).
+    match /caseFunding/{caseId} {
+      allow read: if signedIn();
+      allow create, update: if isFundingStep(caseId);
+      allow delete: if false;
+    }
+
+    // The write that confirms request.resource.data.lastDonationId: it was
+    // pending before this write, is confirmed after it, belongs to this case
+    // and charity, and its amount is what the counter grows by.
+    function isFundingStep(caseId) {
+      let next = request.resource.data;
+      let before = get(donationDoc(next.lastDonationId)).data;
+      let after = getAfter(donationDoc(next.lastDonationId)).data;
+      let prev = resource == null
+        ? {'orgId': next.orgId, 'collectedAmount': 0, 'confirmedCount': 0}
+        : resource.data;
+      return next.keys().hasOnly(
+          ['orgId', 'collectedAmount', 'confirmedCount', 'lastDonationId', 'updatedAt'])
+        && actsForOrg(next.orgId)
+        && next.orgId == prev.orgId
+        && before.status == 'pending_review'
+        && after.status == 'confirmed'
+        && before.caseId == caseId
+        && before.orgId == next.orgId
+        && next.collectedAmount == prev.collectedAmount + before.amount
+        && next.confirmedCount == prev.confirmedCount + 1
+        && next.updatedAt == request.time;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

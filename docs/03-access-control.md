@@ -108,6 +108,8 @@
 - التعديل والحذف ممنوعين، والباقي default deny.
 - استعلام التكرار في التطبيق محصور في نفس الجمعية (Rules مش filters)؛ البحث عبر الجمعيات محتاج `searchIdentity`.
 - `orgRoles` لازم تكون **list** في الـ claims.
+- **اختبار قواعد التبرعات** (22 حالة سماح/رفض على الـ emulator، بدون packages):
+  `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/donations_rules_test.js"`
 
 ## 4. حدود الثقة — عمليات التطبيق بدون Cloud Functions
 

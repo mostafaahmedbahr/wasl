@@ -21,6 +21,7 @@ import 'package:wasl/features/dashboard/presentation/view_model/states/dashboard
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_overview_sections.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_quick_actions.dart';
+import 'package:wasl/features/donations/presentation/views/donation_review_view.dart';
 import 'package:wasl/features/profile/presentation/widgets/profile_status_notice.dart';
 
 /// Operational dashboard tab for charity accounts: headline KPIs, quick
@@ -101,7 +102,11 @@ class _DashboardScreen extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 ..._statusBanner(user, strings),
-                DashboardQuickActions(onNavigate: onNavigate),
+                DashboardQuickActions(
+                  onNavigate: onNavigate,
+                  onOpenDonations: () =>
+                      Navigator.of(context).push(DonationReviewView.route()),
+                ),
                 SizedBox(height: 16.r),
                 if (state.truncated && summary != null && !summary.isEmpty) ...[
                   _TruncatedNote(

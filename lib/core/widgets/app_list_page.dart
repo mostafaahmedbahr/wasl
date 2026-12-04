@@ -10,8 +10,8 @@ import 'package:wasl/core/utils/list_load_status.dart';
 /// list with loading, error and empty states. When [onLoadMore] is set it is
 /// called as the list nears its end, and [isLoadingMore] shows a spinner
 /// after the last item. [headerFooter] sits inside the header under the
-/// title (for example summary figures). [headerFooter] sits inside the header under the
-/// title (for example summary figures).
+/// title (for example summary figures). [leading] goes before the header
+/// icon (for example a back button on a pushed screen).
 class AppListPage extends StatelessWidget {
   const AppListPage({
     required this.title,
@@ -27,6 +27,7 @@ class AppListPage extends StatelessWidget {
     this.isLoadingMore = false,
     this.controls = const <Widget>[],
     this.headerFooter,
+    this.leading,
     super.key,
   });
 
@@ -40,6 +41,7 @@ class AppListPage extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final List<Widget> controls;
   final Widget? headerFooter;
+  final Widget? leading;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final String emptyMessage;
@@ -56,6 +58,7 @@ class AppListPage extends StatelessWidget {
             icon: icon,
             onRefresh: status == ListLoadStatus.loading ? null : onRefresh,
             footer: headerFooter,
+            leading: leading,
           ),
           if (controls.isNotEmpty)
             Padding(
@@ -149,6 +152,7 @@ class _ListHeader extends StatelessWidget {
     required this.icon,
     required this.onRefresh,
     this.footer,
+    this.leading,
   });
 
   final String title;
@@ -156,6 +160,7 @@ class _ListHeader extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onRefresh;
   final Widget? footer;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +182,7 @@ class _ListHeader extends StatelessWidget {
           children: [
             Row(
               children: [
+                ?leading,
                 Container(
                   width: 42.r,
                   height: 42.r,

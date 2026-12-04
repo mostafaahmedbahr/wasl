@@ -25,6 +25,15 @@ final class CaseFailure extends Failure {
   const CaseFailure(super.code);
 }
 
+/// A failure raised while reading or reviewing donations. Codes:
+/// `already_reviewed`, `donation_not_found`, `invalid_reject_reason`,
+/// `permission_denied`, `donations_load_failed`, `donation_review_failed`,
+/// `not_signed_in`, `firebase_unavailable`, plus the organization codes of
+/// `CaseOrgResolver` (`not_org_member`, `charity_inactive`, ...).
+final class DonationFailure extends Failure {
+  const DonationFailure(super.code);
+}
+
 /// A failure raised by the app-admin screens. Codes: `admin_load_failed`,
 /// `admin_update_failed`, `permission_denied`, `firebase_unavailable`.
 final class AdminFailure extends Failure {

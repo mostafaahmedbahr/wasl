@@ -25,6 +25,8 @@ import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
+import 'package:wasl/features/donations/data/repos/donations_repository.dart';
+import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
@@ -124,6 +126,9 @@ void registerAuthFakes(FakeAuthRepository fake) {
       const UnavailableDashboardRepository(),
     )
     ..registerSingleton<ReportsRepository>(const UnavailableReportsRepository())
+    ..registerSingleton<DonationsRepository>(
+      const UnavailableDonationsRepository(),
+    )
     ..registerSingleton<CaseDetailsRepository>(
       const UnavailableCaseDetailsRepository(),
     );
