@@ -1,0 +1,5 @@
+{
+  "WASL_CLOUDINARY_CLOUD_NAME": "<cloudinary cloud name>",
+  "WASL_CLOUDINARY_UPLOAD_PRESET": "<unsigned upload preset name>",
+  "WASL_ID_PEPPER": "<national id pepper>"
+}
