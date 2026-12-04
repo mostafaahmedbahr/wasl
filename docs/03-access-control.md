@@ -25,7 +25,7 @@
 
 | الحالة | كيف تُحدَّد | ما تسمح به القواعد |
 |---|---|---|
-| حساب جمعية | `users/{uid}.accountType == CHARITY_ORG` | يعمل كجمعية نفسه (`ownerOrgId = uid`): إضافة حالاته وقراءتها، ما دام `status == active` و`organizationProfile.status != rejected`. |
+| حساب جمعية | `users/{uid}.accountType == CHARITY_ORG` | يعمل كجمعية نفسه (`ownerOrgId = uid`): إضافة حالاته وقراءتها، ما دام `status == active` و`organizationProfile.status != rejected` و`organizationProfile.isActive != false` (غيابه يُعتبر مفعّلاً). |
 | مدير التطبيق | `users/{uid}.accountType == ADMIN_FOR_APP` (يُضبط يدوياً من Firebase Console، ولا يمكن اختياره عند التسجيل) أو claim `SUPER_ADMIN` | قراءة كل المستخدمين وكل الحالات؛ تعديل `status` لأي حساب (`active`/`suspended`) و`organizationProfile.status` للجمعيات (`pending`/`approved`/`rejected`) فقط؛ لا يعدّل نفسه ولا حسابات مديرين آخرين. |
 
 الحساب الموقوف (`status == suspended`) لا يستطيع تسجيل الدخول في التطبيق.

@@ -404,6 +404,10 @@ extension AddCaseStringsX on AppStrings {
       isArabic
           ? 'حسابك موقوف من إدارة التطبيق، لذلك لا يمكنه حفظ حالات.'
           : 'Your account is suspended by the app admin, so it cannot save cases.',
+    'charity_inactive' =>
+      isArabic
+          ? 'الجمعية غير مفعّلة (isActive = false)، لذلك لا يمكنها حفظ حالات.'
+          : 'This charity is not active (isActive = false), so it cannot save cases.',
     'charity_rejected' =>
       isArabic
           ? 'تم رفض الجمعية من إدارة التطبيق، لذلك لا يمكنها حفظ حالات. يمكن لمدير التطبيق اعتمادها من شاشة الجمعيات.'

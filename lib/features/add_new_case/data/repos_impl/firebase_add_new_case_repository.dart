@@ -146,6 +146,9 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
         if (organization is Map && organization['status'] == 'rejected') {
           throw const CaseFailure('charity_rejected');
         }
+        if (organization is Map && organization['isActive'] == false) {
+          throw const CaseFailure('charity_inactive');
+        }
         return user.uid;
       }
     } on FirebaseException {

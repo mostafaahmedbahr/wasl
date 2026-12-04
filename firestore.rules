@@ -76,7 +76,11 @@ service cloud.firestore {
         && myProfile().get('accountType', '') == 'CHARITY_ORG'
         && isActiveProfile()
         && myProfile().get('organizationProfile', {}).get('status', 'pending')
-          != 'rejected';
+          != 'rejected'
+        // Missing counts as active so accounts made before the field existed
+        // keep working; only an explicit false stops saving.
+        && myProfile().get('organizationProfile', {}).get('isActive', true)
+          == true;
     }
 
     // App admin: the SUPER_ADMIN claim, or a profile whose accountType was set
