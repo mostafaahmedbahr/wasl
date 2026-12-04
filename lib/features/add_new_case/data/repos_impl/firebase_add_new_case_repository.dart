@@ -10,7 +10,8 @@ import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.da
 /// Firestore-backed case creation.
 ///
 /// The current build has no Cloud Functions, so the rules allow an org member
-/// to create a `households` document for their own organization. A counter
+/// (or a charity account, as its own organization) to create a `households`
+/// document for their own organization. A counter
 /// document allocates the sequential case code inside the same transaction as
 /// the case write. National IDs are matched and stored only as
 /// [NationalIdHasher] hashes (client-side stopgap, see that class).
@@ -19,6 +20,8 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
 
   static const String _households = 'households';
   static const String _counterDocument = 'caseCounters/global';
+  static const String _users = 'users';
+  static const String _charityAccountType = 'CHARITY_ORG';
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -111,13 +114,22 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     }
   }
 
-  /// The creator's organization from the `orgId` custom claim. Rules reject
-  /// writes whose `ownerOrgId` differs, so a missing claim fails early.
+  /// The organization a new case belongs to.
+  ///
+  /// Staff use the `orgId` custom claim set by the Admin SDK. A charity
+  /// account (`users/{uid}.accountType == CHARITY_ORG`) without that claim is
+  /// its own organization, so its id is the account uid; the rules accept the
+  /// same two cases. Anyone else (e.g. a donor) is rejected early.
   Future<String> _ownerOrgIdOf(User user) async {
     try {
       final token = await user.getIdTokenResult();
       final orgId = token.claims?['orgId'];
       if (orgId is String && orgId.isNotEmpty) return orgId;
+
+      final profile = await _firestore.collection(_users).doc(user.uid).get();
+      if (profile.data()?['accountType'] == _charityAccountType) {
+        return user.uid;
+      }
     } on FirebaseException {
       throw const CaseFailure('case_write_failed');
     }

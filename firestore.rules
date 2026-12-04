@@ -57,6 +57,27 @@ service cloud.firestore {
         ]);
     }
 
+    // A charity account that signed up in the app has no org claims yet; it
+    // acts as its own organization, whose id is its uid. accountType is set
+    // once at sign-up and the profile cannot be updated by the client.
+    function isCharityAccount() {
+      return signedIn()
+        && request.auth.token.get('globalRole', '') != 'DONOR'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.get('accountType', '') == 'CHARITY_ORG';
+    }
+
+    // Acts for [orgId]: any member of it, or the charity account that is it.
+    function actsForOrg(orgId) {
+      return (hasOrgRole() && orgId == myOrgId())
+        || (orgId == request.auth.uid && isCharityAccount());
+    }
+
+    function canCreateCaseFor(orgId) {
+      return (canCreateCase() && orgId == myOrgId())
+        || (orgId == request.auth.uid && isCharityAccount());
+    }
+
     function isOrgAdmin(orgId) {
       return hasOrgRole()
         && myOrgId() == orgId
@@ -114,14 +135,13 @@ service cloud.firestore {
 
     // ===== Cases: client-write stopgap until trusted functions ship =====
     // Households are private to their owning organization. Donors and users
-    // without an org role cannot read or create them. Updates/deletes stay
+    // without an org role cannot read or create them; a charity account acts
+    // as its own organization (isCharityAccount). Updates/deletes stay
     // disabled; status changes will go through a Cloud Function.
     match /households/{householdId} {
-      allow read: if hasOrgRole()
-        && resource.data.ownerOrgId == myOrgId();
-      allow create: if canCreateCase()
+      allow read: if actsForOrg(resource.data.ownerOrgId);
+      allow create: if canCreateCaseFor(request.resource.data.ownerOrgId)
         && noRawNationalId()
-        && request.resource.data.ownerOrgId == myOrgId()
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.status == 'new'
         && request.resource.data.nationalIdHash is string
@@ -135,9 +155,8 @@ service cloud.firestore {
     // for their own organization.
     match /publicCases/{caseId} {
       allow read: if true;
-      allow create: if hasOrgRole()
-        && noRawNationalId()
-        && request.resource.data.ownerOrgId == myOrgId();
+      allow create: if actsForOrg(request.resource.data.ownerOrgId)
+        && noRawNationalId();
       allow update, delete: if false;
     }
 
@@ -145,12 +164,12 @@ service cloud.firestore {
     // alongside the household create. Only case creators may touch it, and a
     // write may only move the counter forward by one.
     match /caseCounters/{counterId} {
-      allow read: if canCreateCase();
-      allow create: if canCreateCase()
+      allow read: if canCreateCase() || isCharityAccount();
+      allow create: if (canCreateCase() || isCharityAccount())
         && noRawNationalId()
         && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
         && request.resource.data.value == 1;
-      allow update: if canCreateCase()
+      allow update: if (canCreateCase() || isCharityAccount())
         && noRawNationalId()
         && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
         && request.resource.data.value == resource.data.value + 1;

@@ -24,7 +24,7 @@ flutter analyze
    الحد الأدنى لـ iOS هو **15.0** (مطلوب من Firebase iOS SDK 12.19.3).
 2. تفعيل مزوّد **Email/Password** في Firebase Console ← Authentication ← Sign-in method.
 3. نشر القواعد: `firebase deploy --only firestore:rules`.
-4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً. أدوار الجمعية: `ORG_ADMIN`, `REGISTRATION_CLERK`, `SOCIAL_RESEARCHER`, `CASE_REVIEWER`, `AID_OFFICER`, `VIEWER` (القيم القديمة `ORG_STAFF`/`FIELD_RESEARCHER` تُقرأ كـ `REGISTRATION_CLERK`/`SOCIAL_RESEARCHER`). تسجيل حالة يتطلب `orgId` في الـ claims.
+4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً. أدوار الجمعية: `ORG_ADMIN`, `REGISTRATION_CLERK`, `SOCIAL_RESEARCHER`, `CASE_REVIEWER`, `AID_OFFICER`, `VIEWER` (القيم القديمة `ORG_STAFF`/`FIELD_RESEARCHER` تُقرأ كـ `REGISTRATION_CLERK`/`SOCIAL_RESEARCHER`). تسجيل حالة يتطلب `orgId` في الـ claims، أو حساب جمعية (`accountType = CHARITY_ORG`) يعمل كجمعية نفسها بمعرّف `uid` الخاص به.
 5. تمرير مفتاح تجزئة الرقم القومي: `flutter run --dart-define=WASL_ID_PEPPER=<secret>` (بدونه يرفض التطبيق البحث عن التكرار وحفظ الحالات).
 6. رفع شعار الجمعية (اختياري): أنشئ في Cloudinary ← Settings ← Upload ← Upload presets preset بوضع **Unsigned** ومقصور على الصور.
    انسخ `dart_defines.example.json` إلى `dart_defines.json` (غير مرفوع على git) واكتب فيه اسم الـ cloud والـ preset (و`WASL_ID_PEPPER`)، ثم شغّل:
