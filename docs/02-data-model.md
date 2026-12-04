@@ -1,7 +1,8 @@
 # 02 — مخطط قاعدة البيانات (Cloud Firestore)
 
 > هذا **تصميم** وليس ملفات تنفيذ. المبدأ الافتراضي: الرفض، ثم السماح باستثناء موثق.
-> كل المجموعات الجديدة تحتاج: قاعدة Rules، دالة كتابة، حدث Audit، وفهرس إن لزم.
+> كل المجموعات الجديدة تحتاج: قاعدة Rules تعيد التحقق من كل شرط، وفهرس إن لزم.
+> (v1.4) لا Cloud Functions: كل كتابة من التطبيق، و«⛔ الخادم فقط» تعني **لا كتابة من أحد حالياً**.
 
 ## 1. خريطة المجموعات
 
@@ -19,7 +20,9 @@ needs/{needId}
 aidTypes/{typeId}
 publicCases/{caseId}
 donations/{donationId}
-auditLogs/{logId}                      ⛔ الخادم فقط، إضافة فقط
+donationProofs/{proofSha256}           (v1.4) بصمة الإيصال، إنشاء فقط
+caseFunding/{caseId}                   (v1.4) المتحصّل لكل حالة، يزيد مع كل اعتماد
+auditLogs/{logId}                      ⛔ الخادم فقط، إضافة فقط (مؤجل في v1.4)
 notifications/{notificationId}
 reports/{reportId}                     (مخرجات معتمدة)
 ```
@@ -84,11 +87,24 @@ reports/{reportId}                     (مخرجات معتمدة)
 > لا أسماء، لا أرقام، لا عنوان تفصيلي، لا مرجع داخلي للأسرة.
 > `remainingAmount = max(0, requiredAmount - collectedAmount)`، و`acceptingDonations` = الحالة منشورة && متبقٍ > 0.
 
-### `donations/{donationId}`
-`donorUid`, `publicCaseId`, `amount`, `currency` (`EGP`), `status`
-(`pending_review|confirmed|rejected|cancelled`), `proofPath`, `proofSha256`,
-`note?`, `rejectReason?`, `reviewedBy?`, `createdAt`, `confirmedAt?`, `rejectedAt?`.
-> الدفع يتم خارج المنصة؛ المتبرع يرفع صورة الإيصال والجمعية تعتمدها. العدّاد لا يتحرك قبل `confirmed`.
+### `donations/{donationId}` (v1.4)
+`donorUid`, `donorName` (اسم المتبرع أو «متبرع» حسب `showNameInDonations`),
+`caseId` (= `households/{id}`), `caseCode`, `orgId` (= `ownerOrgId` للحالة؛ الجمعية التي تراجع),
+`amount` (> 0), `currency` (`EGP`), `status` (`pending_review|confirmed|rejected|cancelled`),
+`proofUrl` + `proofPublicId` (Cloudinary), `proofSha256`, `note?`,
+`rejectReason?`, `reviewedByUid?`, `reviewedAt?`, `createdAt`.
+> الدفع يتم خارج المنصة؛ المتبرع يرفع صورة الإيصال والجمعية تعتمدها يدوياً. العدّاد لا يتحرك قبل `confirmed`.
+> بعد القرار المستند مقفول (DONOR-8). الحقول التي تغيّرها الجمعية: `status`, `reviewedByUid`, `reviewedAt`, و`rejectReason` عند الرفض فقط.
+
+### `donationProofs/{proofSha256}` (v1.4)
+`donationId`, `donorUid`, `createdAt`.
+> يُنشأ في نفس الـ batch مع التبرع. معرّف المستند هو البصمة، فإنشاؤه مرة ثانية يصبح update مرفوضاً ⇒ الإيصال المكرر مرفوض بدون خادم.
+
+### `caseFunding/{caseId}` (v1.4)
+`orgId`, `collectedAmount`, `confirmedCount`, `lastDonationId`, `updatedAt`.
+> يُنشأ مع أول تبرع معتمد للحالة. كل اعتماد يزيد `collectedAmount` بمبلغ التبرع و`confirmedCount` بواحد،
+> ويكتب `lastDonationId` = التبرع الذي تم اعتماده، فتربط القاعدة الزيادة بتبرع حقيقي انتقل للتو إلى `confirmed`.
+> المطلوب = مجموع `needs[].estimatedCost` للحالة، والمتبقي مشتق للعرض.
 
 ### `auditLogs/{logId}` ⛔
 `event`, `actorUid`, `actorOrgId`, `targetType`, `targetId`, `before?`, `after?`,
@@ -112,8 +128,8 @@ reports/{reportId}                     (مخرجات معتمدة)
 | `needs` | `status + typeId + governorate` | تصفية المتبرعين |
 | `publicCases` | `status + category` | تصفح الحالات |
 | `donations` | `donorUid + createdAt` | متابعة المتبرع |
-| `donations` | `publicCaseId + status` | وارد اعتماد الجمعية وحساب المتحصّل |
-| `donations` | `proofSha256` | منع إيصال مكرر |
+| `donations` | `orgId + status + createdAt` | وارد اعتماد الجمعية (بانتظار / معتمد / مرفوض) |
+| `donationProofs` | `_id_` (البصمة) | منع إيصال مكرر |
 | `auditLogs` | `targetId + timestamp` | تتبع كائن |
 | `auditLogs` | `actorUid + timestamp` | تتبع مستخدم |
 
@@ -153,14 +169,14 @@ pending_review ──▶ confirmed ──▶ (زيادة العدّاد + تحد
        ├─────────▶ rejected (بسبب موثق)
        └─────────▶ cancelled (من المتبرع قبل المراجعة)
 ```
-التحويل إلى `confirmed` هو الوحيد الذي يزيد `collectedAmount`.
+التحويل إلى `confirmed` هو الوحيد الذي يزيد `collectedAmount`. `confirmed` و`rejected` و`cancelled` حالات نهائية.
 
 ## 5. قواعد سلامة البيانات
 
-- كل الكتابات الحساسة تمر بدالة خلفية تتحقق من `[org.status == approved]` و`membership.status == active` و`scopes`.
+- (v1.4) كل الكتابات الحساسة من التطبيق، وقاعدة Firestore تتحقق من الجمعية والحالة والحقول المسموح بتغييرها؛ ما لا تستطيع القاعدة التحقق منه لا يُسمح به.
 - `version` يزداد مع كل تعديل على الأسرة؛ العميل يرسل `expectedVersion` لمنع الكتابة المتزامنة المتضاربة.
 - إنشاء الملف في `household` + `householdMembers` + `identity_index` + `auditLogs` تتم في transaction واحدة.
-- `collectedAmount` يُحدَّث فقط عند تحويل التبرع إلى `confirmed`، داخل transaction مع تحديث حالة `Need` و`publicCase`، ويُحسب من التبرعات المعتمدة فقط.
+- `collectedAmount` (في `caseFunding/{caseId}`) يُحدَّث فقط عند تحويل التبرع إلى `confirmed`، داخل transaction واحدة من التطبيق، والقاعدة تتحقق بـ `get`/`getAfter` أن الزيادة = مبلغ تبرع انتقل في نفس الكتابة من `pending_review` إلى `confirmed`.
 - `remainingAmount = max(0, requiredAmount - collectedAmount)` قيمة مشتقة تُحسب للعرض، لا تُخزَّن مصدراً للحقيقة.
 - عند اكتمال المبلغ تُوقف الحالة التبرعات الجديدة تلقائياً؛ أي تبرع معتمد بعدها يُسجَّل ويظهر كزيادة.
 - الاحتفاظ: أرشفة بعد 5 سنوات بدون حذف مادي؛ التفاصيل في `07-open-questions.md`.
