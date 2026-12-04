@@ -40,18 +40,6 @@ Future<void> _continue(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Step 4 (charity): website, bank account and bank.
-Future<void> _fillConfirmation(WidgetTester tester) async {
-  final confirmation = find.byType(TextFormField);
-  await tester.enterText(confirmation.at(0), 'https://alkhair.org');
-  await tester.enterText(confirmation.at(1), '1234 5678');
-  await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
-  await tester.tap(find.byType(DropdownButtonFormField<String>));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('البنك الأهلي المصري').last);
-  await tester.pumpAndSettle();
-}
-
 Finder _stepLabel(String label) => find.descendant(
   of: find.byType(RegisterStepper),
   matching: find.text(label),
