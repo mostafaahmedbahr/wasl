@@ -62,10 +62,13 @@ class RegisterCubit extends Cubit<RegisterState> {
     );
   }
 
-  /// Uploads the organization logo and keeps the public URL in state.
+  /// Uploads the optional organization logo and keeps its URL in state.
+  ///
+  /// A failure only sets [RegisterState.logoErrorCode]; sign-up continues
+  /// without a logo.
   Future<void> uploadOrganizationLogo(XFile file) async {
     if (state.isUploadingImage) return;
-    emit(state.copyWith(isUploadingImage: true, clearError: true));
+    emit(state.copyWith(isUploadingImage: true, clearLogoError: true));
 
     try {
       final upload = await _imageUploader.uploadImage(file);
@@ -75,24 +78,35 @@ class RegisterCubit extends Cubit<RegisterState> {
           organizationLogoUrl: upload.url,
           organizationLogoPublicId: upload.publicId,
           isUploadingImage: false,
-          clearError: true,
+          clearLogoError: true,
         ),
       );
     } on Failure catch (failure) {
       if (!isClosed) {
-        emit(state.copyWith(isUploadingImage: false, errorCode: failure.code));
+        emit(
+          state.copyWith(isUploadingImage: false, logoErrorCode: failure.code),
+        );
       }
     } catch (_) {
       if (!isClosed) {
         emit(
           state.copyWith(
             isUploadingImage: false,
-            errorCode: 'cloudinary_upload_failed',
+            logoErrorCode: 'cloudinary_upload_failed',
           ),
         );
       }
     }
   }
+
+  /// The gallery could not be opened (permission denied, plugin error).
+  void logoPickFailed() =>
+      emit(state.copyWith(logoErrorCode: 'image_pick_failed'));
+
+  void removeOrganizationLogo() =>
+      emit(state.copyWith(clearLogo: true, clearLogoError: true));
+
+  void dismissLogoError() => emit(state.copyWith(clearLogoError: true));
 
   Future<void> submit(RegistrationDraft draft) async {
     if (state.isSubmitting) return;

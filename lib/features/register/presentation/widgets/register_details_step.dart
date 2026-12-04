@@ -46,10 +46,19 @@ class RegisterDetailsStep extends StatelessWidget {
     final cubit = context.read<RegisterCubit>();
     if (cubit.state.isUploadingImage) return;
 
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-    );
+    final XFile? file;
+    try {
+      file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+    } catch (_) {
+      // PlatformException when photo access is denied or the plugin fails.
+      cubit.logoPickFailed();
+      return;
+    }
     if (file == null) return;
     await cubit.uploadOrganizationLogo(file);
   }
@@ -102,7 +111,14 @@ class RegisterDetailsStep extends StatelessWidget {
                 RegisterOrganizationLogo(
                   url: state.organizationLogoUrl,
                   isUploading: state.isUploadingImage,
+                  errorCode: state.logoErrorCode,
                   onPick: () => _pickLogo(context),
+                  onRemove: context
+                      .read<RegisterCubit>()
+                      .removeOrganizationLogo,
+                  onDismissError: context
+                      .read<RegisterCubit>()
+                      .dismissLogoError,
                 ),
                 SizedBox(height: 16.sp),
                 RegisterSectionLabel(strings.authCharitySection),

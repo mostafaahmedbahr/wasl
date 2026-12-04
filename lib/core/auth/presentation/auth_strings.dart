@@ -126,8 +126,7 @@ extension AuthStringsX on AppStrings {
       isArabic ? 'صورة واضحة بصيغة PNG أو JPG' : 'A clear PNG or JPG image';
   String get authAddLogo => isArabic ? 'إضافة الشعار' : 'Add logo';
   String get authChangeLogo => isArabic ? 'تغيير الشعار' : 'Change logo';
-  String get authLogoRequired =>
-      isArabic ? 'شعار الجمعية مطلوب' : 'Charity logo is required';
+  String get authRemoveLogo => isArabic ? 'إزالة الشعار' : 'Remove logo';
   String get authLogoUploaded =>
       isArabic ? 'تم رفع الشعار بنجاح' : 'Logo uploaded successfully';
   String get authUseCurrentLocation =>
@@ -300,12 +299,28 @@ extension AuthStringsX on AppStrings {
           : 'Account services are not configured on this device.',
     'cloudinary_not_configured' =>
       isArabic
-          ? 'رفع الشعار غير مهيأ على هذا الجهاز.'
-          : 'Logo upload is not configured on this device.',
+          ? 'رفع الشعار غير مُعدّ في هذا الإصدار. يمكنك المتابعة بدون شعار.'
+          : 'Logo upload is not set up in this build. You can continue without a logo.',
+    'cloudinary_preset_invalid' =>
+      isArabic
+          ? 'إعدادات رفع الصور غير صحيحة (اسم الحساب أو الـ preset). يمكنك المتابعة بدون شعار.'
+          : 'Image upload settings are wrong (cloud name or preset). You can continue without a logo.',
+    'cloudinary_file_too_large' =>
+      isArabic
+          ? 'حجم الصورة كبير. اختر صورة أصغر أو تابع بدون شعار.'
+          : 'The image is too large. Pick a smaller one or continue without a logo.',
+    'cloudinary_network' =>
+      isArabic
+          ? 'تعذّر الاتصال لرفع الشعار. تأكد من الإنترنت وحاول مجدداً، أو تابع بدون شعار.'
+          : 'Could not connect to upload the logo. Check the internet and retry, or continue without one.',
+    'image_pick_failed' =>
+      isArabic
+          ? 'تعذّر فتح معرض الصور. تأكد من إذن الصور أو تابع بدون شعار.'
+          : 'Could not open the photo gallery. Check photo permission or continue without a logo.',
     'cloudinary_upload_failed' =>
       isArabic
-          ? 'تعذّر رفع الشعار. حاول مرة أخرى.'
-          : 'Could not upload the logo. Try again.',
+          ? 'تعذّر رفع الشعار. حاول مرة أخرى أو تابع بدون شعار.'
+          : 'Could not upload the logo. Try again or continue without one.',
     'sign_out_failed' =>
       isArabic
           ? 'تعذّر تسجيل الخروج. حاول مجدداً.'

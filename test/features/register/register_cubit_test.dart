@@ -181,7 +181,51 @@ void main() {
 
       expect(cubit.state.organizationLogoUrl, isNull);
       expect(cubit.state.isUploadingImage, isFalse);
-      expect(cubit.state.errorCode, 'cloudinary_upload_failed');
+      // The logo is optional: its failure is inline and never a form error.
+      expect(cubit.state.logoErrorCode, 'cloudinary_upload_failed');
+      expect(cubit.state.errorCode, isNull);
+      cubit.close();
+    });
+
+    test('a charity registers without a logo after the upload fails', () async {
+      final repository = FakeAuthRepository();
+      final cubit =
+          RegisterCubit(
+              repository,
+              imageUploader: _FakeImageUploader(
+                error: const ImageUploadFailure('cloudinary_preset_invalid'),
+              ),
+            )
+            ..selectAccountType(AccountType.charityOrg)
+            ..continueToAccount()
+            ..continueToDetails();
+
+      await cubit.uploadOrganizationLogo(XFile('logo.png'));
+      expect(cubit.state.logoErrorCode, 'cloudinary_preset_invalid');
+
+      cubit.continueToConfirmation();
+      await cubit.submit(_donorDraft().copyWithType(AccountType.charityOrg));
+
+      expect(cubit.state.status, RegisterStatus.authenticated);
+      expect(repository.lastDraft?.organizationLogoUrl, isNull);
+      final profile =
+          repository.lastDraft!.toUserDocument(
+                now: DateTime(2026),
+              )['organizationProfile']
+              as Map<String, dynamic>;
+      expect(profile['logoUrl'], isNull);
+      cubit.close();
+    });
+
+    test('removing the logo clears its URL', () async {
+      final cubit = RegisterCubit(
+        FakeAuthRepository(),
+        imageUploader: _FakeImageUploader(),
+      );
+      await cubit.uploadOrganizationLogo(XFile('logo.png'));
+      cubit.removeOrganizationLogo();
+      expect(cubit.state.organizationLogoUrl, isNull);
+      expect(cubit.state.organizationLogoPublicId, isNull);
       cubit.close();
     });
 

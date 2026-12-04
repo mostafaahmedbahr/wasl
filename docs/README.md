@@ -13,8 +13,7 @@
 > كتابة `organizations/{orgId}` و`orgMemberships` ما زالت تنتظر دالة `completeRegistration`.
 > رفع صورة الجمعية يحتاج `--dart-define=WASL_CLOUDINARY_CLOUD_NAME=...`
 > و`--dart-define=WASL_CLOUDINARY_UPLOAD_PRESET=...` (preset غير موقّع، بلا secret في التطبيق).
-> في وضع العرض بدون إعدادات Cloudinary يُستخدم رابط صورة تجريبي حتى تبقى الشاشة قابلة للتجربة؛
-> في وضع Firebase لا يُقبل التسجيل بدون رفع حقيقي.
+> الشعار **اختياري**: لو الرفع فشل أو Cloudinary مش مُعدّ تظهر رسالة تحت الشعار ويكمل التسجيل بدون `logoUrl`.
 > الوثائق أدناه تحتفظ بتصميم `v1.0` الأصلي مع تعديلات `v1.2`/`v1.3`.
 
 ## الفهرس

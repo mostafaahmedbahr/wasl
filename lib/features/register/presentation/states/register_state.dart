@@ -40,6 +40,7 @@ class RegisterState {
     this.organizationLogoUrl,
     this.organizationLogoPublicId,
     this.isUploadingImage = false,
+    this.logoErrorCode,
   });
 
   final RegisterStep step;
@@ -51,6 +52,13 @@ class RegisterState {
   final String? organizationLogoUrl;
   final String? organizationLogoPublicId;
   final bool isUploadingImage;
+
+  /// Logo pick/upload failure, shown inline under the logo picker. Kept apart
+  /// from [errorCode] because the logo is optional and never blocks sign-up.
+  final String? logoErrorCode;
+
+  bool get hasLogo =>
+      organizationLogoUrl != null && organizationLogoUrl!.isNotEmpty;
 
   bool get isSubmitting => status == RegisterStatus.submitting;
   bool get hasFailed => status == RegisterStatus.failure;
@@ -90,6 +98,9 @@ class RegisterState {
     String? organizationLogoUrl,
     String? organizationLogoPublicId,
     bool? isUploadingImage,
+    String? logoErrorCode,
+    bool clearLogoError = false,
+    bool clearLogo = false,
   }) {
     return RegisterState(
       step: step ?? this.step,
@@ -98,10 +109,16 @@ class RegisterState {
       user: clearUser ? null : user ?? this.user,
       errorCode: clearError ? null : errorCode ?? this.errorCode,
       isSigningOut: isSigningOut ?? this.isSigningOut,
-      organizationLogoUrl: organizationLogoUrl ?? this.organizationLogoUrl,
-      organizationLogoPublicId:
-          organizationLogoPublicId ?? this.organizationLogoPublicId,
+      organizationLogoUrl: clearLogo
+          ? null
+          : organizationLogoUrl ?? this.organizationLogoUrl,
+      organizationLogoPublicId: clearLogo
+          ? null
+          : organizationLogoPublicId ?? this.organizationLogoPublicId,
       isUploadingImage: isUploadingImage ?? this.isUploadingImage,
+      logoErrorCode: clearLogoError
+          ? null
+          : logoErrorCode ?? this.logoErrorCode,
     );
   }
 }

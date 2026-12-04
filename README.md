@@ -26,6 +26,9 @@ flutter analyze
 3. نشر القواعد: `firebase deploy --only firestore:rules`.
 4. إصدار custom claims من Admin SDK: `globalRole` و`orgRoles` و`orgId` — العميل لا يكتبها أبداً. أدوار الجمعية: `ORG_ADMIN`, `REGISTRATION_CLERK`, `SOCIAL_RESEARCHER`, `CASE_REVIEWER`, `AID_OFFICER`, `VIEWER` (القيم القديمة `ORG_STAFF`/`FIELD_RESEARCHER` تُقرأ كـ `REGISTRATION_CLERK`/`SOCIAL_RESEARCHER`). تسجيل حالة يتطلب `orgId` في الـ claims.
 5. تمرير مفتاح تجزئة الرقم القومي: `flutter run --dart-define=WASL_ID_PEPPER=<secret>` (بدونه يرفض التطبيق البحث عن التكرار وحفظ الحالات).
+6. رفع شعار الجمعية (اختياري): أنشئ في Cloudinary ← Settings ← Upload ← Upload presets preset بوضع **Unsigned** ومقصور على الصور، ثم شغّل:
+   `flutter run --dart-define=WASL_ID_PEPPER=<secret> --dart-define=WASL_CLOUDINARY_CLOUD_NAME=<cloud name> --dart-define=WASL_CLOUDINARY_UPLOAD_PRESET=<preset>`.
+   بدونهما يظهر تنبيه تحت الشعار ويكمل التسجيل بدون صورة.
 
 ## خصوصية الرقم القومي (حل مؤقت)
 
