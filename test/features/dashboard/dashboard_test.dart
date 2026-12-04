@@ -1,0 +1,248 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/auth/data/models/app_user.dart';
+import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/di/service_locator.dart';
+import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
+import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
+import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
+import 'package:wasl/features/dashboard/presentation/views/dashboard_view.dart';
+
+import '../../support/auth_test_harness.dart';
+import '../cases/cases_test_support.dart';
+
+final _now = DateTime(2026, 12, 4);
+
+const _charity = AppUser(
+  uid: 'charity-1',
+  email: 'khair@example.com',
+  displayName: 'أحمد علي',
+  accountType: AccountType.charityOrg,
+  organizationNameAr: 'جمعية رسالة الخير',
+  organizationNameEn: 'Resala Charity',
+  organizationStatus: 'approved',
+);
+
+class _FakeDashboardRepository implements DashboardRepository {
+  _FakeDashboardRepository(this.cases, {this.error, this.truncated = false});
+
+  List<HouseholdCase> cases;
+  CaseFailure? error;
+  bool truncated;
+
+  @override
+  Future<DashboardSource> organizationCases() async {
+    if (error != null) throw error!;
+    return DashboardSource(cases: cases, truncated: truncated);
+  }
+}
+
+Future<void> _pump(WidgetTester tester, Widget view) async {
+  tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await pumpAuthApp(tester, Scaffold(body: view));
+}
+
+void main() {
+  group('DashboardSummary', () {
+    test('computes KPIs, status pipeline, top needs and attention queue', () {
+      final cases = [
+        ...sampleCases(),
+        householdCase(
+          id: 'h4',
+          code: 'CASE-00004',
+          name: 'علي حسن',
+          status: 'needs_completion',
+          createdAt: '2026-12-03T10:00:00.000',
+          extra: {
+            'needs': [
+              {
+                'typeId': 'medical',
+                'description': 'أدوية',
+                'quantity': 1,
+                'unit': 'month',
+                'priority': 'urgent',
+                'estimatedCost': 1200,
+              },
+              {
+                'typeId': 'housing',
+                'description': 'إيجار',
+                'quantity': 1,
+                'unit': 'month',
+                'priority': 'urgent',
+                'estimatedCost': 2000,
+              },
+            ],
+          },
+        ),
+      ];
+
+      final summary = DashboardSummary.build(cases, now: _now);
+
+      expect(summary.totalCases, 4);
+      // new + under_review + needs_completion
+      expect(summary.waitingReviewCount, 3);
+      // approved
+      expect(summary.approvedActiveCount, 1);
+      expect(summary.urgentCasesCount, 4);
+      expect(summary.totalBeneficiaries, 16);
+      // h1 (Dec 1) and h4 (Dec 3) are in Dec 2026
+      expect(summary.thisMonthCasesCount, 2);
+      expect(summary.estimatedNeedsCost, 3200);
+      expect(summary.statusCounts, {
+        CaseStatus.newCase: 1,
+        CaseStatus.underReview: 1,
+        CaseStatus.needsCompletion: 1,
+        CaseStatus.approved: 1,
+      });
+      // h4 has 2 urgent needs so it ranks first in attentionCases.
+      expect(summary.attentionCases.first.id, 'h4');
+      // Recent cases are ordered newest first.
+      expect(summary.recentCases.first.id, 'h4');
+      expect(summary.topNeeds.first.type, NeedType.medical);
+      expect(summary.topNeeds.first.urgentCount, 4);
+    });
+
+    test('handles an empty list cleanly', () {
+      final summary = DashboardSummary.build(const [], now: _now);
+
+      expect(summary.isEmpty, isTrue);
+      expect(summary.totalCases, 0);
+      expect(summary.attentionCases, isEmpty);
+      expect(summary.recentCases, isEmpty);
+      expect(summary.topNeeds, isEmpty);
+    });
+  });
+
+  group('DashboardView', () {
+    testWidgets('renders charity KPIs, quick actions, attention and recent', (
+      tester,
+    ) async {
+      BottomNavItem? navigatedTo;
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          repository: _FakeDashboardRepository(sampleCases()),
+          clock: () => _now,
+          onNavigate: (item) => navigatedTo = item,
+        ),
+      );
+
+      expect(find.text('مرحباً، جمعية رسالة الخير'), findsOneWidget);
+      expect(find.text('معتمدة'), findsWidgets);
+      expect(find.text('إجمالي الحالات'), findsOneWidget);
+      expect(find.text('تحتاج متابعة عاجلة'), findsOneWidget);
+      expect(find.text('أحدث الحالات المسجلة'), findsOneWidget);
+      expect(find.text('أبرز الاحتياجات المطلوبة'), findsOneWidget);
+      expect(find.text('CASE-00001'), findsWidgets);
+
+      await tester.tap(find.text('إضافة حالة'));
+      await tester.pumpAndSettle();
+      expect(navigatedTo, BottomNavItem.addNewCase);
+
+      await tester.tap(find.text('التقارير'));
+      await tester.pumpAndSettle();
+      expect(navigatedTo, BottomNavItem.reports);
+    });
+
+    testWidgets('shows pending notice and empty CTA when no cases exist', (
+      tester,
+    ) async {
+      BottomNavItem? navigatedTo;
+      final pendingCharity = _charity.copyWith(organizationStatus: 'pending');
+      await _pump(
+        tester,
+        DashboardView(
+          user: pendingCharity,
+          repository: _FakeDashboardRepository(const []),
+          clock: () => _now,
+          onNavigate: (item) => navigatedTo = item,
+        ),
+      );
+
+      expect(find.text('الجمعية قيد الاعتماد'), findsOneWidget);
+      expect(find.text('ابدأ بتسجيل أول حالة'), findsOneWidget);
+
+      await tester.tap(find.text('إضافة حالة').last);
+      await tester.pumpAndSettle();
+      expect(navigatedTo, BottomNavItem.addNewCase);
+    });
+
+    testWidgets('shows failure message and retries successfully', (
+      tester,
+    ) async {
+      final repository = _FakeDashboardRepository(
+        const [],
+        error: const CaseFailure('permission_denied'),
+      );
+      await _pump(
+        tester,
+        DashboardView(user: _charity, repository: repository, clock: () => _now),
+      );
+
+      expect(find.textContaining('لا تملك صلاحية'), findsOneWidget);
+
+      repository.error = null;
+      repository.cases = sampleCases();
+      await tester.tap(find.text('إعادة المحاولة'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CASE-00001'), findsWidgets);
+    });
+
+    testWidgets('reloads quietly when CaseChangeNotifier emits', (
+      tester,
+    ) async {
+      final repository = _FakeDashboardRepository(const []);
+      final changes = StreamController<String>.broadcast();
+      addTearDown(changes.close);
+
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          repository: repository,
+          changes: changes.stream,
+          clock: () => _now,
+        ),
+      );
+      expect(find.text('ابدأ بتسجيل أول حالة'), findsOneWidget);
+
+      repository.cases = sampleCases();
+      changes.add('h1');
+      await tester.pumpAndSettle();
+
+      expect(find.text('CASE-00001'), findsWidgets);
+    });
+
+    testWidgets('tapping a case opens CaseDetailsView', (tester) async {
+      final cases = sampleCases();
+      sl.registerSingleton<CaseDetailsRepository>(
+        FakeCaseDetailsRepository(byId: {'h1': cases.first}),
+      );
+
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          repository: _FakeDashboardRepository(cases),
+          clock: () => _now,
+        ),
+      );
+
+      await tester.tap(find.text('محمود سعيد علي حسن').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('تفاصيل الحالة'), findsOneWidget);
+      expect(find.text('CASE-00001'), findsOneWidget);
+    });
+  });
+}

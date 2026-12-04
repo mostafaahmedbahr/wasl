@@ -42,7 +42,7 @@ class BottomNavView extends StatelessWidget {
         builder: (context, state) => Scaffold(
           body: IndexedStack(
             index: state.selectedIndex,
-            children: [for (final item in items) _screenFor(item)],
+            children: [for (final item in items) _screenFor(context, items, item)],
           ),
           bottomNavigationBar: BottomNavBar(
             items: items,
@@ -54,7 +54,11 @@ class BottomNavView extends StatelessWidget {
     );
   }
 
-  Widget _screenFor(BottomNavItem item) => switch (item) {
+  Widget _screenFor(
+    BuildContext context,
+    List<BottomNavItem> items,
+    BottomNavItem item,
+  ) => switch (item) {
     BottomNavItem.home => const HomeView(),
     BottomNavItem.cases => CasesView(user: user),
     BottomNavItem.donations => const DonationsView(),
@@ -64,7 +68,13 @@ class BottomNavView extends StatelessWidget {
       isSigningOut: isSigningOut,
       signOutErrorCode: signOutErrorCode,
     ),
-    BottomNavItem.dashboard => const DashboardView(),
+    BottomNavItem.dashboard => DashboardView(
+      user: user,
+      onNavigate: (target) {
+        final index = items.indexOf(target);
+        if (index >= 0) context.read<BottomNavCubit>().select(index);
+      },
+    ),
     BottomNavItem.addNewCase => AddNewCaseView(user: user),
     BottomNavItem.reports => const ReportsView(),
     BottomNavItem.adminCharities => const AdminCharitiesView(),

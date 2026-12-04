@@ -23,6 +23,8 @@ import 'package:wasl/features/case_details/data/repos/case_details_repository.da
 import 'package:wasl/features/case_details/data/repos_impl/unavailable_case_details_repository.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
+import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
@@ -118,6 +120,9 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
     ..registerSingleton<OnboardingStore>(MemoryOnboardingStore())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
+    ..registerSingleton<DashboardRepository>(
+      const UnavailableDashboardRepository(),
+    )
     ..registerSingleton<ReportsRepository>(const UnavailableReportsRepository())
     ..registerSingleton<CaseDetailsRepository>(
       const UnavailableCaseDetailsRepository(),
