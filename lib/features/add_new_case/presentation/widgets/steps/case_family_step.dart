@@ -182,160 +182,160 @@ class _MemberCard extends StatelessWidget {
     final strings = context.strings;
     final isArabic = strings.isArabic;
 
-    // Wrap in Material to fix ListTile background/ink splash visibility
-    // when ListTile descendants are added inside this card
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        margin: EdgeInsets.only(top: 10.r),
-        padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(
-          color: AppColors.background,
+    // The Material paints the card so ink from any tile inside stays visible.
+    return Padding(
+      padding: EdgeInsets.only(top: 10.r),
+      child: Material(
+        color: AppColors.background,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: AppColors.border),
+          side: const BorderSide(color: AppColors.border),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 24.r,
-                  height: 24.r,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '${index + 1}',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w800,
+        child: Padding(
+          padding: EdgeInsets.all(12.r),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 24.r,
+                    height: 24.r,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${index + 1}',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: 8.r),
-                Expanded(
-                  child: Text(
-                    '${strings.addCaseMemberNumber} ${index + 1}',
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 12.5.sp,
-                      fontWeight: FontWeight.w700,
+                  SizedBox(width: 8.r),
+                  Expanded(
+                    child: Text(
+                      '${strings.addCaseMemberNumber} ${index + 1}',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: onRemove,
-                  tooltip: strings.addCaseRemove,
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18.r,
-                    color: AppColors.error,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8.r),
-            AppTextField(
-              tone: AppInputTone.light,
-              controller: member.name,
-              label: strings.addCaseMemberName,
-              prefixIcon: Icons.person_outline_rounded,
-              textInputAction: TextInputAction.next,
-              textCapitalization: TextCapitalization.words,
-              validator: (value) {
-                if ((value ?? '').trim().isEmpty) {
-                  return strings.addCaseMemberNameRequired;
-                }
-                return null;
-              },
-            ),
-            SizedBox(height: 10.r),
-            CaseResponsiveRow(
-              first: AppDropdownField<MemberRelation>(
-                tone: AppInputTone.light,
-                syncWithValue: true,
-                label: strings.addCaseRelation,
-                initialValue: member.relation,
-                prefixIcon: Icons.family_restroom_rounded,
-                hint: strings.addCaseRelation,
-                items: [
-                  for (final relation in MemberRelation.values)
-                    DropdownMenuItem(
-                      value: relation,
-                      child: Text(relation.label(isArabic)),
+                  IconButton(
+                    onPressed: onRemove,
+                    tooltip: strings.addCaseRemove,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18.r,
+                      color: AppColors.error,
                     ),
+                  ),
                 ],
-                onChanged: (value) {
-                  member.relation = value;
-                  onChanged();
-                },
-                validator: (value) =>
-                    value == null ? strings.addCaseRelationRequired : null,
               ),
-              second: AppTextField(
+              SizedBox(height: 8.r),
+              AppTextField(
                 tone: AppInputTone.light,
-                controller: member.age,
-                label: strings.addCaseAge,
-                prefixIcon: Icons.cake_outlined,
-                keyboardType: TextInputType.number,
+                controller: member.name,
+                label: strings.addCaseMemberName,
+                prefixIcon: Icons.person_outline_rounded,
                 textInputAction: TextInputAction.next,
-                ltr: true,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                textCapitalization: TextCapitalization.words,
                 validator: (value) {
-                  final age = parseCount(value);
-                  if (age == null) return strings.addCaseAgeRequired;
-                  if (age < 0 || age > 120) return strings.addCaseAgeInvalid;
+                  if ((value ?? '').trim().isEmpty) {
+                    return strings.addCaseMemberNameRequired;
+                  }
                   return null;
                 },
               ),
-            ),
-            SizedBox(height: 10.r),
-            CaseResponsiveRow(
-              first: AppDropdownField<EducationStatus>(
-                tone: AppInputTone.light,
-                syncWithValue: true,
-                label: strings.addCaseEducation,
-                initialValue: member.education,
-                prefixIcon: Icons.school_outlined,
-                hint: strings.addCaseOptional,
-                items: [
-                  for (final education in EducationStatus.values)
-                    DropdownMenuItem(
-                      value: education,
-                      child: Text(education.label(isArabic)),
-                    ),
-                ],
-                onChanged: (value) {
-                  member.education = value;
-                  onChanged();
-                },
+              SizedBox(height: 10.r),
+              CaseResponsiveRow(
+                first: AppDropdownField<MemberRelation>(
+                  tone: AppInputTone.light,
+                  syncWithValue: true,
+                  label: strings.addCaseRelation,
+                  initialValue: member.relation,
+                  prefixIcon: Icons.family_restroom_rounded,
+                  hint: strings.addCaseRelation,
+                  items: [
+                    for (final relation in MemberRelation.values)
+                      DropdownMenuItem(
+                        value: relation,
+                        child: Text(relation.label(isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    member.relation = value;
+                    onChanged();
+                  },
+                  validator: (value) =>
+                      value == null ? strings.addCaseRelationRequired : null,
+                ),
+                second: AppTextField(
+                  tone: AppInputTone.light,
+                  controller: member.age,
+                  label: strings.addCaseAge,
+                  prefixIcon: Icons.cake_outlined,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  ltr: true,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  validator: (value) {
+                    final age = parseCount(value);
+                    if (age == null) return strings.addCaseAgeRequired;
+                    if (age < 0 || age > 120) return strings.addCaseAgeInvalid;
+                    return null;
+                  },
+                ),
               ),
-              second: AppDropdownField<EmploymentStatus>(
-                tone: AppInputTone.light,
-                syncWithValue: true,
-                label: strings.addCaseEmployment,
-                initialValue: member.employment,
-                prefixIcon: Icons.work_outline_rounded,
-                hint: strings.addCaseOptional,
-                items: [
-                  for (final employment in EmploymentStatus.values)
-                    DropdownMenuItem(
-                      value: employment,
-                      child: Text(employment.label(isArabic)),
-                    ),
-                ],
-                onChanged: (value) {
-                  member.employment = value;
-                  onChanged();
-                },
+              SizedBox(height: 10.r),
+              CaseResponsiveRow(
+                first: AppDropdownField<EducationStatus>(
+                  tone: AppInputTone.light,
+                  syncWithValue: true,
+                  label: strings.addCaseEducation,
+                  initialValue: member.education,
+                  prefixIcon: Icons.school_outlined,
+                  hint: strings.addCaseOptional,
+                  items: [
+                    for (final education in EducationStatus.values)
+                      DropdownMenuItem(
+                        value: education,
+                        child: Text(education.label(isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    member.education = value;
+                    onChanged();
+                  },
+                ),
+                second: AppDropdownField<EmploymentStatus>(
+                  tone: AppInputTone.light,
+                  syncWithValue: true,
+                  label: strings.addCaseEmployment,
+                  initialValue: member.employment,
+                  prefixIcon: Icons.work_outline_rounded,
+                  hint: strings.addCaseOptional,
+                  items: [
+                    for (final employment in EmploymentStatus.values)
+                      DropdownMenuItem(
+                        value: employment,
+                        child: Text(employment.label(isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    member.employment = value;
+                    onChanged();
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

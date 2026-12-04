@@ -46,6 +46,27 @@ Future<void> _goTo(WidgetTester tester, CaseFormStep step) async {
 }
 
 void main() {
+  // Framework assertions (e.g. a ListTile whose ink is hidden by a coloured
+  // box) fail the test, so rendering every step guards against them.
+  testWidgets('every step renders without framework errors', (tester) async {
+    await _pumpCaseView(tester);
+    for (final step in CaseFormStep.values) {
+      await _goTo(tester, step);
+      expect(tester.takeException(), isNull, reason: step.name);
+    }
+  });
+
+  testWidgets('a yes/no switch row toggles', (tester) async {
+    await _pumpCaseView(tester);
+    await _goTo(tester, CaseFormStep.assessment);
+
+    final debts = find.byType(SwitchListTile);
+    await tester.ensureVisible(debts.first);
+    await tester.tap(debts.first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('basics step has no image uploads', (tester) async {
     await _pumpCaseView(tester);
 
