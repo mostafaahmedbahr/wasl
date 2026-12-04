@@ -174,6 +174,7 @@ void _registerFirebaseRepositories() {
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
       sl<CaseOrgResolver>(),
+      sl<CaseChangeNotifier>(),
     ),
   );
   sl.registerLazySingleton<ReportsRepository>(

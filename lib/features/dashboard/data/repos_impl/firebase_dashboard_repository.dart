@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/firestore/server_first_query.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_repository.dart';
 
 /// Reads up to [maxCases] of the organization's newest households using the
@@ -35,7 +36,7 @@ class FirebaseDashboardRepository implements DashboardRepository {
           .where('ownerOrgId', isEqualTo: ownerOrgId)
           .orderBy('createdAt', descending: true)
           .limit(maxCases)
-          .get();
+          .getServerFirst();
       return DashboardSource(
         cases: [
           for (final doc in snapshot.docs)

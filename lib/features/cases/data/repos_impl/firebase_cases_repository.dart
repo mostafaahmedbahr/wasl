@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/firestore/server_first_query.dart';
 import 'package:wasl/features/cases/data/models/cases_page.dart';
 import 'package:wasl/features/cases/data/repos/cases_repository.dart';
 
@@ -37,7 +38,7 @@ class FirebaseCasesRepository implements CasesRepository {
           .limit(limit);
       if (after is DocumentSnapshot) query = query.startAfterDocument(after);
 
-      final snapshot = await query.get();
+      final snapshot = await query.getServerFirst();
       final docs = snapshot.docs;
       return CasesPage(
         items: [

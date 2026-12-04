@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
@@ -19,8 +20,9 @@ class FirebaseDonationsRepository implements DonationsRepository {
   const FirebaseDonationsRepository(
     this._auth,
     this._firestore,
-    this._orgResolver,
-  );
+    this._orgResolver, [
+    this._changes,
+  ]);
 
   static const String _donations = 'donations';
   static const String _caseFunding = 'caseFunding';
@@ -28,6 +30,9 @@ class FirebaseDonationsRepository implements DonationsRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   final CaseOrgResolver _orgResolver;
+
+  /// Tells the cases and dashboard tabs to reload after a confirmation.
+  final CaseChangeNotifier? _changes;
 
   @override
   Future<DonationsPage> organizationDonations({
@@ -135,6 +140,7 @@ class FirebaseDonationsRepository implements DonationsRepository {
           'updatedAt': FieldValue.serverTimestamp(),
         });
       });
+      _changes?.caseChanged(donation.caseId);
       return uid;
     } on DonationFailure {
       rethrow;

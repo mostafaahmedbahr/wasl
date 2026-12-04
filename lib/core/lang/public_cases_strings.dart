@@ -168,10 +168,14 @@ extension PublicCasesStringsX on AppStrings {
       isArabic
           ? 'تعذّر إرسال التبرع. الحالة قد تكون أُوقفت، أو الإيصال مستخدم.'
           : 'Could not send. The case may be paused, or the receipt already used.',
-    'cloudinary_not_configured' || 'cloudinary_preset_invalid' =>
+    'cloudinary_not_configured' =>
       isArabic
-          ? 'رفع الصور غير مُعدّ في هذا الإصدار.'
-          : 'Image upload is not set up in this build.',
+          ? 'رفع الصور غير مُعدّ في هذا الإصدار. شغّل التطبيق بـ --dart-define-from-file=dart_defines.json.'
+          : 'Image upload is not set up in this build. Run the app with --dart-define-from-file=dart_defines.json.',
+    'cloudinary_preset_invalid' =>
+      isArabic
+          ? 'إعدادات رفع الصور غير صحيحة (اسم الحساب أو الـ preset).'
+          : 'Image upload settings are wrong (cloud name or preset).',
     'cloudinary_file_too_large' =>
       isArabic ? 'الصورة كبيرة جداً.' : 'The image is too large.',
     'cloudinary_network' =>
