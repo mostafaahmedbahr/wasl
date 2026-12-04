@@ -112,7 +112,6 @@ extension AuthStringsX on AppStrings {
       isArabic ? 'مثال: جمعية الخير' : 'For example: Al Khair Charity';
   String get authOrgNameEn =>
       isArabic ? 'اسم الجمعية بالإنجليزية' : 'Charity name in English';
-  String get authOrgContactEmail => isArabic ? 'بريد التواصل' : 'Contact email';
   String get authOrgAddress =>
       isArabic ? 'العنوان التفصيلي' : 'Detailed address';
   String get authOrgAddressHint => isArabic
@@ -126,6 +125,11 @@ extension AuthStringsX on AppStrings {
       isArabic ? 'صورة واضحة بصيغة PNG أو JPG' : 'A clear PNG or JPG image';
   String get authAddLogo => isArabic ? 'إضافة الشعار' : 'Add logo';
   String get authChangeLogo => isArabic ? 'تغيير الشعار' : 'Change logo';
+  String get authOrgContactEmail =>
+      isArabic ? 'بريد التواصل للجمعية' : 'Charity contact email';
+  String get authOrgContactEmailHint => isArabic
+      ? 'يظهر للمتبرعين بعد اعتماد الجمعية'
+      : 'Shown to donors after the charity is approved';
   String get authRemoveLogo => isArabic ? 'إزالة الشعار' : 'Remove logo';
   String get authLogoUploaded =>
       isArabic ? 'تم رفع الشعار بنجاح' : 'Logo uploaded successfully';

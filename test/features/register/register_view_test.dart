@@ -172,12 +172,38 @@ void main() {
     await tester.scrollUntilVisible(find.text('تسجيل الخروج'), 300);
     expect(find.text('تسجيل الخروج'), findsOneWidget);
     expect(repository.lastDraft?.isCharity, isTrue);
+    // The details-step email is the charity's optional contact address; it
+    // must not overwrite the sign-in email from the account step.
+    expect(repository.lastDraft?.email, 'sara@example.com');
+    expect(
+      repository.lastDraft?.organizationContactEmail,
+      'charity@example.com',
+    );
     expect(repository.lastDraft?.organizationNameAr, 'جمعية الخير');
     expect(repository.lastDraft?.organizationWebsiteUrl, 'https://alkhair.org');
     expect(repository.lastDraft?.organizationBankId, 'national');
     expect(repository.lastDraft?.organizationBankName, 'البنك الأهلي المصري');
     expect(repository.lastDraft?.organizationBankAccountNumber, '12345678');
     expect(repository.lastDraft?.organizationIsActive, isTrue);
+  });
+
+  testWidgets('charity contact email is optional and separate', (tester) async {
+    await pumpAuthApp(tester, RegisterView(repository: FakeAuthRepository()));
+
+    await _chooseType(tester, 'جمعية');
+    await _fillAccount(tester);
+    await _continue(tester);
+
+    // Only one email field on this step, and it is the optional contact one.
+    expect(find.text('بريد التواصل للجمعية (اختياري)'), findsOneWidget);
+    expect(find.text('البريد الإلكتروني'), findsNothing);
+
+    final details = find.byType(TextFormField);
+    await tester.enterText(details.at(0), 'جمعية الخير');
+    await tester.enterText(details.at(3), 'شارع النيل، القاهرة');
+    await _continue(tester);
+
+    expect(find.text('الخطوة 4 من 4'), findsOneWidget);
   });
 
   testWidgets('validates the account step before advancing', (tester) async {

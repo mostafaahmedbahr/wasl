@@ -145,19 +145,24 @@ class RegisterDetailsStep extends StatelessWidget {
                   textCapitalization: TextCapitalization.words,
                 ),
                 SizedBox(height: 12.sp),
+                // Public contact address of the charity (organizationProfile
+                // .contactEmail). Separate from the sign-in email entered in
+                // the account step, which it must never overwrite.
                 AppTextField(
-                  controller: form.email,
-                  label: strings.authEmail,
-                  hint: strings.authEmailHint,
+                  controller: form.organizationContactEmail,
+                  label:
+                      '${strings.authOrgContactEmail} (${strings.authOptional})',
+                  hint: strings.authOrgContactEmailHint,
                   prefixIcon: Icons.alternate_email_rounded,
                   keyboardType: TextInputType.emailAddress,
                   ltr: true,
                   textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
                   validator: (value) {
                     final email = value?.trim() ?? '';
-                    if (email.isEmpty) return strings.authEmailRequired;
-                    if (!looksLikeEmail(email)) return strings.authEmailInvalid;
+                    if (email.isEmpty) return null;
+                    if (!looksLikeEmail(email)) {
+                      return strings.authContactEmailInvalid;
+                    }
                     return null;
                   },
                 ),
