@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
@@ -104,6 +105,13 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
         createdAt: DateTime.now(),
       );
     } on FirebaseException catch (error) {
+      if (kDebugMode) {
+        // Shows in the run console; enough to tell which rule refused.
+        debugPrint(
+          'createCase failed: ${error.code} ${error.message} '
+          '(uid=${user.uid}, ownerOrgId=$ownerOrgId)',
+        );
+      }
       throw CaseFailure(
         error.code == 'permission-denied'
             ? 'permission_denied'
@@ -126,8 +134,18 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
       final orgId = token.claims?['orgId'];
       if (orgId is String && orgId.isNotEmpty) return orgId;
 
-      final profile = await _firestore.collection(_users).doc(user.uid).get();
-      if (profile.data()?['accountType'] == _charityAccountType) {
+      final profile = (await _firestore.collection(_users).doc(user.uid).get())
+          .data();
+      if (profile?['accountType'] == _charityAccountType) {
+        // Same conditions as isCharityAccount in the rules, checked first so
+        // the user is told why instead of a bare permission error.
+        if (profile?['status'] == 'suspended') {
+          throw const CaseFailure('account_suspended');
+        }
+        final organization = profile?['organizationProfile'];
+        if (organization is Map && organization['status'] == 'rejected') {
+          throw const CaseFailure('charity_rejected');
+        }
         return user.uid;
       }
     } on FirebaseException {

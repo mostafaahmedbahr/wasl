@@ -400,6 +400,14 @@ extension AddCaseStringsX on AppStrings {
     'cloudinary_upload_failed' => addCaseImageUploadFailed,
     'id_pepper_not_configured' => addCaseIdHashNotConfigured,
     'not_org_member' => addCaseNotOrgMember,
+    'account_suspended' =>
+      isArabic
+          ? 'حسابك موقوف من إدارة التطبيق، لذلك لا يمكنه حفظ حالات.'
+          : 'Your account is suspended by the app admin, so it cannot save cases.',
+    'charity_rejected' =>
+      isArabic
+          ? 'تم رفض الجمعية من إدارة التطبيق، لذلك لا يمكنها حفظ حالات. يمكن لمدير التطبيق اعتمادها من شاشة الجمعيات.'
+          : 'The app admin rejected this charity, so it cannot save cases. The admin can approve it from the Charities screen.',
     _ => addCaseSaveFailed,
   };
 }
