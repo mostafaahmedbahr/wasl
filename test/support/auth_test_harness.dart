@@ -27,6 +27,8 @@ import 'package:wasl/features/forgot_password/data/repos/reset_password_reposito
 import 'package:wasl/features/login/data/models/login_credentials.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
 import 'package:wasl/features/register/data/models/registration_draft.dart';
+import 'package:wasl/features/reports/data/repos/reports_repository.dart';
+import 'package:wasl/features/reports/data/repos_impl/unavailable_reports_repository.dart';
 import 'package:wasl/features/register/data/repos/register_repository.dart';
 
 /// In-memory fakes for every auth feature, backed by one shared session.
@@ -114,6 +116,7 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
+    ..registerSingleton<ReportsRepository>(const UnavailableReportsRepository())
     ..registerSingleton<CaseDetailsRepository>(
       const UnavailableCaseDetailsRepository(),
     );

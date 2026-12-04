@@ -1,28 +1,191 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/lang/cases_strings.dart';
+import 'package:wasl/core/lang/reports_strings.dart';
+import 'package:wasl/core/theme/app_colors.dart';
+import 'package:wasl/core/utils/list_load_status.dart';
+import 'package:wasl/features/reports/data/repos/reports_repository.dart';
+import 'package:wasl/features/reports/presentation/view_model/cubit/reports_cubit.dart';
+import 'package:wasl/features/reports/presentation/view_model/states/reports_state.dart';
+import 'package:wasl/features/reports/presentation/widgets/report_header.dart';
+import 'package:wasl/features/reports/presentation/widgets/report_sections.dart';
 
-import '../../../bottom_nav/presentation/bottom_nav_strings.dart';
-
-/// Reports screen of the bottom-nav layout phase.
-///
-/// Text-only placeholder until the reports read model lands.
+/// Charity reports tab: aggregated figures over the charity's own cases
+/// for a chosen period. Nothing on it identifies a family.
 class ReportsView extends StatelessWidget {
-  const ReportsView({super.key});
+  const ReportsView({this.repository, this.changes, this.clock, super.key});
+
+  /// Optional injection for tests; the app provides the Firestore adapter.
+  final ReportsRepository? repository;
+  final Stream<String>? changes;
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
+    return BlocProvider(
+      create: (_) => ReportsCubit(
+        repository ?? sl<ReportsRepository>(),
+        changes:
+            changes ??
+            (sl.isRegistered<CaseChangeNotifier>()
+                ? sl<CaseChangeNotifier>().changes
+                : null),
+        clock: clock,
+      )..load(),
+      child: const _ReportsScreen(),
+    );
+  }
+}
 
+class _ReportsScreen extends StatelessWidget {
+  const _ReportsScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ReportsCubit, ReportsState>(
+      builder: (context, state) {
+        final cubit = context.read<ReportsCubit>();
+        final strings = context.strings;
+        final report = state.report;
+
+        final Widget body;
+        if (state.status == ListLoadStatus.loading && report == null) {
+          body = const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+          );
+        } else if (state.status == ListLoadStatus.failure) {
+          body = SliverFillRemaining(
+            hasScrollBody: false,
+            child: _Message(
+              icon: Icons.cloud_off_rounded,
+              message: strings.casesError(state.errorCode),
+              action: FilledButton.icon(
+                onPressed: cubit.load,
+                icon: const Icon(Icons.refresh_rounded),
+                label: Text(strings.retry),
+              ),
+            ),
+          );
+        } else if (state.cases.isEmpty) {
+          body = SliverFillRemaining(
+            hasScrollBody: false,
+            child: _Message(
+              icon: Icons.insights_rounded,
+              message: strings.reportsNoCasesYet,
+            ),
+          );
+        } else {
+          body = SliverPadding(
+            padding: EdgeInsets.fromLTRB(14.r, 14.r, 14.r, 28.r),
+            sliver: SliverList.list(
+              children: [
+                if (state.truncated) ...[
+                  _Note(text: strings.reportsTruncated(state.cases.length)),
+                  SizedBox(height: 12.r),
+                ],
+                ReportSections(report: report!),
+              ],
+            ),
+          );
+        }
+
+        return ColoredBox(
+          color: AppColors.background,
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => cubit.load(silent: true),
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: ReportHeader(
+                    period: state.period,
+                    onPeriodChanged: cubit.selectPeriod,
+                    onRefresh: state.status == ListLoadStatus.loading
+                        ? null
+                        : cubit.load,
+                    report: state.cases.isEmpty ? null : report,
+                  ),
+                ),
+                body,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Note extends StatelessWidget {
+  const _Note({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(12.r),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.warning,
+            size: 18.r,
+          ),
+          SizedBox(width: 8.r),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: AppColors.text, fontSize: 12.sp),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.icon, required this.message, this.action});
+
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        strings.bottomNavReports,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 24.sp,
-          fontWeight: FontWeight.w700,
+      child: Padding(
+        padding: EdgeInsets.all(28.r),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 44.r, color: AppColors.muted),
+            SizedBox(height: 10.r),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.muted,
+                fontSize: 13.sp,
+                height: 1.5,
+              ),
+            ),
+            if (action != null) ...[SizedBox(height: 14.r), action!],
+          ],
         ),
       ),
     );
