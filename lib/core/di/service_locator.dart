@@ -2,11 +2,19 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.dart';
+import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
+import 'package:wasl/features/case_details/data/repos_impl/firebase_case_details_repository.dart';
+import 'package:wasl/features/case_details/data/repos_impl/unavailable_case_details_repository.dart';
+import 'package:wasl/features/cases/data/repos/cases_repository.dart';
+import 'package:wasl/features/cases/data/repos_impl/firebase_cases_repository.dart';
+import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/firebase_admin_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/unavailable_admin_repository.dart';
@@ -42,6 +50,7 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
   );
 
   sl.registerLazySingleton<NationalIdHasher>(NationalIdHasher.new);
+  sl.registerLazySingleton<CaseChangeNotifier>(CaseChangeNotifier.new);
   sl.registerLazySingleton<LocationRepository>(
     () => const DeviceLocationRepository(),
   );
@@ -75,14 +84,32 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<ResetPasswordRepository>(
     () => FirebaseResetPasswordRepository(sl<FirebaseAuth>()),
   );
+  sl.registerLazySingleton<CaseOrgResolver>(
+    () => CaseOrgResolver(sl<FirebaseFirestore>()),
+  );
   sl.registerLazySingleton<AdminRepository>(
     () => FirebaseAdminRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
+  );
+  sl.registerLazySingleton<CasesRepository>(
+    () => FirebaseCasesRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<CaseDetailsRepository>(
+    () => FirebaseCaseDetailsRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+    ),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => FirebaseAddNewCaseRepository(
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
       sl<NationalIdHasher>(),
+      sl<CaseOrgResolver>(),
+      sl<CaseChangeNotifier>(),
     ),
   );
 }
@@ -96,6 +123,12 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<ResetPasswordRepository>(
     () => const UnavailableResetPasswordRepository(),
+  );
+  sl.registerLazySingleton<CasesRepository>(
+    () => const UnavailableCasesRepository(),
+  );
+  sl.registerLazySingleton<CaseDetailsRepository>(
+    () => const UnavailableCaseDetailsRepository(),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),

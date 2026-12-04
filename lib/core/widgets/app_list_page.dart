@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/extensions/context_extensions.dart';
-import 'package:wasl/core/lang/admin_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
+import 'package:wasl/core/utils/list_load_status.dart';
 
-/// Layout shared by the admin screens: a branded header, optional controls
-/// (search, filters), then a refreshable list with loading, error and empty
-/// states.
-class AdminPageScaffold extends StatelessWidget {
-  const AdminPageScaffold({
+/// Layout shared by the list screens (admin lists, a charity's cases): a
+/// branded header, optional controls (search, filters), then a refreshable
+/// list with loading, error and empty states. When [onLoadMore] is set it is
+/// called as the list nears its end, and [isLoadingMore] shows a spinner
+/// after the last item.
+class AppListPage extends StatelessWidget {
+  const AppListPage({
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -19,7 +20,9 @@ class AdminPageScaffold extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     required this.emptyMessage,
-    this.errorCode,
+    this.errorMessage = '',
+    this.onLoadMore,
+    this.isLoadingMore = false,
     this.controls = const <Widget>[],
     super.key,
   });
@@ -27,8 +30,10 @@ class AdminPageScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final AdminLoadStatus status;
-  final String? errorCode;
+  final ListLoadStatus status;
+  final String errorMessage;
+  final VoidCallback? onLoadMore;
+  final bool isLoadingMore;
   final Future<void> Function() onRefresh;
   final List<Widget> controls;
   final int itemCount;
@@ -41,11 +46,11 @@ class AdminPageScaffold extends StatelessWidget {
       color: AppColors.background,
       child: Column(
         children: [
-          _AdminHeader(
+          _ListHeader(
             title: title,
             subtitle: subtitle,
             icon: icon,
-            onRefresh: status == AdminLoadStatus.loading ? null : onRefresh,
+            onRefresh: status == ListLoadStatus.loading ? null : onRefresh,
           ),
           if (controls.isNotEmpty)
             Padding(
@@ -69,21 +74,21 @@ class AdminPageScaffold extends StatelessWidget {
   Widget _body(BuildContext context) {
     final strings = context.strings;
     switch (status) {
-      case AdminLoadStatus.loading:
+      case ListLoadStatus.loading:
         return const Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         );
-      case AdminLoadStatus.failure:
+      case ListLoadStatus.failure:
         return _Message(
           icon: Icons.cloud_off_rounded,
-          message: strings.adminError(errorCode),
+          message: errorMessage,
           action: FilledButton.icon(
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh_rounded),
-            label: Text(strings.adminRetry),
+            label: Text(strings.retry),
           ),
         );
-      case AdminLoadStatus.loaded:
+      case ListLoadStatus.loaded:
         return RefreshIndicator(
           color: AppColors.primary,
           onRefresh: onRefresh,
@@ -95,20 +100,45 @@ class AdminPageScaffold extends StatelessWidget {
                     _Message(icon: Icons.inbox_rounded, message: emptyMessage),
                   ],
                 )
-              : ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(14.r, 12.r, 14.r, 24.r),
-                  itemCount: itemCount,
-                  separatorBuilder: (_, _) => SizedBox(height: 10.r),
-                  itemBuilder: itemBuilder,
+              : NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    final metrics = notification.metrics;
+                    if (onLoadMore != null &&
+                        !isLoadingMore &&
+                        metrics.axis == Axis.vertical &&
+                        metrics.extentAfter < 300) {
+                      onLoadMore!();
+                    }
+                    return false;
+                  },
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(14.r, 12.r, 14.r, 24.r),
+                    itemCount: itemCount + (isLoadingMore ? 1 : 0),
+                    separatorBuilder: (_, _) => SizedBox(height: 10.r),
+                    itemBuilder: (context, index) => index < itemCount
+                        ? itemBuilder(context, index)
+                        : Padding(
+                            padding: EdgeInsets.all(8.r),
+                            child: const Center(
+                              child: SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                  ),
                 ),
         );
     }
   }
 }
 
-class _AdminHeader extends StatelessWidget {
-  const _AdminHeader({
+class _ListHeader extends StatelessWidget {
+  const _ListHeader({
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -174,7 +204,7 @@ class _AdminHeader extends StatelessWidget {
             ),
             IconButton(
               onPressed: onRefresh,
-              tooltip: context.strings.adminRefresh,
+              tooltip: context.strings.refresh,
               color: AppColors.onSplash,
               icon: const Icon(Icons.refresh_rounded),
             ),

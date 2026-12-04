@@ -5,9 +5,10 @@ import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/lang/add_case_strings.dart';
 
-/// One titled block inside the final review step.
-class CaseReviewSection extends StatelessWidget {
-  const CaseReviewSection({
+/// A titled block of label/value rows (case review step, case details).
+/// Shows a "change" link when [onEdit] is set.
+class InfoSection extends StatelessWidget {
+  const InfoSection({
     required this.title,
     required this.icon,
     required this.children,
@@ -97,8 +98,8 @@ class CaseReviewSection extends StatelessWidget {
   }
 }
 
-class CaseReviewRow extends StatelessWidget {
-  const CaseReviewRow({
+class InfoRow extends StatelessWidget {
+  const InfoRow({
     required this.label,
     required this.value,
     this.icon,

@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
+import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/validators/egypt_validators.dart';
@@ -17,16 +19,22 @@ import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.da
 /// the case write. National IDs are matched and stored only as
 /// [NationalIdHasher] hashes (client-side stopgap, see that class).
 class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
-  const FirebaseAddNewCaseRepository(this._auth, this._firestore, this._hasher);
+  const FirebaseAddNewCaseRepository(
+    this._auth,
+    this._firestore,
+    this._hasher,
+    this._orgResolver, [
+    this._changes,
+  ]);
 
   static const String _households = 'households';
   static const String _counterDocument = 'caseCounters/global';
-  static const String _users = 'users';
-  static const String _charityAccountType = 'CHARITY_ORG';
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   final NationalIdHasher _hasher;
+  final CaseOrgResolver _orgResolver;
+  final CaseChangeNotifier? _changes;
 
   @override
   Future<List<CaseDuplicate>> findDuplicates(String nationalId) async {
@@ -98,6 +106,7 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
         return code;
       });
 
+      _changes?.caseChanged(caseRef.id);
       return CreatedCase(
         id: caseRef.id,
         caseCode: caseCode,
@@ -122,38 +131,16 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     }
   }
 
-  /// The organization a new case belongs to.
-  ///
-  /// Staff use the `orgId` custom claim set by the Admin SDK. A charity
-  /// account (`users/{uid}.accountType == CHARITY_ORG`) without that claim is
-  /// its own organization, so its id is the account uid; the rules accept the
-  /// same two cases. Anyone else (e.g. a donor) is rejected early.
+  /// See [CaseOrgResolver]; a failed profile read is reported as a failed
+  /// write, as before.
   Future<String> _ownerOrgIdOf(User user) async {
     try {
-      final token = await user.getIdTokenResult();
-      final orgId = token.claims?['orgId'];
-      if (orgId is String && orgId.isNotEmpty) return orgId;
-
-      final profile = (await _firestore.collection(_users).doc(user.uid).get())
-          .data();
-      if (profile?['accountType'] == _charityAccountType) {
-        // Same conditions as isCharityAccount in the rules, checked first so
-        // the user is told why instead of a bare permission error.
-        if (profile?['status'] == 'suspended') {
-          throw const CaseFailure('account_suspended');
-        }
-        final organization = profile?['organizationProfile'];
-        if (organization is Map && organization['status'] == 'rejected') {
-          throw const CaseFailure('charity_rejected');
-        }
-        if (organization is Map && organization['isActive'] == false) {
-          throw const CaseFailure('charity_inactive');
-        }
-        return user.uid;
+      return await _orgResolver.ownerOrgIdOf(user);
+    } on CaseFailure catch (failure) {
+      if (failure.code == 'case_lookup_failed') {
+        throw const CaseFailure('case_write_failed');
       }
-    } on FirebaseException {
-      throw const CaseFailure('case_write_failed');
+      rethrow;
     }
-    throw const CaseFailure('not_org_member');
   }
 }

@@ -17,6 +17,7 @@ abstract final class AppColors {
   static const Color muted = Color(0xFF6B756F);
   static const Color border = Color(0xFFDCE4DF);
   static const Color error = Color(0xFFB3261E);
+  static const Color warning = Color(0xFFB7791F);
 
   // Deep emerald canvas reserved for launch and authentication surfaces.
   static const Color splashTop = Color(0xFF06110C);

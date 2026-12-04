@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
 
@@ -13,7 +14,7 @@ class AdminCasesCubit extends Cubit<AdminListState<AdminCaseRow>> {
   final AdminRepository _repository;
 
   Future<void> load() async {
-    emit(state.copyWith(status: AdminLoadStatus.loading, clearError: true));
+    emit(state.copyWith(status: ListLoadStatus.loading, clearError: true));
     try {
       final (cases, charities) = await (
         _repository.allCases(),
@@ -27,7 +28,7 @@ class AdminCasesCubit extends Cubit<AdminListState<AdminCaseRow>> {
       };
       emit(
         state.copyWith(
-          status: AdminLoadStatus.loaded,
+          status: ListLoadStatus.loaded,
           items: [
             for (final item in cases)
               AdminCaseRow(
@@ -45,7 +46,7 @@ class AdminCasesCubit extends Cubit<AdminListState<AdminCaseRow>> {
       if (!isClosed) {
         emit(
           state.copyWith(
-            status: AdminLoadStatus.failure,
+            status: ListLoadStatus.failure,
             errorCode: failure is Failure ? failure.code : 'admin_load_failed',
           ),
         );
@@ -54,7 +55,7 @@ class AdminCasesCubit extends Cubit<AdminListState<AdminCaseRow>> {
       if (!isClosed) {
         emit(
           state.copyWith(
-            status: AdminLoadStatus.failure,
+            status: ListLoadStatus.failure,
             errorCode: failure.code,
           ),
         );

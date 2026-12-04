@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/cases/data/models/household_case.dart';
-
-enum AdminLoadStatus { loading, loaded, failure }
+import 'package:wasl/core/utils/list_load_status.dart';
 
 enum AdminNoticeKind {
   charityApproved,
@@ -40,14 +39,14 @@ class AdminNotice {
 @immutable
 class AdminListState<T> {
   const AdminListState({
-    this.status = AdminLoadStatus.loading,
+    this.status = ListLoadStatus.loading,
     this.items = const [],
     this.errorCode,
     this.busyIds = const <String>{},
     this.notice,
   });
 
-  final AdminLoadStatus status;
+  final ListLoadStatus status;
   final List<T> items;
 
   /// Why the last load failed (see `adminError`).
@@ -55,12 +54,12 @@ class AdminListState<T> {
   final Set<String> busyIds;
   final AdminNotice? notice;
 
-  bool get isLoading => status == AdminLoadStatus.loading;
-  bool get hasFailed => status == AdminLoadStatus.failure;
+  bool get isLoading => status == ListLoadStatus.loading;
+  bool get hasFailed => status == ListLoadStatus.failure;
   bool isBusy(String id) => busyIds.contains(id);
 
   AdminListState<T> copyWith({
-    AdminLoadStatus? status,
+    ListLoadStatus? status,
     List<T>? items,
     String? errorCode,
     bool clearError = false,

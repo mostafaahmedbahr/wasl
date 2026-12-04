@@ -27,6 +27,7 @@ class AppStrings {
       isArabic ? 'تعذّر تجهيز التطبيق' : 'Could not prepare the app';
   String get retry => isArabic ? 'إعادة المحاولة' : 'Try again';
   String get versionLabel => 'v${AppConfig.version}';
+  String get refresh => isArabic ? 'تحديث' : 'Refresh';
   String get back => isArabic ? 'رجوع' : 'Back';
 
   String get onboardingSkip => isArabic ? 'تخطي' : 'Skip';

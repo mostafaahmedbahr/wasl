@@ -15,7 +15,9 @@ import 'package:wasl/features/admin/data/models/admin_enums.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/presentation/view_model/cubit/admin_users_cubit.dart';
 import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
-import 'package:wasl/features/admin/presentation/widgets/admin_page_scaffold.dart';
+import 'package:wasl/core/widgets/app_card.dart';
+import 'package:wasl/core/widgets/app_filter_chips.dart';
+import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/features/admin/presentation/widgets/admin_parts.dart';
 
 enum AdminUserFilter { all, donors, charities, suspended }
@@ -108,12 +110,12 @@ class _AdminUsersScreenState extends State<_AdminUsersScreen> {
             .where((user) => _inFilter(user, _filter) && _matches(user, query))
             .toList(growable: false);
 
-        return AdminPageScaffold(
+        return AppListPage(
           title: strings.adminUsersTitle,
           subtitle: strings.adminUsersSubtitle,
           icon: Icons.manage_accounts_rounded,
           status: state.status,
-          errorCode: state.errorCode,
+          errorMessage: strings.adminError(state.errorCode),
           onRefresh: context.read<AdminUsersCubit>().load,
           emptyMessage: query.isEmpty
               ? strings.adminNoUsers
@@ -126,7 +128,7 @@ class _AdminUsersScreenState extends State<_AdminUsersScreen> {
               prefixIcon: Icons.search_rounded,
               onChanged: (_) => setState(() {}),
             ),
-            AdminFilterChips<AdminUserFilter>(
+            AppFilterChips<AdminUserFilter>(
               options: AdminUserFilter.values,
               selected: _filter,
               labelOf: (filter) {
@@ -194,7 +196,7 @@ class _UserTile extends StatelessWidget {
     // The rules never let the app edit an admin account or oneself.
     final editable = !isSelf && !user.isAppAdmin;
 
-    return AdminCard(
+    return AppCard(
       child: Row(
         children: [
           CircleAvatar(
@@ -223,14 +225,14 @@ class _UserTile extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text(user.email, style: adminMetaStyle()),
+                Text(user.email, style: appMetaTextStyle()),
                 SizedBox(height: 5.r),
                 Wrap(
                   spacing: 6.r,
                   runSpacing: 4.r,
                   children: [
-                    AdminBadge(label: typeLabel, color: AdminColors.neutral),
-                    AdminBadge(
+                    AppBadge(label: typeLabel, color: AdminColors.neutral),
+                    AppBadge(
                       label: user.isSuspended
                           ? strings.adminStatusSuspended
                           : strings.adminStatusActive,

@@ -13,7 +13,9 @@ import 'package:wasl/features/admin/data/models/admin_enums.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/presentation/view_model/cubit/admin_charities_cubit.dart';
 import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
-import 'package:wasl/features/admin/presentation/widgets/admin_page_scaffold.dart';
+import 'package:wasl/core/widgets/app_card.dart';
+import 'package:wasl/core/widgets/app_filter_chips.dart';
+import 'package:wasl/core/widgets/app_list_page.dart';
 import 'package:wasl/features/admin/presentation/widgets/admin_parts.dart';
 
 /// App admin: review registered charities and approve or reject them.
@@ -75,16 +77,16 @@ class _AdminCharitiesScreenState extends State<_AdminCharitiesScreen> {
             .toList(growable: false);
         final cubit = context.read<AdminCharitiesCubit>();
 
-        return AdminPageScaffold(
+        return AppListPage(
           title: strings.adminCharitiesTitle,
           subtitle: strings.adminCharitiesSubtitle,
           icon: Icons.apartment_rounded,
           status: state.status,
-          errorCode: state.errorCode,
+          errorMessage: strings.adminError(state.errorCode),
           onRefresh: cubit.load,
           emptyMessage: strings.adminNoCharities,
           controls: [
-            AdminFilterChips<CharityReviewStatus>(
+            AppFilterChips<CharityReviewStatus>(
               options: CharityReviewStatus.values,
               selected: _filter,
               labelOf: (status) =>
@@ -151,7 +153,7 @@ class _CharityTile extends StatelessWidget {
       CharityReviewStatus.rejected => AdminColors.rejected,
     };
 
-    return AdminCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -183,23 +185,23 @@ class _CharityTile extends StatelessWidget {
                     if ((charity.organizationNameEn ?? '').isNotEmpty)
                       Text(
                         charity.organizationNameEn!,
-                        style: adminMetaStyle(),
+                        style: appMetaTextStyle(),
                       ),
                     SizedBox(height: 4.r),
-                    Text(charity.email, style: adminMetaStyle()),
+                    Text(charity.email, style: appMetaTextStyle()),
                     if (governorate.isNotEmpty)
-                      Text(governorate, style: adminMetaStyle()),
+                      Text(governorate, style: appMetaTextStyle()),
                     if ((charity.organizationAddress ?? '').isNotEmpty)
                       Text(
                         charity.organizationAddress!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: adminMetaStyle(),
+                        style: appMetaTextStyle(),
                       ),
                   ],
                 ),
               ),
-              AdminBadge(label: _label(strings, status), color: color),
+              AppBadge(label: _label(strings, status), color: color),
             ],
           ),
           SizedBox(height: 12.r),

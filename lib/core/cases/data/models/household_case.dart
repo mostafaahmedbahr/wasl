@@ -5,6 +5,7 @@ import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/case_status_change.dart';
 import 'package:wasl/core/cases/data/models/family_member.dart';
 import 'package:wasl/core/cases/data/models/need.dart';
+import 'package:wasl/core/cases/data/models/previous_aid.dart';
 import 'package:wasl/core/cases/data/models/social_assessment.dart';
 import 'package:wasl/core/utils/backend_enum.dart';
 import 'package:wasl/core/utils/date_formatters.dart';
@@ -118,6 +119,7 @@ class HouseholdCase {
     this.alternatePhone,
     this.needs = const <Need>[],
     this.documents = const CaseDocumentUrls(),
+    this.previousAid = const PreviousAid(),
     this.statusHistory = const <CaseStatusChange>[],
     this.employeeName = '',
     this.createdAt,
@@ -143,6 +145,7 @@ class HouseholdCase {
   final SocialAssessment assessment;
   final List<Need> needs;
   final CaseDocumentUrls documents;
+  final PreviousAid previousAid;
   final List<CaseStatusChange> statusHistory;
 
   final String employeeName;
@@ -175,6 +178,7 @@ class HouseholdCase {
       assessment: SocialAssessment.fromMap(_map(map['assessment'])),
       needs: _mapList(map['needs'], Need.fromMap),
       documents: CaseDocumentUrls.fromMap(_map(map['documents'])),
+      previousAid: PreviousAid.fromMap(_map(map['previousAid'])),
       statusHistory: _mapList(map['statusHistory'], CaseStatusChange.fromMap),
       employeeName: map['employeeName'] as String? ?? '',
       createdByUid: map['createdByUid'] as String? ?? '',

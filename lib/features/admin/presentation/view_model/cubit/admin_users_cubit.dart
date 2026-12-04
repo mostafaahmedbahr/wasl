@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/admin/data/models/admin_enums.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
@@ -14,16 +15,16 @@ class AdminUsersCubit extends Cubit<AdminListState<AppUser>> {
   int _noticeId = 0;
 
   Future<void> load() async {
-    emit(state.copyWith(status: AdminLoadStatus.loading, clearError: true));
+    emit(state.copyWith(status: ListLoadStatus.loading, clearError: true));
     try {
       final users = await _repository.users();
       if (isClosed) return;
-      emit(state.copyWith(status: AdminLoadStatus.loaded, items: users));
+      emit(state.copyWith(status: ListLoadStatus.loaded, items: users));
     } on Failure catch (failure) {
       if (!isClosed) {
         emit(
           state.copyWith(
-            status: AdminLoadStatus.failure,
+            status: ListLoadStatus.failure,
             errorCode: failure.code,
           ),
         );

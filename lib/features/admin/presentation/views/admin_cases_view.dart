@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:wasl/core/auth/data/registration_catalog.dart';
-import 'package:wasl/core/cases/data/models/case_enums.dart';
+import 'package:wasl/core/cases/presentation/widgets/case_summary_card.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/admin_strings.dart';
-import 'package:wasl/core/theme/app_colors.dart';
-import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/widgets/inputs/app_input_style.dart';
 import 'package:wasl/core/widgets/inputs/app_text_field.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
+import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
 import 'package:wasl/features/admin/presentation/view_model/cubit/admin_cases_cubit.dart';
 import 'package:wasl/features/admin/presentation/view_model/states/admin_list_state.dart';
-import 'package:wasl/features/admin/presentation/widgets/admin_page_scaffold.dart';
-import 'package:wasl/features/admin/presentation/widgets/admin_parts.dart';
+import 'package:wasl/core/widgets/app_list_page.dart';
 
 /// App admin: the latest cases of every charity.
 class AdminCasesView extends StatelessWidget {
@@ -72,12 +68,12 @@ class _AdminCasesScreenState extends State<_AdminCasesScreen> {
             .where((row) => _matches(row, query))
             .toList(growable: false);
 
-        return AdminPageScaffold(
+        return AppListPage(
           title: strings.adminCasesTitle,
           subtitle: strings.adminCasesSubtitle,
           icon: Icons.folder_shared_rounded,
           status: state.status,
-          errorCode: state.errorCode,
+          errorMessage: strings.adminError(state.errorCode),
           onRefresh: context.read<AdminCasesCubit>().load,
           emptyMessage: state.items.isEmpty
               ? strings.adminNoCases
@@ -92,103 +88,21 @@ class _AdminCasesScreenState extends State<_AdminCasesScreen> {
             ),
           ],
           itemCount: visible.length,
-          itemBuilder: (context, index) => _CaseTile(row: visible[index]),
+          itemBuilder: (context, index) {
+            final row = visible[index];
+            return CaseSummaryCard(
+              householdCase: row.householdCase,
+              charityName: row.charityName ?? strings.adminUnknownCharity,
+              onTap: () => Navigator.of(context).push(
+                CaseDetailsView.route(
+                  caseId: row.householdCase.id,
+                  initial: row.householdCase,
+                ),
+              ),
+            );
+          },
         );
       },
-    );
-  }
-}
-
-class _CaseTile extends StatelessWidget {
-  const _CaseTile({required this.row});
-
-  final AdminCaseRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.strings;
-    final item = row.householdCase;
-    final place = [
-      RegistrationCatalog.governorateLabel(
-        item.address.governorate,
-        strings.isArabic,
-      ),
-      RegistrationCatalog.areaLabel(
-        item.address.governorate,
-        item.address.area,
-        strings.isArabic,
-      ),
-    ].where((part) => part.isNotEmpty).join(' · ');
-    final statusColor = switch (item.status) {
-      CaseStatus.rejected || CaseStatus.archived => AdminColors.rejected,
-      CaseStatus.newCase ||
-      CaseStatus.underReview ||
-      CaseStatus.needsCompletion => AdminColors.pending,
-      _ => AdminColors.approved,
-    };
-
-    return AdminCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.caseCode,
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                SizedBox(height: 2.r),
-                Text(
-                  item.headFullName,
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 4.r),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.apartment_rounded,
-                      size: 14.r,
-                      color: AppColors.muted,
-                    ),
-                    SizedBox(width: 4.r),
-                    Expanded(
-                      child: Text(
-                        row.charityName ?? strings.adminUnknownCharity,
-                        style: adminMetaStyle(),
-                      ),
-                    ),
-                  ],
-                ),
-                if (place.isNotEmpty) Text(place, style: adminMetaStyle()),
-              ],
-            ),
-          ),
-          SizedBox(width: 8.r),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              AdminBadge(
-                label: item.status.label(strings.isArabic),
-                color: statusColor,
-              ),
-              SizedBox(height: 6.r),
-              Text(formatDisplayDate(item.createdAt), style: adminMetaStyle()),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

@@ -17,6 +17,10 @@ import 'package:wasl/features/add_new_case/data/repos/add_new_case_repository.da
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 import 'package:wasl/features/admin/data/repos_impl/unavailable_admin_repository.dart';
 import 'package:wasl/features/add_new_case/data/repos_impl/unavailable_add_new_case_repository.dart';
+import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
+import 'package:wasl/features/case_details/data/repos_impl/unavailable_case_details_repository.dart';
+import 'package:wasl/features/cases/data/repos/cases_repository.dart';
+import 'package:wasl/features/cases/data/repos_impl/unavailable_cases_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
@@ -106,7 +110,11 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<ImageUploader>(const CloudinaryService())
     ..registerSingleton<OrganizationImageUploader>(const CloudinaryService())
     ..registerSingleton<LocationRepository>(FakeLocationRepository())
-    ..registerSingleton<AdminRepository>(const UnavailableAdminRepository());
+    ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
+    ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
+    ..registerSingleton<CaseDetailsRepository>(
+      const UnavailableCaseDetailsRepository(),
+    );
 }
 
 /// Scriptable location source: returns [location] or throws [error].

@@ -15,7 +15,7 @@ import 'package:wasl/core/lang/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
-import 'package:wasl/features/add_new_case/presentation/widgets/case_review_section.dart';
+import 'package:wasl/core/widgets/info_section.dart';
 
 /// Last stage: a read-only summary of every step (each with an edit link),
 /// the registering employee and the confirmation.
@@ -55,41 +55,41 @@ class CaseReviewStep extends StatelessWidget {
           children: const [],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewBasics,
           icon: Icons.badge_outlined,
           onEdit: () => onEditStep(CaseFormStep.basics),
           children: [
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseFullName,
               value: _value(form.fullName.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseNationalId,
               value: _value(
                 maskedNationalId(form.nationalId.text),
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCasePrimaryPhone,
               value: _value(form.primaryPhone.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseAlternatePhone,
               value: _value(
                 form.alternatePhone.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseDateOfBirth,
               value: _value(
                 formatDisplayDate(form.dateOfBirth),
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseMaritalStatus,
               value:
                   form.maritalStatus?.label(isArabic) ??
@@ -98,72 +98,72 @@ class CaseReviewStep extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewAddress,
           icon: Icons.home_work_outlined,
           onEdit: () => onEditStep(CaseFormStep.address),
           children: [
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseGovernorate,
               value: _value(governorate, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseCity,
               value: _value(city, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseAddressDetails,
               value: _value(
                 form.addressDetails.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseHousingType,
               value:
                   form.housingType?.label(isArabic) ??
                   strings.addCaseNotProvided,
             ),
             if (form.housingType == HousingType.rented)
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseRentAmount,
                 value: _amount(form.rentAmount.text, strings),
               ),
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewFamily,
           icon: Icons.groups_2_outlined,
           onEdit: () => onEditStep(CaseFormStep.family),
           children: [
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseFamilySize,
               value: _value(form.familySize.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseWorkingCount,
               value: _value(form.workingCount.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseChildrenCount,
               value: _value(
                 form.childrenCount.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseElderlyCount,
               value: _value(form.elderlyCount.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseDisabledCount,
               value: _value(
                 form.disabledCount.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseStudentsCount,
               value: _value(
                 form.studentsCount.text,
@@ -171,134 +171,134 @@ class CaseReviewStep extends StatelessWidget {
               ),
             ),
             if (form.members.isEmpty)
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseMembersSection,
                 value: strings.addCaseNoMembers,
               )
             else
               for (var index = 0; index < form.members.length; index++)
-                CaseReviewRow(
+                InfoRow(
                   label: '${strings.addCaseMemberNumber} ${index + 1}',
                   value: _memberSummary(form.members[index], strings),
                 ),
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewAssessment,
           icon: Icons.analytics_outlined,
           onEdit: () => onEditStep(CaseFormStep.assessment),
           children: [
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseClassification,
               value:
                   form.classification?.label(isArabic) ??
                   strings.addCaseNotProvided,
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseSocialStatusDetails,
               value: _value(
                 form.socialStatusDetails.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseIncomeSource,
               value: _value(form.incomeSource.text, strings.addCaseNotProvided),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseMonthlyIncome,
               value: _amount(form.monthlyIncome.text, strings),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseMonthlyExpenses,
               value: _amount(form.monthlyExpenses.text, strings),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseHasDebts,
               value: form.hasDebts ? strings.addCaseYes : strings.addCaseNo,
             ),
             if (form.hasDebts)
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseDebtsAmount,
                 value: _amount(form.debtsAmount.text, strings),
               ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseHasBreadwinner,
               value: form.hasBreadwinner
                   ? strings.addCaseYes
                   : strings.addCaseNo,
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseHasHealthIssues,
               value: form.hasHealthIssues
                   ? strings.addCaseYes
                   : strings.addCaseNo,
             ),
             if (form.hasHealthIssues)
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseHealthDetails,
                 value: _value(
                   form.healthDetails.text,
                   strings.addCaseNotProvided,
                 ),
               ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseResearcherNotes,
               value: _value(
                 form.researcherNotes.text,
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseVisitDate,
               value: _value(
                 formatDisplayDate(form.visitDate),
                 strings.addCaseNotProvided,
               ),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseVisitResult,
               value: _value(form.visitResult.text, strings.addCaseNotProvided),
             ),
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewNeeds,
           icon: Icons.volunteer_activism_outlined,
           onEdit: () => onEditStep(CaseFormStep.needs),
           children: [
             if (form.needs.isEmpty)
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseReviewNeeds,
                 value: strings.addCaseNoNeeds,
               )
             else
               for (var index = 0; index < form.needs.length; index++)
-                CaseReviewRow(
+                InfoRow(
                   label: '${strings.addCaseNeedNumber} ${index + 1}',
                   value: _needSummary(form.needs[index], strings),
                 ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseReceivedAidBefore,
               value: form.receivedAidBefore
                   ? strings.addCaseYes
                   : strings.addCaseNo,
             ),
             if (form.receivedAidBefore) ...[
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseLastAidDate,
                 value: _value(
                   formatDisplayDate(form.lastAidDate),
                   strings.addCaseNotProvided,
                 ),
               ),
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseLastAidValue,
                 value: _amount(form.lastAidValue.text, strings),
               ),
-              CaseReviewRow(
+              InfoRow(
                 label: strings.addCaseLastAidDescription,
                 value: _value(
                   form.lastAidDescription.text,
@@ -309,7 +309,7 @@ class CaseReviewStep extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewDocuments,
           icon: Icons.folder_copy_outlined,
           onEdit: () => onEditStep(CaseFormStep.documents),
@@ -320,7 +320,7 @@ class CaseReviewStep extends StatelessWidget {
               (strings.addCaseMedicalDocument, form.medicalDocument),
               (strings.addCaseSocialResearch, form.socialResearch),
             ])
-              CaseReviewRow(
+              InfoRow(
                 label: label,
                 value: file == null
                     ? strings.addCaseNotAttached
@@ -329,7 +329,7 @@ class CaseReviewStep extends StatelessWidget {
           ],
         ),
         SizedBox(height: 12.r),
-        CaseReviewSection(
+        InfoSection(
           title: strings.addCaseReviewRegistration,
           icon: Icons.assignment_turned_in_outlined,
           children: [
@@ -346,15 +346,15 @@ class CaseReviewStep extends StatelessWidget {
                 return null;
               },
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseRegistrationDate,
               value: formatDisplayDate(DateTime.now()),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseSuccessStatusLabel,
               value: CaseStatus.newCase.label(isArabic),
             ),
-            CaseReviewRow(
+            InfoRow(
               label: strings.addCaseSuccessCodeLabel,
               value: strings.addCaseAutoCodeHint,
             ),

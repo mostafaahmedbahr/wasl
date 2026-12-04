@@ -56,7 +56,7 @@ class BottomNavView extends StatelessWidget {
 
   Widget _screenFor(BottomNavItem item) => switch (item) {
     BottomNavItem.home => const HomeView(),
-    BottomNavItem.cases => const CasesView(),
+    BottomNavItem.cases => CasesView(user: user),
     BottomNavItem.donations => const DonationsView(),
     BottomNavItem.more => MoreView(
       user: user,
