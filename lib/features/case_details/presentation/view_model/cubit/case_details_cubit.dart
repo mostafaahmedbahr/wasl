@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
+import 'package:wasl/core/notifications/data/services/case_completion_push.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
 import 'package:wasl/features/case_details/presentation/view_model/states/case_details_state.dart';
 
@@ -16,9 +19,13 @@ class CaseDetailsCubit extends Cubit<CaseDetailsState> {
     this.caseId, {
     HouseholdCase? initial,
     this.withSummary = false,
+    this._completionPush,
   }) : super(CaseDetailsState(householdCase: initial));
 
   final CaseDetailsRepository _repository;
+
+  /// Pushes "aid delivered" to the case's donors after it is completed.
+  final CaseCompletionPush? _completionPush;
   final String caseId;
   final bool withSummary;
 
@@ -47,6 +54,15 @@ class CaseDetailsCubit extends Cubit<CaseDetailsState> {
     emit(state.copyWith(isSaving: true));
     try {
       final saved = await _repository.changeStatus(item, next, reason: reason);
+      if (next == CaseStatus.completed) {
+        // In the background: the status change is done either way.
+        unawaited(
+          _completionPush?.notifyDonors(
+            saved,
+            caseTitle: state.summary.publicCase?.title ?? '',
+          ),
+        );
+      }
       if (isClosed) return;
       emit(
         state

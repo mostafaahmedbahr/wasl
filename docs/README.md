@@ -42,6 +42,7 @@
 | [05-user-flows.md](05-user-flows.md) | مسارات المستخدم الرئيسية والبديلة |
 | [06-phasing.md](06-phasing.md) | تقسيم العمل إلى حِتَم ومعايير الخروج |
 | [07-open-questions.md](07-open-questions.md) | القرارات المحسومة والمتبقية |
+| [push-notifications.md](push-notifications.md) | إشعارات Push «تم توصيل المساعدة» وإعداد مفتاح FCM |
 
 ## القرارات المثبّتة في v1.0
 

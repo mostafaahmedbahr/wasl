@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
@@ -22,6 +23,9 @@ import 'package:wasl/core/location/data/repos_impl/device_location_repository.da
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
+import 'package:wasl/core/notifications/data/services/case_completion_push.dart';
+import 'package:wasl/core/notifications/data/services/push_sender.dart';
+import 'package:wasl/core/notifications/data/services/push_tokens.dart';
 import 'package:wasl/core/services/link_opener.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
@@ -157,6 +161,22 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<CasesRepository>(
     () => FirebaseCasesRepository(sl<OrgCasesRepository>()),
   );
+  sl.registerLazySingleton<PushSender>(FcmPushSender.new);
+  sl.registerLazySingleton<PushTokenRegistry>(
+    () => FirebasePushTokenRegistry(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      FirebaseMessaging.instance,
+    ),
+  );
+  sl.registerLazySingleton<CaseCompletionPush>(
+    () => FirebaseCaseCompletionPush(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+      sl<PushSender>(),
+    ),
+  );
   sl.registerLazySingleton<ActivityRepository>(
     () => FirebaseActivityRepository(
       sl<FirebaseAuth>(),
@@ -252,6 +272,12 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<ActivityRepository>(
     () => const UnavailableActivityRepository(),
+  );
+  sl.registerLazySingleton<PushTokenRegistry>(
+    () => const NoopPushTokenRegistry(),
+  );
+  sl.registerLazySingleton<CaseCompletionPush>(
+    () => const NoopCaseCompletionPush(),
   );
   sl.registerLazySingleton<DonationsRepository>(
     () => const UnavailableDonationsRepository(),

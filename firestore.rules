@@ -533,6 +533,22 @@ service cloud.firestore {
         && next.updatedAt == request.time;
     }
 
+    // FCM tokens of a donor's phones, so the charity's app can push "aid
+    // delivered" to a case's donors (no Cloud Functions). A token only lets
+    // someone holding the FCM key send to that phone. The donor writes their
+    // own; charities read them (the app picks the case's confirmed donors).
+    match /pushTokens/{uid} {
+      allow read: if isCharityAccount() || hasOrgRole();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'lang', 'updatedAt'])
+        && request.resource.data.tokens is list
+        && request.resource.data.tokens.size() <= 5
+        && request.resource.data.lang in ['ar', 'en']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

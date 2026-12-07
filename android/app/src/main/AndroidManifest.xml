@@ -9,6 +9,11 @@
         android:label="wasl"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- FCM pushes received while the app is closed use the same channel
+             as the app's own alerts (AppConfig.notificationChannelId). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="wasl_activity" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

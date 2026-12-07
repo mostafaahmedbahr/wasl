@@ -4,9 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/lang/notifications_strings.dart';
+import 'package:wasl/core/notifications/data/models/app_notification.dart';
 import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
 import 'package:wasl/core/notifications/data/services/notification_store.dart';
+import 'package:wasl/core/notifications/data/services/push_tokens.dart';
 import 'package:wasl/core/notifications/data/services/system_notifier.dart';
 import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:wasl/core/notifications/presentation/states/notifications_state.dart';
@@ -57,6 +60,12 @@ class BottomNavView extends StatelessWidget {
           create: (_) {
             final notifier = sl<SystemNotifier>();
             if (!user.isAppAdmin) notifier.requestPermission();
+            // Donors: lets the charity push "aid delivered" while the app
+            // is closed. The language picks the push's text.
+            sl<PushTokenRegistry>().register(
+              user,
+              context.read<LangCubit>().state.locale.languageCode,
+            );
             return NotificationsCubit(
               sl<ActivityRepository>(),
               sl<NotificationStore>(),
@@ -103,10 +112,20 @@ class BottomNavView extends StatelessWidget {
     for (final notification in state.fresh) {
       notifier.show(
         id: notification.systemId,
+        tag: notification.kind == AppNotificationKind.caseCompleted
+            ? notification.key
+            : null,
         title: strings.notificationTitle(notification),
         body: strings.notificationBody(notification),
       );
     }
+  }
+
+  /// Drops this phone's push token first (while still signed in), so the
+  /// next account here does not get this donor's alerts.
+  Future<void> _signOut() async {
+    await sl<PushTokenRegistry>().unregister();
+    onSignOut?.call();
   }
 
   void _select(
@@ -147,7 +166,7 @@ class BottomNavView extends StatelessWidget {
       BottomNavItem.more => MoreView(
         user: user,
         onNavigate: navigate,
-        onSignOut: onSignOut,
+        onSignOut: onSignOut == null ? null : _signOut,
         onUserUpdated: onUserUpdated,
         isSigningOut: isSigningOut,
         signOutErrorCode: signOutErrorCode,

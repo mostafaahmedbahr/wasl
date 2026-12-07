@@ -39,10 +39,12 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   flutter_bloc: ^9.1.1
-  # Pinned together: all three plugins must use firebase-ios-sdk 12.19.3 on iOS.
+  # Pinned together: all Firebase plugins must use firebase-ios-sdk 12.19.3
+  # on iOS (each reads the SDK version from firebase_core).
   firebase_core: 4.15.2
   firebase_auth: 6.7.1
   cloud_firestore: 6.10.2
+  firebase_messaging: 16.7.1
 
   # Local persistence for one-time onboarding.
   shared_preferences: ^2.5.6
@@ -59,6 +61,9 @@ dependencies:
   excel: ^4.0.6
   share_plus: ^13.3.1
   path_provider: ^2.1.6
+  # Signs the FCM send request with the send-only service account (see
+  # docs/push-notifications.md).
+  googleapis_auth: ^2.4.0
 
 dev_dependencies:
   flutter_test:

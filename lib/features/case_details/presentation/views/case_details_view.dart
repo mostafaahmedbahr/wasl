@@ -8,6 +8,7 @@ import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
 import 'package:wasl/core/lang/case_manage_strings.dart';
+import 'package:wasl/core/notifications/data/services/case_completion_push.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
@@ -70,6 +71,7 @@ class CaseDetailsView extends StatelessWidget {
         caseId,
         initial: initial,
         withSummary: canManage,
+        completionPush: canManage ? sl<CaseCompletionPush>() : null,
       )..load(),
       child: _CaseDetailsScreen(canManage: canManage),
     );
@@ -156,8 +158,7 @@ class _CaseDetailsScreen extends StatelessWidget {
                               onChangeStatus: () =>
                                   _changeStatus(context, item),
                               onPublish: () => _publish(context, item),
-                              onMarkDelivered: () =>
-                                  _markDelivered(context),
+                              onMarkDelivered: () => _markDelivered(context),
                             ),
                             SizedBox(height: 14.r),
                           ],

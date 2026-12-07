@@ -12,6 +12,9 @@ import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
+import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/notifications/data/services/case_completion_push.dart';
+import 'package:wasl/core/notifications/data/services/push_tokens.dart';
 import 'package:wasl/core/services/link_opener.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
@@ -136,6 +139,8 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
     ..registerSingleton<LinkOpener>(FakeLinkOpener())
+    ..registerSingleton<PushTokenRegistry>(const NoopPushTokenRegistry())
+    ..registerSingleton<CaseCompletionPush>(FakeCaseCompletionPush())
     ..registerSingleton<OnboardingStore>(MemoryOnboardingStore())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
     ..registerSingleton<OrgCasesRepository>(
@@ -170,6 +175,16 @@ void registerAuthFakes(FakeAuthRepository fake) {
 }
 
 /// Records dialled numbers; [opens] decides what [dial] reports.
+class FakeCaseCompletionPush implements CaseCompletionPush {
+  final List<String> notified = [];
+
+  @override
+  Future<int> notifyDonors(HouseholdCase item, {String caseTitle = ''}) async {
+    notified.add(item.id);
+    return 1;
+  }
+}
+
 class FakeLinkOpener implements LinkOpener {
   FakeLinkOpener({this.opens = true});
 

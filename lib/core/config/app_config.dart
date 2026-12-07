@@ -35,6 +35,18 @@ abstract final class AppConfig {
     defaultValue: '',
   );
 
+  /// FCM service account JSON, base64-encoded, for the "aid delivered"
+  /// push. It must be a **send-only** account (role "Firebase Cloud
+  /// Messaging API Admin" and nothing else): it ships inside the app. Pass
+  /// it with `--dart-define=WASL_FCM_SERVICE_ACCOUNT=...`; empty = no push.
+  static const String fcmServiceAccount = String.fromEnvironment(
+    'WASL_FCM_SERVICE_ACCOUNT',
+    defaultValue: '',
+  );
+
+  /// Android channel for every alert (local and FCM).
+  static const String notificationChannelId = 'wasl_activity';
+
   static bool get cloudinaryConfigured =>
       cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
 }

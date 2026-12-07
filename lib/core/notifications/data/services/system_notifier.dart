@@ -1,27 +1,32 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'package:wasl/core/config/app_config.dart';
+
 /// Shows an alert in the phone's notification shade.
 ///
-/// There is no push server (no Cloud Functions), so alerts are raised by the
-/// app itself from its live Firestore listeners: they arrive while the app
-/// is open or still alive in the background, not after the system has
-/// closed it.
+/// Most alerts are raised by the app itself from its live Firestore
+/// listeners: they arrive while the app is open or still alive in the
+/// background. "Aid delivered" also comes as an FCM push sent by the
+/// charity's app (see `CaseCompletionPush`), which reaches a closed app.
 abstract interface class SystemNotifier {
   /// Asks for the notification permission once (Android 13+, iOS).
   Future<void> requestPermission();
 
+  /// With a [tag] (Android), the alert replaces an FCM push carrying the
+  /// same tag instead of showing a second copy.
   Future<void> show({
     required int id,
     required String title,
     required String body,
+    String? tag,
   });
 }
 
 class LocalSystemNotifier implements SystemNotifier {
   LocalSystemNotifier();
 
-  static const String _channelId = 'wasl_activity';
+  static const String _channelId = AppConfig.notificationChannelId;
   static const String _channelName = 'WASL';
 
   final FlutterLocalNotificationsPlugin _plugin =
@@ -45,6 +50,19 @@ class LocalSystemNotifier implements SystemNotifier {
           ),
         ),
       );
+      // Created up front: FCM pushes arriving while the app is closed use
+      // this channel too (see AndroidManifest default channel).
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.createNotificationChannel(
+            const AndroidNotificationChannel(
+              _channelId,
+              _channelName,
+              importance: Importance.high,
+            ),
+          );
       return true;
     } catch (error) {
       if (kDebugMode) debugPrint('notifications.init: $error');
@@ -76,21 +94,24 @@ class LocalSystemNotifier implements SystemNotifier {
     required int id,
     required String title,
     required String body,
+    String? tag,
   }) async {
     if (!_supported || !await _init()) return;
     try {
       await _plugin.show(
-        id,
+        // FCM shows its notifications with id 0 and the tag.
+        tag == null ? id : 0,
         title,
         body,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             _channelId,
             _channelName,
             importance: Importance.high,
             priority: Priority.high,
+            tag: tag,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
     } catch (error) {
@@ -113,5 +134,6 @@ class NoopSystemNotifier implements SystemNotifier {
     required int id,
     required String title,
     required String body,
+    String? tag,
   }) async {}
 }

@@ -1,5 +1,6 @@
 {
   "WASL_CLOUDINARY_CLOUD_NAME": "<cloudinary cloud name>",
   "WASL_CLOUDINARY_UPLOAD_PRESET": "<unsigned upload preset name>",
-  "WASL_ID_PEPPER": "<national id pepper>"
+  "WASL_ID_PEPPER": "<national id pepper>",
+  "WASL_FCM_SERVICE_ACCOUNT": "<base64 of the send-only FCM service account JSON>"
 }

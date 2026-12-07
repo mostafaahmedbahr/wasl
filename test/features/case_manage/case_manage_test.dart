@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/notifications/data/services/case_completion_push.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/cases/data/models/aid_record.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
@@ -214,6 +216,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.lastStatus, CaseStatus.completed);
+      // …and pushes "aid delivered" to that case's donors.
+      expect((sl<CaseCompletionPush>() as FakeCaseCompletionPush).notified, [
+        'h1',
+      ]);
     });
 
     testWidgets('the app admin only reads the case', (tester) async {
