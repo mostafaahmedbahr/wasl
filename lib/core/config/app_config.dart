@@ -7,6 +7,10 @@ abstract final class AppConfig {
   static const String taglineEn = 'Together we reach good';
   static const String version = '1.0.0';
 
+  /// Hosted privacy policy; the same link is listed on Google Play.
+  static const String privacyPolicyUrl =
+      'https://www.freeprivacypolicy.com/live/51082f56-a3a6-4024-ac07-346a9c1749c3';
+
   /// Total time the brand intro stays on screen before the next screen loads.
   static const Duration splashDuration = Duration(milliseconds: 2400);
 

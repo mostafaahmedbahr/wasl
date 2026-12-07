@@ -12,6 +12,7 @@ import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
+import 'package:wasl/core/services/link_opener.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
@@ -134,13 +135,18 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<LocationRepository>(FakeLocationRepository())
     ..registerSingleton<AdminRepository>(const UnavailableAdminRepository())
     ..registerSingleton<PhoneDialer>(FakePhoneDialer())
+    ..registerSingleton<LinkOpener>(FakeLinkOpener())
     ..registerSingleton<OnboardingStore>(MemoryOnboardingStore())
     ..registerSingleton<CasesRepository>(const UnavailableCasesRepository())
-    ..registerSingleton<OrgCasesRepository>(const UnavailableOrgCasesRepository())
+    ..registerSingleton<OrgCasesRepository>(
+      const UnavailableOrgCasesRepository(),
+    )
     ..registerSingleton<OrgCasesStore>(
       OrgCasesStore(const UnavailableOrgCasesRepository()),
     )
-    ..registerSingleton<ActivityRepository>(const UnavailableActivityRepository())
+    ..registerSingleton<ActivityRepository>(
+      const UnavailableActivityRepository(),
+    )
     ..registerSingleton<NotificationStore>(MemoryNotificationStore())
     ..registerSingleton<SystemNotifier>(const NoopSystemNotifier())
     ..registerSingleton<DonationsRepository>(
@@ -164,6 +170,19 @@ void registerAuthFakes(FakeAuthRepository fake) {
 }
 
 /// Records dialled numbers; [opens] decides what [dial] reports.
+class FakeLinkOpener implements LinkOpener {
+  FakeLinkOpener({this.opens = true});
+
+  bool opens;
+  final List<Uri> opened = [];
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened.add(url);
+    return opens;
+  }
+}
+
 class FakePhoneDialer implements PhoneDialer {
   FakePhoneDialer({this.opens = true});
 

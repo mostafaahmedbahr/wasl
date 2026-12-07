@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/config/app_config.dart';
+import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
+import 'package:wasl/core/services/link_opener.dart';
 import 'package:wasl/features/more/presentation/views/more_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -78,5 +81,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(cubit.state.locale.languageCode, 'en');
+  });
+
+  testWidgets('opens the hosted privacy policy', (tester) async {
+    await pumpAuthApp(tester, Scaffold(body: MoreView(user: _user())));
+
+    final privacy = find.text('سياسة الخصوصية');
+    await tester.scrollUntilVisible(privacy, 300);
+    await tester.tap(privacy);
+    await tester.pumpAndSettle();
+
+    final opener = sl<LinkOpener>() as FakeLinkOpener;
+    expect(opener.opened, [Uri.parse(AppConfig.privacyPolicyUrl)]);
   });
 }

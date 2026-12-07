@@ -71,8 +71,7 @@ class _MoreLanguageSheet extends StatelessWidget {
                 badge: option.badge,
                 name: option.name,
                 hint: option.hint,
-                selected:
-                    option.locale.languageCode == current.languageCode,
+                selected: option.locale.languageCode == current.languageCode,
                 onTap: () => Navigator.of(context).pop(
                   option.locale.languageCode == current.languageCode
                       ? null

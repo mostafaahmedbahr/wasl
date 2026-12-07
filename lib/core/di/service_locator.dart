@@ -22,6 +22,7 @@ import 'package:wasl/core/location/data/repos_impl/device_location_repository.da
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
 import 'package:wasl/core/services/onboarding_store.dart';
+import 'package:wasl/core/services/link_opener.dart';
 import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
 import 'package:wasl/features/reports/data/repos_impl/excel_report_export_repository.dart';
@@ -89,6 +90,7 @@ Future<void> setupServiceLocator({required bool firebaseReady}) async {
     () => const SharedPreferencesOnboardingStore(),
   );
   sl.registerLazySingleton<PhoneDialer>(() => const UrlLauncherPhoneDialer());
+  sl.registerLazySingleton<LinkOpener>(() => const UrlLauncherLinkOpener());
   sl.registerLazySingleton<CaseChangeNotifier>(CaseChangeNotifier.new);
   sl.registerLazySingleton<NotificationStore>(
     () => const SharedPreferencesNotificationStore(),

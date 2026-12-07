@@ -64,20 +64,13 @@ extension MoreStringsX on AppStrings {
             'around one trusted household registry, so help reaches the '
             'people who need it with dignity and transparency.\n\n'
             'Together we reach good.';
-  String get morePrivacy => isArabic ? 'الخصوصية والشروط' : 'Privacy & terms';
+  String get morePrivacy => isArabic ? 'سياسة الخصوصية' : 'Privacy policy';
   String get morePrivacyHint => isArabic
-      ? 'كيف نحمي بياناتك وبيانات الأسر'
-      : 'How we protect your data and family privacy';
-  String get morePrivacyBody => isArabic
-      ? 'نحترم خصوصية الأسر وبياناتك. لا نعرض أرقاماً قومية كاملة، '
-            'ولا تُشارك بياناتك إلا بالقدر اللازم لتقديم الخدمة.\n\n'
-            'باستخدامك وصل فإنك توافق على استخدام بياناتك لتحسين '
-            'تجربة التبرع وحماية سجل الأسر.'
-      : 'We respect family and personal privacy. Full national IDs are '
-            'never displayed, and your data is shared only as far as '
-            'needed to provide the service.\n\n'
-            'By using WASL you agree to the use of your data to improve '
-            'the giving experience and protect the household registry.';
+      ? 'كيف نجمع بياناتك ونحميها'
+      : 'How we collect and protect your data';
+  String get morePrivacyOpenFailed => isArabic
+      ? 'تعذّر فتح سياسة الخصوصية. حاول مرة أخرى.'
+      : 'Could not open the privacy policy. Please try again.';
 
   // Sign out.
   String get moreSignOut => isArabic ? 'تسجيل الخروج' : 'Sign out';
