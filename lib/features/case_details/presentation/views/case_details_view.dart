@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -155,6 +156,8 @@ class _CaseDetailsScreen extends StatelessWidget {
                               onChangeStatus: () =>
                                   _changeStatus(context, item),
                               onPublish: () => _publish(context, item),
+                              onMarkDelivered: () =>
+                                  _markDelivered(context),
                             ),
                             SizedBox(height: 14.r),
                           ],
@@ -216,6 +219,13 @@ Future<void> _edit(BuildContext context, HouseholdCase item) async {
 Future<void> _changeStatus(BuildContext context, HouseholdCase item) async {
   final cubit = context.read<CaseDetailsCubit>();
   final choice = await askCaseStatus(context, item.status);
+  if (choice == null) return;
+  await cubit.changeStatus(choice.status, reason: choice.reason);
+}
+
+Future<void> _markDelivered(BuildContext context) async {
+  final cubit = context.read<CaseDetailsCubit>();
+  final choice = await confirmCaseStatus(context, CaseStatus.completed);
   if (choice == null) return;
   await cubit.changeStatus(choice.status, reason: choice.reason);
 }

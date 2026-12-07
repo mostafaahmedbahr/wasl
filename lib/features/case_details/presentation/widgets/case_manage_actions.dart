@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/case_manage_strings.dart';
@@ -19,6 +20,7 @@ class CaseManageActions extends StatelessWidget {
     required this.onEdit,
     required this.onChangeStatus,
     required this.onPublish,
+    this.onMarkDelivered,
     super.key,
   });
 
@@ -28,6 +30,10 @@ class CaseManageActions extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onChangeStatus;
   final VoidCallback onPublish;
+
+  /// Moves the case to `completed` (aid delivered); shown on the funded
+  /// banner while that step is allowed.
+  final VoidCallback? onMarkDelivered;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +52,11 @@ class CaseManageActions extends StatelessWidget {
           _Banner(
             key: const ValueKey('case-funded-banner'),
             text: strings.caseFundedBanner(collected, required),
+            action: status.canTransitionTo(CaseStatus.completed)
+                ? onMarkDelivered
+                : null,
+            actionLabel: strings.caseMarkDeliveredAction,
+            isSaving: isSaving,
           )
         else if (showFunding)
           Padding(
@@ -108,9 +119,18 @@ class CaseManageActions extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.text, super.key});
+  const _Banner({
+    required this.text,
+    required this.actionLabel,
+    required this.isSaving,
+    this.action,
+    super.key,
+  });
 
   final String text;
+  final String actionLabel;
+  final bool isSaving;
+  final VoidCallback? action;
 
   @override
   Widget build(BuildContext context) {
@@ -122,22 +142,40 @@ class _Banner extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.celebration_rounded, color: AppColors.primary, size: 20.r),
-          SizedBox(width: 8.r),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 12.5.sp,
-                height: 1.5,
-                fontWeight: FontWeight.w600,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.celebration_rounded,
+                color: AppColors.primary,
+                size: 20.r,
               ),
-            ),
+              SizedBox(width: 8.r),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 12.5.sp,
+                    height: 1.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (action != null) ...[
+            SizedBox(height: 10.r),
+            FilledButton.icon(
+              key: const ValueKey('case-mark-delivered'),
+              onPressed: isSaving ? null : action,
+              icon: const Icon(Icons.task_alt_rounded),
+              label: Text(actionLabel),
+            ),
+          ],
         ],
       ),
     );

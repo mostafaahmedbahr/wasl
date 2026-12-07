@@ -9,6 +9,7 @@ class NotificationsState {
     this.pendingDonations = 0,
     this.fresh = const <AppNotification>[],
     this.freshSerial = 0,
+    this.completedCaseIds = const <String>{},
   });
 
   /// Newest first.
@@ -23,6 +24,10 @@ class NotificationsState {
   /// Grows with every batch of [fresh] notifications.
   final int freshSerial;
 
+  /// Donor: cases they gave to whose aid was delivered (closed as
+  /// completed).
+  final Set<String> completedCaseIds;
+
   int get unreadCount => items.where((item) => !item.read).length;
 
   NotificationsState copyWith({
@@ -30,10 +35,12 @@ class NotificationsState {
     int? pendingDonations,
     List<AppNotification>? fresh,
     int? freshSerial,
+    Set<String>? completedCaseIds,
   }) => NotificationsState(
     items: items ?? this.items,
     pendingDonations: pendingDonations ?? this.pendingDonations,
     fresh: fresh ?? this.fresh,
     freshSerial: freshSerial ?? this.freshSerial,
+    completedCaseIds: completedCaseIds ?? this.completedCaseIds,
   );
 }

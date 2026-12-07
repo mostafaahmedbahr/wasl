@@ -189,6 +189,8 @@ class _SupportedCase extends StatelessWidget {
     final item = this.item;
     final tag = item == null
         ? null
+        : item.publicCase.isCompleted
+        ? (strings.donorHomeCaseDelivered, AppColors.primary)
         : item.publicCase.isClosed
         ? (strings.donorHomeCaseClosed, AppColors.muted)
         : item.isFunded

@@ -12,5 +12,9 @@ class UnavailableActivityRepository implements ActivityRepository {
   Stream<List<Donation>> myDonations() => const Stream.empty();
 
   @override
+  Stream<Set<String>> completedCases(List<String> caseIds) =>
+      const Stream.empty();
+
+  @override
   Stream<String?> charityStatus() => const Stream.empty();
 }

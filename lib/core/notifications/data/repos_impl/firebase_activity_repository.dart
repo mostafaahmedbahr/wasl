@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:wasl/core/cases/data/models/public_case.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
+import 'package:wasl/core/utils/combine_latest.dart';
 
 /// Snapshot listeners on `donations` and the user's own profile. The
 /// queries match the read rules and use the existing composite indexes
@@ -18,6 +20,9 @@ class FirebaseActivityRepository implements ActivityRepository {
   /// Enough for the badge ("99+") without reading an unbounded list.
   static const int pendingLimit = 100;
   static const int myDonationsLimit = 30;
+
+  /// Firestore's limit for `whereIn`.
+  static const int _whereInLimit = 30;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -49,6 +54,29 @@ class FirebaseActivityRepository implements ActivityRepository {
         .limit(myDonationsLimit)
         .snapshots()
         .map(_donations);
+  }
+
+  @override
+  Stream<Set<String>> completedCases(List<String> caseIds) {
+    final ids = caseIds.toSet().toList(growable: false);
+    if (ids.isEmpty) return Stream.value(const <String>{});
+    // publicCases is public, so a donor may read any case by id.
+    return combineLatestList([
+      for (var i = 0; i < ids.length; i += _whereInLimit)
+        _firestore
+            .collection('publicCases')
+            .where(
+              FieldPath.documentId,
+              whereIn: ids.sublist(i, (i + _whereInLimit).clamp(0, ids.length)),
+            )
+            .snapshots(),
+    ]).map(
+      (snapshots) => {
+        for (final snapshot in snapshots)
+          for (final doc in snapshot.docs)
+            if (PublicCase.fromMap(doc.id, doc.data()).isCompleted) doc.id,
+      },
+    );
   }
 
   @override

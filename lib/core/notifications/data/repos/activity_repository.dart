@@ -11,6 +11,10 @@ abstract interface class ActivityRepository {
   /// "confirmed / rejected" alerts.
   Stream<List<Donation>> myDonations();
 
+  /// Which of [caseIds] were closed as completed (aid delivered, HH-9).
+  /// Drives the donor's "aid delivered" alert for cases they gave to.
+  Stream<Set<String>> completedCases(List<String> caseIds);
+
   /// The charity account's review status (`pending` / `approved` /
   /// `rejected`).
   Stream<String?> charityStatus();

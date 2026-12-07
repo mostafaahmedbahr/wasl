@@ -100,7 +100,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 `category` (من `NeedType`), `governorate`, `area` (منسوخة من عنوان الحالة، بلا تفاصيل),
 `requiredAmount` (> 0، يُقترح من مجموع `needs[].estimatedCost`),
 `payment` = `{ bankName, bankAccountNumber, note }` (من ملف الجمعية + تعليمات اختيارية مثل رقم إنستاباي/محفظة),
-`status` (`published|paused|closed`؛ (v1.6) `closed` نهائي ويحدث فقط مع إغلاق الحالة), `publishedByUid`, `publishedAt`, `updatedAt`.
+`status` (`published|paused|closed`؛ (v1.6) `closed` نهائي ويحدث فقط مع إغلاق الحالة), `closedReason?` (يُكتب مع `closed` فقط = `completed|rejected|archived`؛ `completed` = تم توصيل المساعدة), `publishedByUid`, `publishedAt`, `updatedAt`.
 > المتحصّل يُقرأ من `caseFunding/{caseId}`، والمتبقي = `max(0, requiredAmount − collectedAmount)` للعرض.
 > لا ينشر إلا جمعية **معتمدة** (`organizationProfile.status == approved`) لحالة تملكها.
 

@@ -14,6 +14,10 @@ enum AppNotificationKind implements BackendEnum {
   /// Donor: the charity rejected the donation (with a reason).
   donationRejected('donation_rejected'),
 
+  /// Donor: a case they gave to was closed as completed (aid delivered).
+  /// Only donors with a confirmed donation to that case get it.
+  caseCompleted('case_completed'),
+
   /// Charity: the app admin approved the charity.
   charityApproved('charity_approved'),
 

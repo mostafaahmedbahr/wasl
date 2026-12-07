@@ -122,6 +122,8 @@ class FirebaseCaseDetailsRepository implements CaseDetailsRepository {
             publicStatus != PublicCaseStatus.closed.backendValue) {
           transaction.update(publicRef, <String, dynamic>{
             'status': PublicCaseStatus.closed.backendValue,
+            // Lets donors tell "aid delivered" from rejected / archived.
+            'closedReason': next.backendValue,
             'updatedAt': FieldValue.serverTimestamp(),
           });
         }

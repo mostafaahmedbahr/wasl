@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
@@ -26,11 +27,20 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   static const String _pendingFeed = 'pending';
   static const String _donorFeed = 'donor';
   static const String _statusFeed = 'status';
+  static const String _caseFeed = 'case';
 
   final ActivityRepository _repository;
   final NotificationStore _store;
   final DateTime Function() _clock;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+
+  /// Donor: the watch on the cases they have a confirmed donation for,
+  /// replaced whenever that set of cases changes.
+  StreamSubscription<Set<String>>? _casesSubscription;
+  List<String> _watchedCases = const [];
+
+  /// Donor: the newest confirmed donation per case, for the alert's title.
+  Map<String, Donation> _confirmedByCase = const {};
 
   String? _uid;
   Set<String> _known = {};
@@ -102,6 +112,44 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       );
     }
     _publish(_donorFeed, fresh);
+    _watchConfirmedCases(donations);
+  }
+
+  /// Follows only the cases this donor has a confirmed donation for, so the
+  /// "aid delivered" alert reaches that case's donors and no one else.
+  void _watchConfirmedCases(List<Donation> donations) {
+    final byCase = <String, Donation>{
+      // Oldest first, so the newest donation per case wins.
+      for (final donation in donations.reversed)
+        if (donation.status == DonationStatus.confirmed &&
+            donation.caseId.isNotEmpty)
+          donation.caseId: donation,
+    };
+    _confirmedByCase = byCase;
+    final ids = byCase.keys.toList()..sort();
+    if (listEquals(ids, _watchedCases)) return;
+    _watchedCases = ids;
+    unawaited(_casesSubscription?.cancel());
+    _casesSubscription = ids.isEmpty
+        ? null
+        : _repository
+              .completedCases(ids)
+              .listen(_onCompletedCases, onError: (_) {});
+  }
+
+  void _onCompletedCases(Set<String> caseIds) {
+    final fresh = <AppNotification>[
+      for (final caseId in caseIds)
+        if (_isNew('case:$caseId:completed'))
+          AppNotification(
+            key: 'case:$caseId:completed',
+            kind: AppNotificationKind.caseCompleted,
+            createdAt: _clock(),
+            caseCode: _confirmedByCase[caseId]?.caseCode,
+            caseTitle: _confirmedByCase[caseId]?.caseLabel,
+          ),
+    ];
+    _publish(_caseFeed, fresh, completedCaseIds: caseIds);
   }
 
   void _onCharityStatus(String? status) {
@@ -125,14 +173,20 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     String feed,
     List<AppNotification> fresh, {
     int? pendingDonations,
+    Set<String>? completedCaseIds,
   }) {
     if (isClosed) return;
     // The first snapshot of a feed on this device is history, not news.
     final firstLook = _seeded.add(feed);
     final announced = firstLook ? const <AppNotification>[] : fresh;
     final changed = firstLook || announced.isNotEmpty;
+    final sameCounts =
+        (pendingDonations == null ||
+            pendingDonations == state.pendingDonations) &&
+        (completedCaseIds == null ||
+            setEquals(completedCaseIds, state.completedCaseIds));
 
-    if (announced.isEmpty && pendingDonations == state.pendingDonations) {
+    if (announced.isEmpty && sameCounts) {
       if (changed) unawaited(_persist(state.items));
       return;
     }
@@ -142,6 +196,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       state.copyWith(
         items: items,
         pendingDonations: pendingDonations,
+        completedCaseIds: completedCaseIds,
         fresh: announced,
         freshSerial: announced.isEmpty
             ? state.freshSerial
@@ -181,6 +236,10 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       await subscription.cancel();
     }
     _subscriptions.clear();
+    await _casesSubscription?.cancel();
+    _casesSubscription = null;
+    _watchedCases = const [];
+    _confirmedByCase = const {};
   }
 
   @override

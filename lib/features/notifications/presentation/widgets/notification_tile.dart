@@ -31,6 +31,10 @@ class NotificationTile extends StatelessWidget {
       Icons.cancel_outlined,
       AppColors.error,
     ),
+    AppNotificationKind.caseCompleted => (
+      Icons.task_alt_rounded,
+      AppColors.primary,
+    ),
     AppNotificationKind.charityApproved => (
       Icons.workspace_premium_rounded,
       AppColors.accent,

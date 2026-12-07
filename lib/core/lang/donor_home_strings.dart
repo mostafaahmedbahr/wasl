@@ -34,6 +34,8 @@ extension DonorHomeStringsX on AppStrings {
       ? 'اختار حالة، حوّل المبلغ، وارفع الإيصال. هتتابع أثر تبرعك من هنا.'
       : 'Pick a case, send the money and upload the receipt. You will follow its impact here.';
   String get donorHomeCaseFunded => isArabic ? 'المبلغ اكتمل' : 'Fully funded';
+  String get donorHomeCaseDelivered =>
+      isArabic ? 'تم توصيل المساعدة' : 'Aid delivered';
   String get donorHomeCaseClosed => isArabic ? 'الحالة اتقفلت' : 'Case closed';
   String get donorHomeCasePaused =>
       isArabic ? 'التبرعات متوقفة مؤقتاً' : 'Donations paused';

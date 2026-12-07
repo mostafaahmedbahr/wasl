@@ -350,7 +350,8 @@ service cloud.firestore {
     function isValidPublicCase(data) {
       return data.keys().hasOnly(['ownerOrgId', 'orgName', 'orgLogoUrl', 'title',
           'story', 'category', 'governorate', 'area', 'requiredAmount',
-          'payment', 'status', 'publishedByUid', 'publishedAt', 'updatedAt'])
+          'payment', 'status', 'closedReason', 'publishedByUid', 'publishedAt',
+          'updatedAt'])
         && data.title is string
         && data.title.size() >= 5 && data.title.size() <= 80
         && data.story is string
@@ -372,6 +373,7 @@ service cloud.firestore {
         && noRawNationalId()
         && isValidPublicCase(request.resource.data)
         && request.resource.data.status == 'published'
+        && !('closedReason' in request.resource.data)
         && request.resource.data.publishedByUid == request.auth.uid
         && request.resource.data.publishedAt == request.time
         && get(householdDoc(caseId)).data.ownerOrgId
@@ -390,8 +392,13 @@ service cloud.firestore {
           || (request.resource.data.status == 'closed'
             && canCreateCaseFor(resource.data.ownerOrgId)
             && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['status', 'updatedAt'])
-            && getAfter(householdDoc(caseId)).data.status in closedStatuses()));
+              .hasOnly(['status', 'closedReason', 'updatedAt'])
+            && getAfter(householdDoc(caseId)).data.status in closedStatuses()
+            // closedReason, when written, is the case's final status, so
+            // donors can trust "aid delivered" (completed).
+            && (!('closedReason' in request.resource.data)
+              || request.resource.data.closedReason
+                == getAfter(householdDoc(caseId)).data.status)));
       allow delete: if false;
     }
 

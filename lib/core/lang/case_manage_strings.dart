@@ -8,9 +8,11 @@ extension CaseManageStringsX on AppStrings {
   // ---- Actions on the details screen ----
   String get caseEditAction => isArabic ? 'تعديل البيانات' : 'Edit details';
   String get caseStatusAction => isArabic ? 'تغيير الحالة' : 'Change status';
+  String get caseMarkDeliveredAction =>
+      isArabic ? 'تم توصيل المساعدة' : 'Aid delivered';
   String caseFundedBanner(String collected, String required) => isArabic
-      ? 'المبلغ اكتمل: اتجمع $collected من $required جنيه. سجّل تسليم المساعدة ثم أغلق الحالة.'
-      : 'Fully funded: $collected of $required EGP collected. Record the delivery, then close the case.';
+      ? 'المبلغ اكتمل: اتجمع $collected من $required جنيه. بعد تسليم المساعدة للأسرة اضغط «تم توصيل المساعدة»، وهيوصل إشعار للمتبرعين للحالة دي.'
+      : 'Fully funded: $collected of $required EGP collected. Once the family has the aid, tap "Aid delivered" and this case\'s donors are notified.';
   String caseFundingLine(String collected, String required) => isArabic
       ? 'اتجمع $collected من $required جنيه من التبرعات المعتمدة.'
       : '$collected of $required EGP collected from confirmed donations.';

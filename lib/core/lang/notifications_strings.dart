@@ -33,6 +33,8 @@ extension NotificationsStringsX on AppStrings {
       isArabic ? 'تم اعتماد تبرعك' : 'Your donation was confirmed',
     AppNotificationKind.donationRejected =>
       isArabic ? 'تعذّر اعتماد تبرعك' : 'Your donation was not confirmed',
+    AppNotificationKind.caseCompleted =>
+      isArabic ? 'تم توصيل المساعدة 🎉' : 'The aid was delivered 🎉',
     AppNotificationKind.charityApproved =>
       isArabic ? 'تم اعتماد الجمعية' : 'Your charity is approved',
     AppNotificationKind.charityRejected =>
@@ -59,6 +61,11 @@ extension NotificationsStringsX on AppStrings {
                   '${n.reason == null ? '' : ': ${n.reason}'}'
             : 'Your ${_money(n.amount)} donation$onCase was not confirmed'
                   '${n.reason == null ? '' : ': ${n.reason}'}',
+      AppNotificationKind.caseCompleted =>
+        isArabic
+            ? 'الجمعية سلّمت المساعدة$onCase وقفلت الحالة. تبرعك وصل لأصحابه، شكراً لك!'
+            : 'The charity delivered the aid$onCase and closed the case. '
+                  'Your donation reached the family. Thank you!',
       AppNotificationKind.charityApproved =>
         isArabic
             ? 'تقدر دلوقتي تنشر الحالات للمتبرعين وتستقبل التبرعات.'

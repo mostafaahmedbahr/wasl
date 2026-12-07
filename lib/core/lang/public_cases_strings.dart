@@ -115,6 +115,9 @@ extension PublicCasesStringsX on AppStrings {
   String get publicCaseClosed => isArabic
       ? 'الحالة اتقفلت، شكراً لكل من ساهم.'
       : 'This case is closed. Thank you to everyone who helped.';
+  String get publicCaseCompleted => isArabic
+      ? 'تم توصيل المساعدة للأسرة 🎉 شكراً لكل من ساهم.'
+      : 'The aid reached the family 🎉 Thank you to everyone who helped.';
   String get publishClosed => isArabic
       ? 'الحالة اتقفلت، فنسختها المنشورة اتقفلت كمان ومش بتظهر للمتبرعين.'
       : 'The case is closed, so its public copy is closed and hidden from donors.';
@@ -199,6 +202,9 @@ extension PublicCasesStringsX on AppStrings {
       : 'No donations yet. Pick a case from the “Cases” tab.';
   String get myDonationsPending => isArabic ? 'قيد المراجعة' : 'Under review';
   String get myDonationsConfirmed => isArabic ? 'معتمد' : 'Confirmed';
+  String get myDonationsCaseDelivered => isArabic
+      ? 'تم توصيل المساعدة لأصحاب الحالة. شكراً لمساهمتك!'
+      : 'The aid reached the family. Thank you for helping!';
   String get myDonationsRejected => isArabic ? 'مرفوض' : 'Rejected';
   String get myDonationsCancelled => isArabic ? 'ملغى' : 'Cancelled';
   String myDonationsConfirmedTotal(String amount) =>

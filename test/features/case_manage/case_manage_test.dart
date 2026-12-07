@@ -206,6 +206,14 @@ void main() {
 
       expect(find.byKey(const ValueKey('case-funded-banner')), findsOneWidget);
       expect(find.text('تعديل النشر للمتبرعين'), findsOneWidget);
+
+      // One tap from the banner marks the aid delivered (completed).
+      await tester.tap(find.byKey(const ValueKey('case-mark-delivered')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('case-status-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(repository.lastStatus, CaseStatus.completed);
     });
 
     testWidgets('the app admin only reads the case', (tester) async {

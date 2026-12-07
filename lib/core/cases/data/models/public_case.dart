@@ -70,6 +70,7 @@ class PublicCase {
     required this.status,
     this.orgLogoUrl,
     this.payment = const PublicCasePayment(),
+    this.closedReason,
     this.publishedAt,
   });
 
@@ -90,10 +91,18 @@ class PublicCase {
   final num requiredAmount;
   final PublicCasePayment payment;
   final PublicCaseStatus status;
+
+  /// Why a closed case was closed: the case's final status (`completed`,
+  /// `rejected` or `archived`). `null` while open, and on cases closed
+  /// before this field existed.
+  final CaseStatus? closedReason;
   final DateTime? publishedAt;
 
   bool get isPublished => status == PublicCaseStatus.published;
   bool get isClosed => status == PublicCaseStatus.closed;
+
+  /// Closed because the family received the aid (HH-9).
+  bool get isCompleted => isClosed && closedReason == CaseStatus.completed;
 
   factory PublicCase.fromMap(String id, Map<String, dynamic> map) {
     final amount = map['requiredAmount'];
@@ -117,6 +126,9 @@ class PublicCase {
         map['status'],
         fallback: PublicCaseStatus.paused,
       ),
+      closedReason: map['closedReason'] == null
+          ? null
+          : CaseStatus.fromBackend(map['closedReason']),
       publishedAt: parseFlexibleDate(map['publishedAt']),
     );
   }

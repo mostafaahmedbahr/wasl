@@ -25,6 +25,15 @@ Future<CaseStatusChoice?> askCaseStatus(
     builder: (_) => _StatusList(current: current),
   );
   if (next == null || !context.mounted) return null;
+  return confirmCaseStatus(context, next);
+}
+
+/// Asks to confirm moving the case to [next] (with a reason when it needs
+/// one), skipping the list. Resolves to `null` when the user backs out.
+Future<CaseStatusChoice?> confirmCaseStatus(
+  BuildContext context,
+  CaseStatus next,
+) {
   return showModalBottomSheet<CaseStatusChoice>(
     context: context,
     isScrollControlled: true,

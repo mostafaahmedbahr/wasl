@@ -10,12 +10,20 @@ import 'package:wasl/core/utils/date_formatters.dart';
 import 'package:wasl/core/utils/money_format.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
 
-/// One of the donor's donations: amount, case, date, status and — when the
-/// charity rejected it — the reason.
+/// One of the donor's donations: amount, case, date, status, the reason
+/// when the charity rejected it, and a thank-you once the aid reached the
+/// family.
 class MyDonationCard extends StatelessWidget {
-  const MyDonationCard({required this.donation, super.key});
+  const MyDonationCard({
+    required this.donation,
+    this.caseDelivered = false,
+    super.key,
+  });
 
   final Donation donation;
+
+  /// The case was closed as completed: the aid reached the family.
+  final bool caseDelivered;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +112,38 @@ class MyDonationCard extends StatelessWidget {
               ),
             ],
           ),
+          if (caseDelivered &&
+              donation.status == DonationStatus.confirmed) ...[
+            SizedBox(height: 10.r),
+            Container(
+              key: const ValueKey('donation-case-delivered'),
+              padding: EdgeInsets.all(10.r),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.task_alt_rounded,
+                    color: AppColors.primary,
+                    size: 18.r,
+                  ),
+                  SizedBox(width: 8.r),
+                  Expanded(
+                    child: Text(
+                      strings.myDonationsCaseDelivered,
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 12.5.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (donation.rejectReason != null) ...[
             SizedBox(height: 10.r),
             Container(

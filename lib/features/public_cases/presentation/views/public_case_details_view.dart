@@ -189,7 +189,12 @@ class _Body extends StatelessWidget {
             child: _Payment(payment: publicCase.payment),
           ),
           SizedBox(height: 8.r),
-          if (publicCase.isClosed)
+          if (publicCase.isCompleted)
+            _Notice(
+              text: strings.publicCaseCompleted,
+              color: AppColors.primary,
+            )
+          else if (publicCase.isClosed)
             _Notice(text: strings.publicCaseClosed)
           else if (!publicCase.isPublished)
             _Notice(text: strings.publicCasePaused)
@@ -327,16 +332,17 @@ class _Section extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text});
+  const _Notice({required this.text, this.color = AppColors.warning});
 
   final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Text(
