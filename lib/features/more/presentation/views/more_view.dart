@@ -18,8 +18,7 @@ import 'package:wasl/features/org_profile/presentation/views/org_profile_edit_vi
 import 'package:wasl/features/profile/presentation/views/profile_view.dart';
 
 /// The "More" tab, built from the account type: who is signed in, charity
-/// management and operations (charities) or giving (donors), language,
-/// about and sign out.
+/// management (charities) or giving (donors), language, about and sign out.
 class MoreView extends StatelessWidget {
   const MoreView({
     required this.user,
@@ -82,10 +81,7 @@ class MoreView extends StatelessWidget {
               subtitle: strings.moreSubtitle,
             ),
             SizedBox(height: 16.r),
-            MoreIdentityCard(
-              user: user,
-              onEdit: user.isCharity ? () => _editCharity(context) : null,
-            ),
+            MoreIdentityCard(user: user),
             SizedBox(height: 22.r),
             MoreAccountSections(
               user: user,

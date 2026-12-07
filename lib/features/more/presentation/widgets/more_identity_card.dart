@@ -7,15 +7,11 @@ import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/more_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 
-/// Who is signed in: logo or initials, name, email and status, with an
-/// "edit charity details" shortcut for charities.
+/// Who is signed in: logo or initials, name, email and status.
 class MoreIdentityCard extends StatelessWidget {
-  const MoreIdentityCard({required this.user, this.onEdit, super.key});
+  const MoreIdentityCard({required this.user, super.key});
 
   final AppUser user;
-
-  /// Charities only.
-  final VoidCallback? onEdit;
 
   String get _name {
     final org = user.organizationNameAr?.trim() ?? '';
@@ -100,22 +96,6 @@ class MoreIdentityCard extends StatelessWidget {
               ),
             ],
           ),
-          if (onEdit != null) ...[
-            SizedBox(height: 14.r),
-            OutlinedButton.icon(
-              onPressed: onEdit,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.onSplash,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-                minimumSize: Size.fromHeight(44.r),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-              ),
-              icon: Icon(Icons.edit_outlined, size: 18.r),
-              label: Text(strings.moreEditCharity),
-            ),
-          ],
         ],
       ),
     );

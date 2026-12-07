@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:wasl/core/config/app_config.dart';
 import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/lang/lang_store.dart';
 import 'package:wasl/core/responsive/app_screen_util.dart';
 import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/core/theme/app_theme.dart';
@@ -14,12 +15,23 @@ import 'package:wasl/features/splash/presentation/views/app_launch.dart';
 /// Repositories are resolved through `sl` (see `core/di/service_locator.dart`),
 /// which `main` configures before `runApp`.
 class WaslApp extends StatelessWidget {
-  const WaslApp({super.key});
+  const WaslApp({this.initialLocale, this.langStore, super.key});
+
+  /// The language saved on the device; Arabic when none was chosen.
+  final Locale? initialLocale;
+  final LangStore? langStore;
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider<LangCubit>(create: (_) => LangCubit())],
+      providers: [
+        BlocProvider<LangCubit>(
+          create: (_) => LangCubit(
+            initial: initialLocale ?? const Locale('ar'),
+            store: langStore,
+          ),
+        ),
+      ],
       child: const _WaslAppView(),
     );
   }
@@ -34,6 +46,10 @@ class _WaslAppView extends StatelessWidget {
 
     return AppScreenUtil.init(
       child: MaterialApp(
+        // A new key per language throws the whole tree away, so the app
+        // starts again from the splash and every screen reloads its data
+        // in the new language.
+        key: ValueKey(lang.locale.languageCode),
         title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
         locale: lang.locale,

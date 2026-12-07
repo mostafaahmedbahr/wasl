@@ -119,9 +119,8 @@ class SettingsActionTile extends StatelessWidget {
               trailing!
             else if (onTap != null)
               Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                // Mirrors itself in RTL (matchTextDirection).
+                Icons.chevron_right_rounded,
                 size: 20.r,
                 color: colorScheme.onSurfaceVariant,
               ),

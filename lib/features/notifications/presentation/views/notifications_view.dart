@@ -36,7 +36,15 @@ class NotificationsView extends StatefulWidget {
 }
 
 class _NotificationsViewState extends State<NotificationsView> {
-  late final NotificationsCubit _cubit = context.read<NotificationsCubit>();
+  // Captured in initState: a lazy `late final` would first be read in
+  // dispose(), when looking up the provider is no longer allowed.
+  late final NotificationsCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = context.read<NotificationsCubit>();
+  }
 
   @override
   void dispose() {

@@ -8,8 +8,6 @@ extension MoreStringsX on AppStrings {
       : 'Your account and settings in one place.';
 
   // Identity card.
-  String get moreEditCharity =>
-      isArabic ? 'تعديل بيانات الجمعية' : 'Edit charity details';
   String get moreStatusApproved =>
       isArabic ? 'جمعية معتمدة' : 'Approved charity';
   String get moreStatusPending =>
@@ -23,36 +21,14 @@ extension MoreStringsX on AppStrings {
   String get moreManageSection =>
       isArabic ? 'إدارة الجمعية' : 'Charity management';
   String get moreCharityData =>
-      isArabic ? 'بيانات الجمعية والشعار' : 'Details & logo';
+      isArabic ? 'بيانات الجمعية' : 'Charity details';
   String get moreCharityDataHint => isArabic
-      ? 'الاسم، النبذة، التواصل، العنوان'
-      : 'Name, about, contact, address';
-  String get moreBankData =>
-      isArabic ? 'بيانات التبرع والحساب البنكي' : 'Donation & bank details';
-  String get moreBankDataHint => isArabic
-      ? 'تتحدّث تلقائياً في الحالات المنشورة'
-      : 'Synced to your published cases';
+      ? 'الشعار، التواصل، العنوان والحساب البنكي'
+      : 'Logo, contact, address and bank details';
   String get moreNotifications => isArabic ? 'الإشعارات' : 'Notifications';
   String moreNotificationsHint(int unread) => unread == 0
       ? (isArabic ? 'لا جديد' : 'All caught up')
       : (isArabic ? '$unread إشعار جديد' : '$unread new');
-
-  // Operations.
-  String get moreOperationsSection => isArabic ? 'التشغيل' : 'Operations';
-  String get moreCases => isArabic ? 'الحالات' : 'Cases';
-  String get moreCasesHint => isArabic
-      ? 'تسجيل ومتابعة ملفات الأسر'
-      : 'Register and follow up households';
-  String get moreDonations =>
-      isArabic ? 'مراجعة التبرعات وأرشيفها' : 'Donation review & archive';
-  String moreDonationsHint(int pending) => pending == 0
-      ? (isArabic ? 'لا توجد تبرعات بانتظارك' : 'Nothing waiting')
-      : (isArabic
-            ? '$pending بانتظار المراجعة'
-            : '$pending waiting for review');
-  String get moreReports => isArabic ? 'التقارير والتصدير' : 'Reports & export';
-  String get moreReportsHint =>
-      isArabic ? 'أرقام الجمعية وملف Excel' : 'Figures and an Excel file';
 
   // Donor.
   String get moreMyDonations => isArabic ? 'تبرعاتي' : 'My donations';
@@ -68,7 +44,11 @@ extension MoreStringsX on AppStrings {
   // Preferences.
   String get morePreferencesSection => isArabic ? 'التفضيلات' : 'Preferences';
   String get moreLanguage => isArabic ? 'اللغة' : 'Language';
-  String get moreSwitchLanguage => isArabic ? 'English' : 'العربية';
+  String get moreLanguageSheetTitle =>
+      isArabic ? 'اختر لغة التطبيق' : 'Choose the app language';
+  String get moreLanguageSheetHint => isArabic
+      ? 'سيُعاد تشغيل التطبيق لتظهر كل البيانات باللغة الجديدة.'
+      : 'The app restarts so everything shows in the new language.';
 
   // About.
   String get moreAboutSection => isArabic ? 'عن التطبيق' : 'About';

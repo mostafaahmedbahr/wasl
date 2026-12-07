@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/lang/cubit/lang_cubit.dart';
 import 'package:wasl/features/more/presentation/views/more_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -52,5 +54,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(signedOut, isTrue);
+  });
+
+  testWidgets('changes the language from a bottom sheet', (tester) async {
+    await pumpAuthApp(tester, Scaffold(body: MoreView(user: _user())));
+    final cubit = tester.element(find.byType(MoreView)).read<LangCubit>();
+
+    final language = find.text('اللغة');
+    await tester.scrollUntilVisible(language, 300);
+    await tester.tap(language);
+    await tester.pumpAndSettle();
+    expect(find.text('اختر لغة التطبيق'), findsOneWidget);
+
+    // Picking the current language just closes the sheet.
+    await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
+    expect(find.text('اختر لغة التطبيق'), findsNothing);
+    expect(cubit.state.isArabic, isTrue);
+
+    await tester.tap(language);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.locale.languageCode, 'en');
   });
 }

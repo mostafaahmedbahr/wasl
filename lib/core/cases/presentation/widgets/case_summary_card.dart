@@ -160,9 +160,8 @@ class CaseSummaryCard extends StatelessWidget {
                     if (onTap != null) ...[
                       SizedBox(width: 4.r),
                       Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
+                        // Mirrors itself in RTL (matchTextDirection).
+                        Icons.chevron_right_rounded,
                         color: AppColors.muted,
                         size: 20.r,
                       ),

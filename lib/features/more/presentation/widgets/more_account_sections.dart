@@ -11,9 +11,11 @@ import 'package:wasl/core/widgets/section_card.dart';
 import 'package:wasl/core/widgets/settings_tiles.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 
-/// The account-specific rows of the "More" tab: charity management and
-/// operations for charities, giving for donors, and the account rows
-/// everyone has.
+/// The account-specific rows of the "More" tab: charity management for
+/// charities, giving for donors, and the account rows everyone has.
+///
+/// Cases, donation review and reports are bottom-nav tabs, so they are
+/// not repeated here.
 class MoreAccountSections extends StatelessWidget {
   const MoreAccountSections({
     required this.user,
@@ -42,9 +44,6 @@ class MoreAccountSections extends StatelessWidget {
     final unread = context.select<NotificationsCubit?, int>(
       (cubit) => cubit?.state.unreadCount ?? 0,
     );
-    final pending = context.select<NotificationsCubit?, int>(
-      (cubit) => cubit?.state.pendingDonations ?? 0,
-    );
 
     final notifications = SettingsActionTile(
       icon: Icons.notifications_none_rounded,
@@ -61,52 +60,18 @@ class MoreAccountSections extends StatelessWidget {
     );
 
     if (user.isCharity) {
-      return Column(
+      return SectionCard(
+        title: strings.moreManageSection,
         children: [
-          SectionCard(
-            title: strings.moreManageSection,
-            children: [
-              SettingsActionTile(
-                icon: Icons.apartment_rounded,
-                title: strings.moreCharityData,
-                subtitle: strings.moreCharityDataHint,
-                onTap: onEditCharity,
-              ),
-              SettingsActionTile(
-                icon: Icons.account_balance_outlined,
-                title: strings.moreBankData,
-                subtitle: strings.moreBankDataHint,
-                onTap: onEditCharity,
-              ),
-              notifications,
-              profile,
-            ],
+          // One entry: details, logo and bank info share one form.
+          SettingsActionTile(
+            icon: Icons.apartment_rounded,
+            title: strings.moreCharityData,
+            subtitle: strings.moreCharityDataHint,
+            onTap: onEditCharity,
           ),
-          SizedBox(height: 22.r),
-          SectionCard(
-            title: strings.moreOperationsSection,
-            children: [
-              SettingsActionTile(
-                icon: Icons.assignment_rounded,
-                title: strings.moreCases,
-                subtitle: strings.moreCasesHint,
-                onTap: _go(BottomNavItem.cases),
-              ),
-              SettingsActionTile(
-                icon: Icons.volunteer_activism_rounded,
-                title: strings.moreDonations,
-                subtitle: strings.moreDonationsHint(pending),
-                trailing: pending > 0 ? _Count(pending) : null,
-                onTap: _go(BottomNavItem.donationReview),
-              ),
-              SettingsActionTile(
-                icon: Icons.insert_chart_outlined_rounded,
-                title: strings.moreReports,
-                subtitle: strings.moreReportsHint,
-                onTap: _go(BottomNavItem.reports),
-              ),
-            ],
-          ),
+          notifications,
+          profile,
         ],
       );
     }
