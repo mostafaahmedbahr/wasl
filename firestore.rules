@@ -92,12 +92,6 @@ service cloud.firestore {
         : (isActiveMember() ? membership().orgId : '');
     }
 
-    function myOrgRoles() {
-      return claimOrgId() != ''
-        ? request.auth.token.get('orgRoles', [])
-        : (isActiveMember() ? [membership().role] : []);
-    }
-
     // Any organization role. Legacy ORG_STAFF / FIELD_RESEARCHER claims are
     // still accepted until the server migrates them.
     function hasOrgRole() {
@@ -214,10 +208,6 @@ service cloud.firestore {
 
     function canCreateCaseFor(orgId) {
       return orgCan(orgId, 'create');
-    }
-
-    function isOrgAdmin(orgId) {
-      return memberOf(orgId, ['ORG_ADMIN']);
     }
 
     // RolePermissions in the app (docs 03 §2.1). Legacy claim roles keep
