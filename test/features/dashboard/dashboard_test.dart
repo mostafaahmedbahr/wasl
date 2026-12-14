@@ -6,13 +6,17 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
+import 'package:wasl/core/cases/data/models/public_case.dart';
+import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/case_details/data/repos/case_details_repository.dart';
+import 'package:wasl/features/dashboard/data/models/dashboard_ready_case.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
 import 'package:wasl/features/dashboard/presentation/views/dashboard_view.dart';
 
 import '../../support/auth_test_harness.dart';
@@ -32,6 +36,43 @@ const _charity = AppUser(
 
 OrgCasesStore _store(List<HouseholdCase> cases, {Stream<String>? changes}) =>
     OrgCasesStore(FakeOrgCasesRepository(cases: cases), changes: changes);
+
+PublicCaseItem _publicItem(
+  String id, {
+  num required = 1000,
+  num collected = 1000,
+  PublicCaseStatus status = PublicCaseStatus.published,
+  String title = 'سقف بيت أسرة',
+  DateTime? publishedAt,
+}) => PublicCaseItem(
+  publicCase: PublicCase(
+    id: id,
+    ownerOrgId: 'charity-1',
+    orgName: 'جمعية رسالة الخير',
+    title: title,
+    story: 'قصة الحالة كما كتبتها الجمعية للمتبرعين.',
+    category: NeedType.values.first,
+    governorate: 'cairo',
+    area: 'shubra',
+    requiredAmount: required,
+    status: status,
+    publishedAt: publishedAt,
+  ),
+  funding: CaseFunding(collectedAmount: collected, confirmedCount: 2),
+);
+
+class _FakeFunding implements DashboardFundingRepository {
+  _FakeFunding(this.items);
+
+  final List<PublicCaseItem> items;
+  final List<String> asked = [];
+
+  @override
+  Future<List<PublicCaseItem>> openPublicCases(String orgId) async {
+    asked.add(orgId);
+    return items;
+  }
+}
 
 Future<void> _pump(WidgetTester tester, Widget view) async {
   tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
@@ -111,37 +152,73 @@ void main() {
     });
   });
 
-  group('DashboardView', () {
-    testWidgets('renders charity KPIs, quick actions, attention and recent', (
-      tester,
-    ) async {
-      BottomNavItem? navigatedTo;
-      await _pump(
-        tester,
-        DashboardView(
-          user: _charity,
-          store: _store(sampleCases()),
-          clock: () => _now,
-          onNavigate: (item) => navigatedTo = item,
-        ),
-      );
-
-      expect(find.text('مرحباً، جمعية رسالة الخير'), findsOneWidget);
-      expect(find.text('معتمدة'), findsWidgets);
-      expect(find.text('إجمالي الحالات'), findsOneWidget);
-      expect(find.text('تحتاج متابعة عاجلة'), findsOneWidget);
-      expect(find.text('أحدث الحالات المسجلة'), findsOneWidget);
-      expect(find.text('أبرز الاحتياجات المطلوبة'), findsOneWidget);
-      expect(find.text('CASE-00001'), findsWidgets);
-
-      await tester.tap(find.text('التبرعات'));
-      await tester.pumpAndSettle();
-      expect(navigatedTo, BottomNavItem.donationReview);
-
-      await tester.tap(find.text('التقارير'));
-      await tester.pumpAndSettle();
-      expect(navigatedTo, BottomNavItem.reports);
+  group('DashboardReadyCase.pick', () {
+    test('keeps funded, open cases that can still be completed', () {
+      // h2 is under_review, h3 is approved (sampleCases).
+      final cases = sampleCases();
+      final ready = DashboardReadyCase.pick(cases, [
+        _publicItem('h3', publishedAt: DateTime(2026, 12, 2)),
+        _publicItem('h2'),
+        _publicItem('missing'),
+      ]);
+      expect(ready.map((r) => r.householdCase.id), ['h3']);
     });
+
+    test('drops under-funded and closed cases', () {
+      final cases = sampleCases();
+      expect(
+        DashboardReadyCase.pick(cases, [_publicItem('h3', collected: 999)]),
+        isEmpty,
+      );
+      expect(
+        DashboardReadyCase.pick(cases, [
+          _publicItem('h3', status: PublicCaseStatus.closed),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('paused but funded still waits for delivery', () {
+      expect(
+        DashboardReadyCase.pick(sampleCases(), [
+          _publicItem('h3', status: PublicCaseStatus.paused),
+        ]),
+        hasLength(1),
+      );
+    });
+  });
+
+  group('DashboardView', () {
+    testWidgets(
+      'renders charity KPIs, attention and recent, no quick actions',
+      (tester) async {
+        BottomNavItem? navigatedTo;
+        await _pump(
+          tester,
+          DashboardView(
+            user: _charity,
+            store: _store(sampleCases()),
+            clock: () => _now,
+            onNavigate: (item) => navigatedTo = item,
+          ),
+        );
+
+        expect(find.text('مرحباً، جمعية رسالة الخير'), findsOneWidget);
+        expect(find.text('معتمدة'), findsWidgets);
+        expect(find.text('إجمالي الحالات'), findsOneWidget);
+        expect(find.text('تحتاج متابعة عاجلة'), findsOneWidget);
+        expect(find.text('أحدث الحالات المسجلة'), findsOneWidget);
+        expect(find.text('أبرز الاحتياجات المطلوبة'), findsOneWidget);
+        expect(find.text('CASE-00001'), findsWidgets);
+
+        // Navigation lives in the bottom nav bar, not on the dashboard.
+        expect(find.text('إجراءات سريعة'), findsNothing);
+
+        await tester.tap(find.text('عرض الكل').first);
+        await tester.pumpAndSettle();
+        expect(navigatedTo, BottomNavItem.cases);
+      },
+    );
 
     testWidgets('shows pending notice and empty CTA when no cases exist', (
       tester,
@@ -221,6 +298,55 @@ void main() {
       expect(repository.byIdCalls, 1);
     });
 
+    testWidgets('ready-to-deliver card lists funded cases and opens them', (
+      tester,
+    ) async {
+      final cases = sampleCases();
+      final funding = _FakeFunding([
+        _publicItem('h3', title: 'علاج طفل', collected: 2500, required: 2500),
+      ]);
+      sl.registerSingleton<CaseDetailsRepository>(
+        FakeCaseDetailsRepository(byId: {'h3': cases[2]}),
+      );
+
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          store: _store(cases),
+          funding: funding,
+          clock: () => _now,
+        ),
+      );
+
+      expect(funding.asked, ['charity-1']);
+      expect(find.text('جاهزة للتسليم (1)'), findsOneWidget);
+      expect(find.text('اتجمع 2,500 من 2,500 جنيه'), findsOneWidget);
+
+      await tester.tap(find.text('علاج طفل'));
+      await tester.pumpAndSettle();
+      expect(find.text('تفاصيل الحالة'), findsOneWidget);
+    });
+
+    testWidgets('no ready-to-deliver card when nothing is funded', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          store: _store(sampleCases()),
+          funding: _FakeFunding([_publicItem('h3', collected: 10)]),
+          clock: () => _now,
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('dashboard-ready-to-deliver')),
+        findsNothing,
+      );
+    });
+
     testWidgets('tapping a case opens CaseDetailsView', (tester) async {
       final cases = sampleCases();
       sl.registerSingleton<CaseDetailsRepository>(
@@ -229,11 +355,7 @@ void main() {
 
       await _pump(
         tester,
-        DashboardView(
-          user: _charity,
-          store: _store(cases),
-          clock: () => _now,
-        ),
+        DashboardView(user: _charity, store: _store(cases), clock: () => _now),
       );
 
       await tester.tap(find.text('محمود سعيد علي حسن').first);

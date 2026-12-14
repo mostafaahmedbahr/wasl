@@ -17,22 +17,25 @@ import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/case_details/presentation/views/case_details_view.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/cubit/dashboard_cubit.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/states/dashboard_state.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_pending_donations_banner.dart';
+import 'package:wasl/features/dashboard/presentation/widgets/dashboard_ready_to_deliver.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_overview_sections.dart';
-import 'package:wasl/features/dashboard/presentation/widgets/dashboard_quick_actions.dart';
 import 'package:wasl/features/notifications/presentation/views/notifications_view.dart';
 import 'package:wasl/features/profile/presentation/widgets/profile_status_notice.dart';
 
-/// Operational dashboard tab for charity accounts: headline KPIs, quick
-/// navigation actions, urgent/pending cases, top needs, and recent cases.
+/// Operational dashboard tab for charity accounts: headline KPIs, funded
+/// cases ready to deliver, urgent/pending cases, top needs, and recent cases. Navigation lives in the
+/// bottom nav bar, so the dashboard carries no quick-action shortcuts.
 class DashboardView extends StatelessWidget {
   const DashboardView({
     this.user,
     this.onNavigate,
     this.store,
+    this.funding,
     this.clock,
     super.key,
   });
@@ -42,13 +45,17 @@ class DashboardView extends StatelessWidget {
 
   /// Optional injection for tests; the app resolves from `sl`.
   final OrgCasesStore? store;
+  final DashboardFundingRepository? funding;
   final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          DashboardCubit(store ?? sl<OrgCasesStore>(), clock: clock)..load(),
+      create: (_) => DashboardCubit(
+        store ?? sl<OrgCasesStore>(),
+        funding: funding ?? sl<DashboardFundingRepository>(),
+        clock: clock,
+      )..load(),
       child: _DashboardScreen(user: user, onNavigate: onNavigate),
     );
   }
@@ -100,11 +107,10 @@ class _DashboardScreen extends StatelessWidget {
                       ? null
                       : () => onNavigate!(BottomNavItem.donationReview),
                 ),
-                DashboardQuickActions(
-                  onNavigate: onNavigate,
-                  onAddCase: _addCase(context),
+                DashboardReadyToDeliver(
+                  cases: state.readyToDeliver,
+                  onOpenCase: (item) => _openCase(context, item),
                 ),
-                SizedBox(height: 16.r),
                 if (state.truncated && summary != null && !summary.isEmpty) ...[
                   _TruncatedNote(
                     text: strings.dashboardTruncated(summary.totalCases),
@@ -146,6 +152,11 @@ class _DashboardScreen extends StatelessWidget {
       },
     );
   }
+
+  void _openCase(BuildContext context, HouseholdCase item) =>
+      Navigator.of(context).push(
+        CaseDetailsView.route(caseId: item.id, initial: item, canManage: true),
+      );
 
   VoidCallback? _addCase(BuildContext context) {
     final current = user;
@@ -194,9 +205,7 @@ class _DashboardScreen extends StatelessWidget {
     DashboardSummary summary,
     AppStrings strings,
   ) {
-    void openCase(HouseholdCase item) => Navigator.of(context).push(
-      CaseDetailsView.route(caseId: item.id, initial: item, canManage: true),
-    );
+    void openCase(HouseholdCase item) => _openCase(context, item);
 
     return [
       DashboardImpactStrip(summary: summary),

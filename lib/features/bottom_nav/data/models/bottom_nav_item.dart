@@ -48,7 +48,7 @@ extension AccountNavX on AccountType {
       BottomNavItem.adminUsers,
       BottomNavItem.more,
     ],
-    // Adding a case is a button on the dashboard and the cases list; the
+    // Adding a case is a button on the cases list (and the empty dashboard); the
     // donations inbox is a tab so its badge is always in sight.
     AccountType.charityOrg => const [
       BottomNavItem.dashboard,

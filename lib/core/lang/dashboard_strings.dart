@@ -52,11 +52,7 @@ extension DashboardStringsX on AppStrings {
   String get dashboardEstimatedNeedsLabel =>
       isArabic ? 'تكلفة الاحتياجات' : 'Estimated needs';
 
-  String get dashboardQuickActions =>
-      isArabic ? 'إجراءات سريعة' : 'Quick actions';
   String get dashboardActionAddCase => isArabic ? 'إضافة حالة' : 'Add case';
-  String get dashboardActionAllCases => isArabic ? 'كل الحالات' : 'All cases';
-  String get dashboardActionReports => isArabic ? 'التقارير' : 'Reports';
 
   String get dashboardPipelineTitle =>
       isArabic ? 'حالة سير الملفات' : 'Case pipeline';
@@ -78,6 +74,18 @@ extension DashboardStringsX on AppStrings {
         ? '$count needs ($urgentCount urgent)'
         : '$count needs';
   }
+
+  String dashboardReadyTitle(int count) =>
+      isArabic ? 'جاهزة للتسليم ($count)' : 'Ready to deliver ($count)';
+  String get dashboardReadyHint => isArabic
+      ? 'المبلغ اكتمل لهذه الحالات. سلّم المساعدة للأسرة ثم اضغط «تم توصيل المساعدة» من صفحة الحالة.'
+      : 'These cases are fully funded. Deliver the aid, then tap "Aid delivered" on the case page.';
+  String dashboardReadyCollected(String collected, String required) =>
+      isArabic
+      ? 'اتجمع $collected من $required جنيه'
+      : '$collected of $required EGP collected';
+  String dashboardReadyMore(int count) =>
+      isArabic ? '+ $count حالات أخرى' : '+ $count more';
 
   String get dashboardRecentCasesTitle =>
       isArabic ? 'أحدث الحالات المسجلة' : 'Recent cases';

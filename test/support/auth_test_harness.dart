@@ -49,6 +49,10 @@ import 'package:wasl/features/publish_case/data/repos_impl/unavailable_publish_c
 import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
+import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_funding_repository.dart';
+import 'package:wasl/features/reports/data/models/report_workbook.dart';
+import 'package:wasl/features/reports/data/repos/report_export_repository.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
 import 'package:wasl/features/register/data/models/registration_draft.dart';
@@ -171,7 +175,21 @@ void registerAuthFakes(FakeAuthRepository fake) {
     )
     ..registerSingleton<CaseDetailsRepository>(
       const UnavailableCaseDetailsRepository(),
+    )
+    ..registerSingleton<ReportExportRepository>(NoopReportExporter())
+    ..registerSingleton<DashboardFundingRepository>(
+      const UnavailableDashboardFundingRepository(),
     );
+}
+
+/// Records exported workbooks instead of opening the share sheet.
+class NoopReportExporter implements ReportExportRepository {
+  final List<ReportWorkbook> exported = [];
+
+  @override
+  Future<void> exportAndShare(ReportWorkbook workbook) async {
+    exported.add(workbook);
+  }
 }
 
 /// Records dialled numbers; [opens] decides what [dial] reports.

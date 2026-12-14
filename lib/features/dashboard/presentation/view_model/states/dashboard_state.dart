@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:wasl/core/utils/list_load_status.dart';
+import 'package:wasl/features/dashboard/data/models/dashboard_ready_case.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_summary.dart';
 
 @immutable
@@ -10,6 +11,7 @@ class DashboardState {
     this.summary,
     this.truncated = false,
     this.isPartial = false,
+    this.readyToDeliver = const [],
     this.errorCode,
   });
 
@@ -20,6 +22,9 @@ class DashboardState {
   /// `true` while older cases are still loading in the background.
   final bool isPartial;
 
+  /// Fully funded cases still waiting for the aid to reach the family.
+  final List<DashboardReadyCase> readyToDeliver;
+
   /// Why the load failed (see `casesError`).
   final String? errorCode;
 
@@ -28,6 +33,7 @@ class DashboardState {
     DashboardSummary? summary,
     bool? truncated,
     bool? isPartial,
+    List<DashboardReadyCase>? readyToDeliver,
     String? errorCode,
     bool clearError = false,
   }) {
@@ -36,6 +42,7 @@ class DashboardState {
       summary: summary ?? this.summary,
       truncated: truncated ?? this.truncated,
       isPartial: isPartial ?? this.isPartial,
+      readyToDeliver: readyToDeliver ?? this.readyToDeliver,
       errorCode: clearError ? null : errorCode ?? this.errorCode,
     );
   }

@@ -15,6 +15,9 @@ import 'package:wasl/core/notifications/data/repos_impl/firebase_activity_reposi
 import 'package:wasl/core/notifications/data/repos_impl/unavailable_activity_repository.dart';
 import 'package:wasl/core/notifications/data/services/notification_store.dart';
 import 'package:wasl/core/notifications/data/services/system_notifier.dart';
+import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
+import 'package:wasl/features/dashboard/data/repos_impl/firebase_dashboard_funding_repository.dart';
+import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_funding_repository.dart';
 import 'package:wasl/features/org_profile/data/repos/org_profile_repository.dart';
 import 'package:wasl/features/org_profile/data/repos_impl/firebase_org_profile_repository.dart';
 import 'package:wasl/features/org_profile/data/repos_impl/unavailable_org_profile_repository.dart';
@@ -233,6 +236,9 @@ void _registerFirebaseRepositories() {
       sl<CaseChangeNotifier>(),
     ),
   );
+  sl.registerLazySingleton<DashboardFundingRepository>(
+    () => FirebaseDashboardFundingRepository(sl<FirebaseFirestore>()),
+  );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => FirebaseCaseDetailsRepository(
       sl<FirebaseAuth>(),
@@ -302,6 +308,9 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => const UnavailableCaseDetailsRepository(),
+  );
+  sl.registerLazySingleton<DashboardFundingRepository>(
+    () => const UnavailableDashboardFundingRepository(),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),
