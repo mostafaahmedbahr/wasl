@@ -16,6 +16,10 @@ class MoreIdentityCard extends StatelessWidget {
   String get _name {
     final org = user.organizationNameAr?.trim() ?? '';
     if (user.isCharity && org.isNotEmpty) return org;
+    final staffOrg = user.staffOrgName?.trim() ?? '';
+    if (user.isStaff && staffOrg.isNotEmpty) {
+      return '${user.displayName.trim()} · $staffOrg';
+    }
     return user.displayName.trim();
   }
 
@@ -26,6 +30,10 @@ class MoreIdentityCard extends StatelessWidget {
         'rejected' => (strings.moreStatusRejected, AppColors.onSplashError),
         _ => (strings.moreStatusPending, AppColors.accent),
       };
+    }
+    final role = user.staffRole;
+    if (user.isStaff && role != null) {
+      return (role.label(strings.isArabic), AppColors.secondary);
     }
     if (user.isDonor) return (strings.moreDonorBadge, AppColors.secondary);
     if (user.isAppAdmin) return (strings.moreAdminBadge, AppColors.accent);

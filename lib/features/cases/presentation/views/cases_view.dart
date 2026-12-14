@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/presentation/widgets/case_summary_card.dart';
@@ -38,7 +39,7 @@ class CasesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!user.isCharity) return PublicCasesView(user: user);
+    if (!user.worksForCharity) return PublicCasesView(user: user);
 
     return BlocProvider(
       create: (_) => CasesCubit(
@@ -132,13 +133,16 @@ class _CasesScreenState extends State<_CasesScreen> {
         return Scaffold(
           backgroundColor: Colors.transparent,
           body: page,
-          floatingActionButton: FloatingActionButton.extended(
-            heroTag: 'add-case',
-            onPressed: () =>
-                Navigator.of(context).push(AddNewCaseView.route(widget.user)),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(strings.dashboardActionAddCase),
-          ),
+          floatingActionButton: widget.user.can(CasePermission.create)
+              ? FloatingActionButton.extended(
+                  heroTag: 'add-case',
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(AddNewCaseView.route(widget.user)),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(strings.dashboardActionAddCase),
+                )
+              : null,
         );
       },
     );

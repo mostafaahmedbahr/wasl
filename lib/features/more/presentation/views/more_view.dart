@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/features/staff/presentation/views/staff_view.dart';
 import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
 import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -55,7 +56,7 @@ class MoreView extends StatelessWidget {
         onOpenDonations: navigate == null
             ? null
             : () => navigate(
-                user.isCharity
+                user.worksForCharity
                     ? BottomNavItem.donationReview
                     : BottomNavItem.donations,
               ),
@@ -97,6 +98,7 @@ class MoreView extends StatelessWidget {
                       : EditRequestsMode.charity,
                 ),
               ),
+              onOpenStaff: () => Navigator.of(context).push(StaffView.route()),
               onOpenNotifications: () => _openNotifications(context),
               onOpenProfile: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
+import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 
 /// Destination tabs the authenticated shell can render.
@@ -50,7 +52,7 @@ extension AccountNavX on AccountType {
     ],
     // Adding a case is a button on the cases list (and the empty dashboard); the
     // donations inbox is a tab so its badge is always in sight.
-    AccountType.charityOrg => const [
+    AccountType.charityOrg || AccountType.charityStaff => const [
       BottomNavItem.dashboard,
       BottomNavItem.cases,
       BottomNavItem.donationReview,
@@ -58,4 +60,19 @@ extension AccountNavX on AccountType {
       BottomNavItem.more,
     ],
   };
+}
+
+extension UserNavX on AppUser {
+  /// Tabs for this account. Staff (docs v1.9) see the charity's tabs that
+  /// their role can use.
+  List<BottomNavItem> get navItems {
+    if (!isStaff) return accountType.navItems;
+    return [
+      BottomNavItem.dashboard,
+      BottomNavItem.cases,
+      if (can(CasePermission.reviewDonations)) BottomNavItem.donationReview,
+      if (can(CasePermission.viewReports)) BottomNavItem.reports,
+      BottomNavItem.more,
+    ];
+  }
 }

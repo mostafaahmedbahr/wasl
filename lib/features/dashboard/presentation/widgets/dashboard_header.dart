@@ -133,6 +133,10 @@ class DashboardHeader extends StatelessWidget {
 
   String _resolveCharityName(AppUser? user, AppStrings strings) {
     if (user == null) return strings.dashboardFallbackCharity;
+    if (user.isStaff) {
+      final org = user.staffOrgName?.trim() ?? '';
+      return org.isEmpty ? strings.dashboardFallbackCharity : org;
+    }
     final primary = strings.isArabic
         ? user.organizationNameAr
         : user.organizationNameEn;
@@ -142,6 +146,10 @@ class DashboardHeader extends StatelessWidget {
   }
 
   (String, Color)? _statusPillData(AppUser? user, AppStrings strings) {
+    final role = user?.staffRole;
+    if (user != null && user.isStaff && role != null) {
+      return (role.label(strings.isArabic), AppColors.secondary);
+    }
     if (user == null || !user.isCharity) return null;
     return switch (user.organizationStatus) {
       'approved' => (strings.dashboardStatusApproved, AppColors.secondary),

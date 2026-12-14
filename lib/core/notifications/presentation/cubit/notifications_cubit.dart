@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/core/notifications/data/models/app_notification.dart';
@@ -61,6 +62,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (user.isCharity) {
       _listen(_repository.pendingDonations(), _onPendingDonations);
       _listen(_repository.charityStatus(), _onCharityStatus);
+    } else if (user.isStaff) {
+      // Staff hear about receipts only when their role reviews them.
+      if (user.can(CasePermission.reviewDonations)) {
+        _listen(_repository.pendingDonations(), _onPendingDonations);
+      }
     } else if (user.isDonor) {
       _listen(_repository.myDonations(), _onMyDonations);
     }

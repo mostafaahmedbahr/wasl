@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/auth/data/auth_error_mapper.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
+import 'package:wasl/core/auth/data/models/org_membership.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/login/data/models/login_credentials.dart';
 import 'package:wasl/features/login/data/repos/login_repository.dart';
@@ -11,7 +12,8 @@ import 'package:wasl/features/login/data/repos/login_repository.dart';
 /// A session is only valid when its linked `users/{uid}` profile exists; a
 /// missing profile signs the credential out so the form is shown again, and a
 /// suspended account (`status == suspended`, set by the app admin) is signed
-/// out with `account_suspended`.
+/// out with `account_suspended`. A staff account (docs v1.9) also needs an
+/// active `orgMemberships/{uid}`, else `staff_access_revoked`.
 class FirebaseLoginRepository implements LoginRepository {
   const FirebaseLoginRepository(this._auth, this._firestore);
 
@@ -32,6 +34,10 @@ class FirebaseLoginRepository implements LoginRepository {
         return null;
       }
       return profile;
+    } on AuthFailure {
+      // A staff member whose access was revoked starts signed out.
+      await _signOutQuietly();
+      return null;
     } catch (_) {
       // A restored session must never block the login form.
       return null;
@@ -50,7 +56,13 @@ class FirebaseLoginRepository implements LoginRepository {
         throw const AuthFailure('invalid_credentials');
       }
 
-      final profile = await _readProfile(user.uid);
+      final AppUser? profile;
+      try {
+        profile = await _readProfile(user.uid);
+      } on AuthFailure {
+        await _signOutQuietly();
+        rethrow;
+      }
       if (profile == null) {
         await _signOutQuietly();
         throw const AuthFailure('profile_missing');
@@ -88,7 +100,30 @@ class FirebaseLoginRepository implements LoginRepository {
     final snapshot = await _firestore.collection(_users).doc(uid).get();
     final data = snapshot.data();
     if (!snapshot.exists || data == null) return null;
-    return AppUser.fromMap(uid: uid, data: data);
+    final user = AppUser.fromMap(uid: uid, data: data);
+    return user.isStaff && !user.isSuspended ? _withMembership(user) : user;
+  }
+
+  /// A staff account works only while its charity keeps it active
+  /// (docs v1.9); its role and charity name come from the membership.
+  Future<AppUser> _withMembership(AppUser user) async {
+    final membership = OrgMembership.fromMap(
+      user.uid,
+      (await _firestore
+              .collection(OrgMembership.collection)
+              .doc(user.uid)
+              .get())
+          .data(),
+    );
+    if (membership == null ||
+        !membership.isActive ||
+        membership.orgId != user.staffOrgId) {
+      throw const AuthFailure('staff_access_revoked');
+    }
+    return user.copyWith(
+      staffOrgName: membership.orgName,
+      staffRole: membership.role,
+    );
   }
 
   Future<void> _signOutQuietly() async {

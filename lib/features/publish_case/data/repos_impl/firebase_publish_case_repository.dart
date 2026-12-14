@@ -32,7 +32,9 @@ class FirebasePublishCaseRepository implements PublishCaseRepository {
     final orgId = await _orgResolver.ownerOrgIdOf(user);
 
     try {
-      final profile = (await _firestore.collection('users').doc(user.uid).get())
+      // The charity's profile: its own for a charity account, its charity's
+      // for staff (docs v1.9).
+      final profile = (await _firestore.collection('users').doc(orgId).get())
           .data();
       final organization = profile?['organizationProfile'];
       final org = organization is Map
@@ -45,7 +47,9 @@ class FirebasePublishCaseRepository implements PublishCaseRepository {
 
       return PublishCaseContext(
         householdCase: householdCase,
-        isApproved: !isCharityAccount || org['status'] == 'approved',
+        isApproved: org.isEmpty
+            ? !isCharityAccount
+            : org['status'] == 'approved',
         orgName: _text(org['nameAr']).isNotEmpty
             ? _text(org['nameAr'])
             : _text(profile?['displayName']),

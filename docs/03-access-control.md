@@ -25,6 +25,7 @@
 
 | الحالة | كيف تُحدَّد | ما تسمح به القواعد |
 |---|---|---|
+| (v1.9) موظف جمعية | `users/{uid}.accountType == CHARITY_STAFF` + `orgMemberships/{uid}` بحالة `active` | يعمل لجمعية `orgId` بصلاحيات دوره فقط (§2.1)، ما دام حسابه `active` والجمعية صالحة (نفس شروط حساب الجمعية). النشر وطلب التعديل يحتاجان أيضاً جمعية معتمدة. يقرأ ملف جمعيته `users/{orgId}`. |
 | حساب جمعية | `users/{uid}.accountType == CHARITY_ORG` | يعمل كجمعية نفسه (`ownerOrgId = uid`): إضافة حالاته وقراءتها، ما دام `status == active` و`organizationProfile.status != rejected` و`organizationProfile.isActive != false` (غيابه يُعتبر مفعّلاً). |
 | مدير التطبيق | `users/{uid}.accountType == ADMIN_FOR_APP` (يُضبط يدوياً من Firebase Console، ولا يمكن اختياره عند التسجيل) أو claim `SUPER_ADMIN` | قراءة كل المستخدمين وكل الحالات؛ تعديل `status` لأي حساب (`active`/`suspended`) و`organizationProfile.status` للجمعيات (`pending`/`approved`/`rejected`) فقط؛ لا يعدّل نفسه ولا حسابات مديرين آخرين. |
 
@@ -65,6 +66,26 @@
 | قراءة Audit | ✓ | مقيد بحدثه عبر دالة | — | — |
 
 `✓` تعني "داخل نطاق الجمعية" دائماً، ما لم يُذكر غير ذلك.
+
+### 1.1 (v1.9) الأدوار كما تنفذها القواعد
+
+حساب الجمعية نفسه يملك كل الصلاحيات. الموظف حسب دوره (`rolesFor` و`orgCan` في `firestore.rules`، و`RolePermissions` في التطبيق):
+
+| العملية | الأدوار المسموحة |
+|---|---|
+| تسجيل حالة + الفهرس + إرسال طلب تعديل | `ORG_ADMIN`, `REGISTRATION_CLERK`, `SOCIAL_RESEARCHER` |
+| تعديل بيانات الحالة، `new`/`needs_completion` ⇐ `under_review` | نفس أدوار التسجيل |
+| المراجعة: `accepted` / `needs_completion` / `rejected` من `under_review` | `ORG_ADMIN`, `CASE_REVIEWER` |
+| الاعتماد النهائي `approved`، والرفض بعد القبول، والنشر للمتبرعين، وقرار طلب التعديل | `ORG_ADMIN` |
+| الأرشفة | `ORG_ADMIN` |
+| تسجيل مساعدة، و`completed` (تم التسليم) | `ORG_ADMIN`, `AID_OFFICER` |
+| مراجعة التبرعات (تأكيد/رفض + العدّاد) | `ORG_ADMIN`, `AID_OFFICER` |
+| إدارة الموظفين | `ORG_ADMIN` (وحساب الجمعية) |
+| القراءة | كل الأدوار، ومنها `VIEWER` |
+
+الواجهة تخفي ما لا يسمح به الدور: تبويبا «التبرعات» و«التقارير»، وأزرار التعديل والحالة والنشر والمساعدات وقرار طلب التعديل (`OrgAccess`). القواعد هي التحقق الحقيقي.
+
+> حد Firestore: 1000 تعبير لكل طلب. الأدوات `memberOf`/`orgCan` تقرأ العضوية مرة واحدة، وتحديث `households` يتحقق من الدور قبل شكل البيانات، فلا يتخطى أي اختبار الحد.
 
 ## 3. نية قواعد Firestore (تصميمي — ليس ملف تنفيذ)
 
@@ -118,6 +139,8 @@
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/cases_rules_test.js"`
 - (v1.8) **اختبار قواعد طلبات التعديل والفهرس** (37 حالة):
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/edit_requests_rules_test.js"`
+- (v1.9) **اختبار قواعد الموظفين والأدوار** (45 حالة: إنشاء الحساب والعضوية، كل دور، الإيقاف، كلمة المرور المؤقتة):
+  `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/staff_rules_test.js"`
 
 ## 4. حدود الثقة — عمليات التطبيق بدون Cloud Functions
 
@@ -128,6 +151,9 @@
 | تسجيل حالة (`createHousehold`) | الجمعية | `create` على `households` + `caseCounters` في transaction | الجمعية نفسها، `status == 'new'`، hash بطول 64، لا رقم خام | منفّذ |
 | البحث بالرقم القومي (`searchIdentity`) | الجمعية | HMAC داخل التطبيق + استعلام على حالاتها فقط | القراءة محصورة في `ownerOrgId` الخاص بها | منفّذ داخل الجمعية فقط؛ البحث عبر الجمعيات غير ممكن بأمان بدون خادم |
 | اعتماد جمعية | مدير التطبيق | تحديث `users/{uid}.organizationProfile.status` | `isAllowedAdminUserUpdate` | منفّذ |
+| إضافة موظف (`inviteMember`) | الجمعية أو `ORG_ADMIN` | تطبيق Firebase ثانٍ مؤقت ينشئ حساب Auth (فلا تخرج الجمعية من حسابها)، والحساب الجديد يكتب `users/{uid}` لنفسه، ثم الجمعية تكتب `orgMemberships/{uid}` | الحساب `CHARITY_STAFF` و`staffOrgId` = الجمعية و`passwordTemporary = true`؛ العضوية من الجمعية نفسها ولدور من الستة | منفّذ (v1.9) |
+| تغيير الدور / إيقاف موظف (`setMemberRole`) | الجمعية أو `ORG_ADMIN` | تحديث `role` أو `status` في العضوية | `role`/`status` فقط، ولا أحد يعدّل عضويته | منفّذ (v1.9) |
+| تغيير كلمة المرور المؤقتة | الموظف | `updatePassword` ثم `passwordTemporary = false` | الموظف يغيّر هذا الحقل فقط في `users/{uid}` | منفّذ (v1.9) |
 | نشر حالة (`publishCase`) | الجمعية المعتمدة | `set` على `publicCases/{caseId}` | تملك الحالة، معتمدة، حقول محددة وأطوال، `publishedAt == request.time` | منفّذ (v1.5) |
 | رفع تبرع (`submitDonation`) | المتبرع | batch: `donations` (`pending_review`) + `donationProofs/{sha256}` | `donorUid == uid`، المبلغ > 0، الحالة `pending_review`، الحالة المنشورة `published` وجمعيتها = `orgId`، البصمة غير مستخدمة | منفّذ (v1.5) |
 | **اعتماد تبرع** (`confirmDonation`) | **الجمعية صاحبة الحالة** | transaction: التبرع → `confirmed` + `caseFunding.collectedAmount += amount` | الجمعية = `donation.orgId`، الحالة كانت `pending_review`، الحقول المتغيرة فقط، `reviewedAt == request.time`، الزيادة = المبلغ، و`lastDonationId` = نفس التبرع | منفّذ |

@@ -68,3 +68,13 @@ final class ExportFailure extends Failure {
 final class EditRequestFailure extends Failure {
   const EditRequestFailure(super.code);
 }
+
+/// A failure raised while managing a charity's staff or a staff member
+/// setting their own password (docs v1.9). Codes: `email_in_use`,
+/// `invalid_email`, `weak_password`, `staff_create_failed`,
+/// `staff_update_failed`, `staff_load_failed`, `password_update_failed`,
+/// `requires_recent_login`, `permission_denied`, `not_signed_in`,
+/// `firebase_unavailable`, plus `CaseOrgResolver`'s organization codes.
+final class StaffFailure extends Failure {
+  const StaffFailure(super.code);
+}

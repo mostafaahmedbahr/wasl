@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wasl/features/staff/data/repos_impl/unavailable_staff_repository.dart';
+import 'package:wasl/features/staff/data/repos/staff_repository.dart';
+import 'package:wasl/features/staff/data/repos/staff_password_repository.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/location/data/models/device_location.dart';
 import 'package:wasl/core/location/data/repos/location_repository.dart';
@@ -188,6 +191,10 @@ void registerAuthFakes(FakeAuthRepository fake) {
     )
     ..registerSingleton<IdentityLookupBackfill>(
       const NoopIdentityLookupBackfill(),
+    )
+    ..registerSingleton<StaffRepository>(const UnavailableStaffRepository())
+    ..registerSingleton<StaffPasswordRepository>(
+      const UnavailableStaffRepository(),
     );
 }
 

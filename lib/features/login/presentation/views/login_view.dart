@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wasl/features/staff/presentation/views/set_password_view.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/presentation/auth_strings.dart';
 import 'package:wasl/core/di/service_locator.dart';
@@ -143,6 +144,16 @@ class _LoginScreenState extends State<_LoginScreen> {
 
   Widget _buildSignedIn(BuildContext context) {
     final state = context.watch<LoginCubit>().state;
+
+    // A staff member on the charity's temporary password chooses their own
+    // first (docs v1.9).
+    if (state.user!.mustChangePassword) {
+      return SetPasswordView(
+        user: state.user!,
+        onDone: context.read<LoginCubit>().updateUser,
+        onSignOut: context.read<LoginCubit>().signOut,
+      );
+    }
 
     // Signed-in accounts land on the WASL shell; its bottom nav items are
     // driven by the account type until each tab ships its own feature.

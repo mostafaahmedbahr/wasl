@@ -12,18 +12,90 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.globalRole == 'SUPER_ADMIN';
+      return signedIn() && request.auth.token.get('globalRole', '') == 'SUPER_ADMIN';
     }
 
     // Org claims: `orgId` (string) + `orgRoles` (list of role strings), both
     // written by the Admin SDK only (docs/03-access-control.md). A string or
     // map in `orgRoles` makes these helpers error, which Rules treat as deny.
-    function myOrgId() {
+    function claimOrgId() {
       return request.auth.token.get('orgId', '');
     }
 
+    // ===== Staff without claims (docs v1.9) =====
+    // orgMemberships/{uid} is written by the charity (no Admin SDK), so the
+    // rules read it in place of the orgId/orgRoles claims. A membership
+    // counts only while it is active, the staff account itself is active,
+    // and its charity is usable (not suspended, rejected or deactivated).
+    function membershipDoc() {
+      return /databases/$(database)/documents/orgMemberships/$(request.auth.uid);
+    }
+
+    function membership() {
+      return get(membershipDoc()).data;
+    }
+
+    function orgAccount(orgId) {
+      return get(/databases/$(database)/documents/users/$(orgId)).data;
+    }
+
+    function isUsableOrg(orgId) {
+      let org = orgAccount(orgId);
+      return org.get('accountType', '') == 'CHARITY_ORG'
+        && org.get('status', 'active') == 'active'
+        && org.get('organizationProfile', {}).get('status', 'pending') != 'rejected'
+        && org.get('organizationProfile', {}).get('isActive', true) == true;
+    }
+
+    function isApprovedOrg(orgId) {
+      return isUsableOrg(orgId)
+        && orgAccount(orgId).get('organizationProfile', {}).get('status', 'pending')
+          == 'approved';
+    }
+
+    // A staff membership that counts: active, on an active staff account,
+    // for a usable charity. Checked once per call site (Rules cap a request
+    // at 1000 evaluated expressions), with the cheap checks first.
+    function isActiveMember() {
+      return claimOrgId() == ''
+        && exists(membershipDoc())
+        && activeMembership(membership());
+    }
+
+    function activeMembership(m) {
+      return m.get('status', '') == 'active'
+        && myProfile().get('accountType', '') == 'CHARITY_STAFF'
+        && myProfile().get('status', 'active') == 'active'
+        && isUsableOrg(m.orgId);
+    }
+
+    // Member of [orgId] with one of [roles] (claims or membership).
+    function memberOf(orgId, roles) {
+      return claimOrgId() != ''
+        ? (orgId == claimOrgId()
+          && request.auth.token.get('orgRoles', []).hasAny(roles))
+        : (exists(membershipDoc())
+          && membership().orgId == orgId
+          && membership().role in roles
+          && activeMembership(membership()));
+    }
+
+    function allOrgRoles() {
+      return ['ORG_ADMIN', 'REGISTRATION_CLERK', 'SOCIAL_RESEARCHER',
+        'CASE_REVIEWER', 'AID_OFFICER', 'VIEWER', 'ORG_STAFF',
+        'FIELD_RESEARCHER'];
+    }
+
+    function myOrgId() {
+      return claimOrgId() != ''
+        ? claimOrgId()
+        : (isActiveMember() ? membership().orgId : '');
+    }
+
     function myOrgRoles() {
-      return request.auth.token.get('orgRoles', []);
+      return claimOrgId() != ''
+        ? request.auth.token.get('orgRoles', [])
+        : (isActiveMember() ? [membership().role] : []);
     }
 
     // Any organization role. Legacy ORG_STAFF / FIELD_RESEARCHER claims are
@@ -31,30 +103,17 @@ service cloud.firestore {
     function hasOrgRole() {
       return signedIn()
         && request.auth.token.get('globalRole', '') != 'DONOR'
-        && myOrgId() is string
-        && myOrgId() != ''
-        && myOrgRoles().hasAny([
-          'ORG_ADMIN',
-          'REGISTRATION_CLERK',
-          'SOCIAL_RESEARCHER',
-          'CASE_REVIEWER',
-          'AID_OFFICER',
-          'VIEWER',
-          'ORG_STAFF',
-          'FIELD_RESEARCHER'
-        ]);
+        && (claimOrgId() != ''
+          ? (claimOrgId() is string
+            && request.auth.token.get('orgRoles', []).hasAny(allOrgRoles()))
+          : isActiveMember());
     }
 
     // Roles allowed to register a case (CasePermission.create).
     function canCreateCase() {
-      return hasOrgRole()
-        && myOrgRoles().hasAny([
-          'ORG_ADMIN',
-          'REGISTRATION_CLERK',
-          'SOCIAL_RESEARCHER',
-          'ORG_STAFF',
-          'FIELD_RESEARCHER'
-        ]);
+      return signedIn()
+        && request.auth.token.get('globalRole', '') != 'DONOR'
+        && memberOf(myOrgId(), rolesFor('create'));
     }
 
     // The caller's own users/{uid} profile. Its accountType and status are
@@ -147,19 +206,55 @@ service cloud.firestore {
 
     // Acts for [orgId]: any member of it, or the charity account that is it.
     function actsForOrg(orgId) {
-      return (hasOrgRole() && orgId == myOrgId())
-        || (orgId == request.auth.uid && isCharityAccount());
+      return (orgId == request.auth.uid && isCharityAccount())
+        || (signedIn()
+          && request.auth.token.get('globalRole', '') != 'DONOR'
+          && memberOf(orgId, allOrgRoles()));
     }
 
     function canCreateCaseFor(orgId) {
-      return (canCreateCase() && orgId == myOrgId())
-        || (orgId == request.auth.uid && isCharityAccount());
+      return orgCan(orgId, 'create');
     }
 
     function isOrgAdmin(orgId) {
-      return hasOrgRole()
-        && myOrgId() == orgId
-        && myOrgRoles().hasAny(['ORG_ADMIN']);
+      return memberOf(orgId, ['ORG_ADMIN']);
+    }
+
+    // RolePermissions in the app (docs 03 §2.1). Legacy claim roles keep
+    // their old meaning.
+    function rolesFor(permission) {
+      return {
+        'create': ['ORG_ADMIN', 'REGISTRATION_CLERK', 'SOCIAL_RESEARCHER',
+          'ORG_STAFF', 'FIELD_RESEARCHER'],
+        'edit': ['ORG_ADMIN', 'REGISTRATION_CLERK', 'SOCIAL_RESEARCHER',
+          'ORG_STAFF', 'FIELD_RESEARCHER'],
+        'review': ['ORG_ADMIN', 'CASE_REVIEWER'],
+        'approve': ['ORG_ADMIN'],
+        'archive': ['ORG_ADMIN'],
+        'disburse': ['ORG_ADMIN', 'AID_OFFICER'],
+        'reviewDonations': ['ORG_ADMIN', 'AID_OFFICER'],
+        'manageMembers': ['ORG_ADMIN']
+      }.get(permission, []);
+    }
+
+    // The charity account itself may do everything for its organization;
+    // a member only what its role allows.
+    function orgCan(orgId, permission) {
+      return (orgId == request.auth.uid && isCharityAccount())
+        || (signedIn()
+          && request.auth.token.get('globalRole', '') != 'DONOR'
+          && memberOf(orgId, rolesFor(permission)));
+    }
+
+    // CaseStatus transition -> the permission it needs (statusPermission in
+    // the app).
+    function statusPermission(from, to) {
+      return to == 'archived' ? 'archive'
+        : to == 'completed' ? 'disburse'
+        : to == 'approved' ? 'approve'
+        : (from == 'accepted' && to == 'rejected') ? 'approve'
+        : to in ['accepted', 'needs_completion', 'rejected'] ? 'review'
+        : 'edit';
     }
 
     // Raw national IDs must never reach Firestore: only nationalIdHash and
@@ -176,16 +271,36 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if (signedIn() && request.auth.uid == uid) || isAppAdmin();
+      // Staff also read their charity's profile (name, logo, payment
+      // details for publishing; docs v1.9).
+      allow read: if (signedIn() && request.auth.uid == uid)
+        || isAppAdmin()
+        || (signedIn()
+          && request.auth.token.get('globalRole', '') != 'DONOR'
+          && memberOf(uid, allOrgRoles()));
       // A new account may create its own profile once. Privileged fields and
       // raw contact details are rejected. Only the app admin may update a
       // profile (see isAllowedAdminUserUpdate); deletes stay backend-only.
       allow create: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.accountType in ['DONOR', 'CHARITY_ORG']
+        && request.resource.data.accountType in ['DONOR', 'CHARITY_ORG', 'CHARITY_STAFF']
         && request.resource.data.status == 'active'
         && request.resource.data.email == request.auth.token.email
         && noRawNationalId()
+        // A staff profile is written by the new account right after the
+        // charity creates it (docs v1.9): it names its charity and starts
+        // with a temporary password. Nothing else may carry staffOrgId.
+        && (request.resource.data.accountType == 'CHARITY_STAFF'
+          ? (request.resource.data.keys().hasOnly(['email', 'displayName',
+              'accountType', 'status', 'staffOrgId', 'passwordTemporary',
+              'createdAt'])
+            && request.resource.data.staffOrgId is string
+            && request.resource.data.staffOrgId.size() > 0
+            && request.resource.data.passwordTemporary == true
+            && request.resource.data.displayName is string
+            && request.resource.data.displayName.size() >= 2
+            && request.resource.data.displayName.size() <= 120)
+          : !('staffOrgId' in request.resource.data))
         && !request.resource.data.keys().hasAny([
           'globalRole',
           'orgId',
@@ -201,15 +316,59 @@ service cloud.firestore {
           && isAllowedAdminUserUpdate())
         || (signedIn()
           && request.auth.uid == uid
-          && isAllowedCharitySelfUpdate());
+          && isAllowedCharitySelfUpdate())
+        // A staff member clears the temporary-password flag after setting
+        // their own password.
+        || (signedIn()
+          && request.auth.uid == uid
+          && resource.data.get('accountType', '') == 'CHARITY_STAFF'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['passwordTemporary', 'updatedAt'])
+          && request.resource.data.passwordTemporary == false
+          && request.resource.data.updatedAt == request.time);
       allow delete: if false;
+    }
+
+    // orgMemberships/{staffUid} (docs v1.9): one organization per staff
+    // account. The charity (or its ORG_ADMIN) adds an account that was
+    // created for it (users/{uid}.staffOrgId), changes its role, or revokes
+    // it; never its own membership, never deleted.
+    function isValidOrgRole(role) {
+      return role in ['ORG_ADMIN', 'REGISTRATION_CLERK', 'SOCIAL_RESEARCHER',
+        'CASE_REVIEWER', 'AID_OFFICER', 'VIEWER'];
     }
 
     match /orgMemberships/{membershipId} {
       allow read: if isAdmin()
+        || isAppAdmin()
         || (signedIn() && request.auth.uid == resource.data.uid)
-        || isOrgAdmin(resource.data.orgId);
-      allow write: if false;
+        || orgCan(resource.data.orgId, 'manageMembers');
+      allow create: if orgCan(request.resource.data.orgId, 'manageMembers')
+        && membershipId != request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'orgId', 'orgName',
+          'role', 'status', 'displayName', 'email', 'assignedByUid',
+          'assignedAt', 'updatedAt'])
+        && request.resource.data.uid == membershipId
+        && request.resource.data.status == 'active'
+        && isValidOrgRole(request.resource.data.role)
+        && request.resource.data.orgName is string
+        && request.resource.data.orgName.size() <= 120
+        && get(/databases/$(database)/documents/users/$(membershipId)).data
+          .get('accountType', '') == 'CHARITY_STAFF'
+        && get(/databases/$(database)/documents/users/$(membershipId)).data
+          .get('staffOrgId', '') == request.resource.data.orgId
+        && request.resource.data.assignedByUid == request.auth.uid
+        && request.resource.data.assignedAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if orgCan(resource.data.orgId, 'manageMembers')
+        && membershipId != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['role', 'status', 'updatedAt', 'updatedByUid'])
+        && isValidOrgRole(request.resource.data.role)
+        && request.resource.data.status in ['active', 'revoked']
+        && request.resource.data.updatedByUid == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
     }
 
     match /auditLogs/{eventId} {
@@ -296,19 +455,25 @@ service cloud.firestore {
         && request.resource.data.nationalIdHash.size() == 64
         && request.resource.data.nationalIdLast4 is string
         && request.resource.data.nationalIdLast4.size() == 4;
-      allow update: if canCreateCaseFor(resource.data.ownerOrgId)
-        && noRawNationalId()
+      // Same status: an edit (HH-7); otherwise one state-machine step
+      // (HH-8). The role check runs before the heavier shape check, and only
+      // the matching one runs (Rules cap a request at 1000 expressions).
+      allow update: if noRawNationalId()
         && request.resource.data.version == resource.data.get('version', 1) + 1
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedByUid == request.auth.uid
-        && (isCaseEdit() || isStatusChange());
+        && (request.resource.data.get('status', '') == resource.data.get('status', '')
+          ? (orgCan(resource.data.ownerOrgId, 'edit') && isCaseEdit())
+          : (orgCan(resource.data.ownerOrgId, statusPermission(
+              resource.data.status, request.resource.data.status))
+            && isStatusChange()));
       allow delete: if false;
     }
 
     // ===== Aid delivered (docs v1.6, AID-7): append only =====
     match /aidRecords/{aidId} {
       allow read: if actsForOrg(resource.data.orgId) || isAppAdmin();
-      allow create: if canCreateCaseFor(request.resource.data.orgId)
+      allow create: if orgCan(request.resource.data.orgId, 'disburse')
         && noRawNationalId()
         && request.resource.data.keys().hasOnly(['caseId', 'orgId', 'type',
           'quantity', 'value', 'date', 'deliveredByUid', 'deliveredByName',
@@ -339,8 +504,11 @@ service cloud.firestore {
     }
 
     // A charity the app admin approved, or a member of an org with claims.
+    // Staff need ORG_ADMIN, and a member's charity must be approved too.
     function canPublishFor(orgId) {
-      return (hasOrgRole() && orgId == myOrgId())
+      return (orgId != request.auth.uid
+          && orgCan(orgId, 'approve')
+          && (claimOrgId() != '' || isApprovedOrg(orgId)))
         || (orgId == request.auth.uid
           && isCharityAccount()
           && myProfile().get('organizationProfile', {}).get('status', 'pending')
@@ -390,7 +558,7 @@ service cloud.firestore {
               'title', 'story', 'category', 'requiredAmount', 'payment', 'status',
               'orgName', 'orgLogoUrl', 'updatedAt']))
           || (request.resource.data.status == 'closed'
-            && canCreateCaseFor(resource.data.ownerOrgId)
+            && actsForOrg(resource.data.ownerOrgId)
             && request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status', 'closedReason', 'updatedAt'])
             && getAfter(householdDoc(caseId)).data.status in closedStatuses()
@@ -466,7 +634,7 @@ service cloud.firestore {
           ['reviewedByUid', 'reviewedAt', 'rejectReason']);
 
       // One decision, by the case's charity, from pending_review only.
-      allow update: if actsForOrg(resource.data.orgId)
+      allow update: if orgCan(resource.data.orgId, 'reviewDonations')
         && resource.data.status == 'pending_review'
         && request.resource.data.reviewedByUid == request.auth.uid
         && request.resource.data.reviewedAt == request.time
@@ -522,7 +690,7 @@ service cloud.firestore {
         : resource.data;
       return next.keys().hasOnly(
           ['orgId', 'collectedAmount', 'confirmedCount', 'lastDonationId', 'updatedAt'])
-        && actsForOrg(next.orgId)
+        && orgCan(next.orgId, 'reviewDonations')
         && next.orgId == prev.orgId
         && before.status == 'pending_review'
         && after.status == 'confirmed'
@@ -551,7 +719,7 @@ service cloud.firestore {
 
     // An approved charity account, or a member of an org with claims.
     function isApprovedCharity() {
-      return hasOrgRole()
+      return (hasOrgRole() && (claimOrgId() != '' || isApprovedOrg(myOrgId())))
         || (isCharityAccount()
           && myProfile().get('organizationProfile', {}).get('status', 'pending')
             == 'approved');
@@ -597,7 +765,8 @@ service cloud.firestore {
           'updatedAt'])
         && noRawNationalId()
         && d.requesterOrgId is string
-        && (actsForOrg(d.requesterOrgId) && isApprovedCharity())
+        && orgCan(d.requesterOrgId, 'create')
+        && isApprovedCharity()
         && d.requesterOrgId != d.ownerOrgId
         && d.requesterUid == request.auth.uid
         && d.status == 'new'
@@ -650,7 +819,7 @@ service cloud.firestore {
       allow create: if isNewEditRequest();
       // The owner decides; the app admin may decide (approve/reject) once
       // the owner has not answered within 72 hours (OWN-4/5).
-      allow update: if (canCreateCaseFor(resource.data.ownerOrgId)
+      allow update: if (orgCan(resource.data.ownerOrgId, 'approve')
           && isEditDecision(false, ['approved', 'rejected', 'clarification']))
         || (isAppAdmin()
           && resource.data.createdAt + duration.value(72, 'h') < request.time

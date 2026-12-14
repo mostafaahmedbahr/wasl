@@ -3,6 +3,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/features/staff/data/repos_impl/unavailable_staff_repository.dart';
+import 'package:wasl/features/staff/data/repos_impl/firebase_staff_repository.dart';
+import 'package:wasl/features/staff/data/repos_impl/firebase_staff_password_repository.dart';
+import 'package:wasl/features/staff/data/repos/staff_repository.dart';
+import 'package:wasl/features/staff/data/repos/staff_password_repository.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/data/services/live_public_cases.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
@@ -253,6 +258,19 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<IdentityLookupBackfill>(
     () => FirebaseIdentityLookupBackfill(sl<FirebaseFirestore>()),
   );
+  sl.registerLazySingleton<StaffRepository>(
+    () => FirebaseStaffRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<StaffPasswordRepository>(
+    () => FirebaseStaffPasswordRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+    ),
+  );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => FirebaseCaseDetailsRepository(
       sl<FirebaseAuth>(),
@@ -331,6 +349,12 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<IdentityLookupBackfill>(
     () => const NoopIdentityLookupBackfill(),
+  );
+  sl.registerLazySingleton<StaffRepository>(
+    () => const UnavailableStaffRepository(),
+  );
+  sl.registerLazySingleton<StaffPasswordRepository>(
+    () => const UnavailableStaffRepository(),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),

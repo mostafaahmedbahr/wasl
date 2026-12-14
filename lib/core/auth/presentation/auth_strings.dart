@@ -297,6 +297,10 @@ extension AuthStringsX on AppStrings {
       isArabic
           ? 'تم إيقاف هذا الحساب. تواصل مع إدارة التطبيق.'
           : 'This account is suspended. Contact the app administration.',
+    'staff_access_revoked' =>
+      isArabic
+          ? 'الجمعية أوقفت صلاحية هذا الحساب. تواصل مع مدير الجمعية.'
+          : 'Your charity has turned off this account. Contact its manager.',
     'profile_missing' =>
       isArabic
           ? 'لا يوجد ملف تعريف لهذا الحساب. تواصل مع الدعم.'

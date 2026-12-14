@@ -35,12 +35,14 @@ reports/{reportId}                     (مخرجات معتمدة)
 > لا يوجد حقل `registrationNumber` (أُلغي في REG-8). الصورة تُرفع إلى Cloudinary من العميل عبر unsigned preset (`WASL_CLOUDINARY_CLOUD_NAME` / `WASL_CLOUDINARY_UPLOAD_PRESET`)؛ لا secret في التطبيق. بيانات البنك تُعرض للمتبرعين بعد الاعتماد والمراجعة فقط (REG-10).
 
 ### `users/{uid}`
-`email`, `displayName`, `globalRole` (`SUPER_ADMIN|DONOR|NONE`), `status` (`active|suspended`), `accountType` (`DONOR|CHARITY_ORG|ADMIN_FOR_APP`؛ الأخير يُضبط يدوياً فقط), `governorate`, `area`, `phoneMasked`, `phoneLast4`, `donorInterests[]`, `showNameInDonations` (افتراضي `true`), `dob` (`YYYY-MM-DD`), `gender` (`MALE|FEMALE`), `termsAcceptedAt`, `createdAt`, `lastLoginAt`.
+`email`, `displayName`, `globalRole` (`SUPER_ADMIN|DONOR|NONE`), `status` (`active|suspended`), `accountType` (`DONOR|CHARITY_ORG|ADMIN_FOR_APP|CHARITY_STAFF`؛ `ADMIN_FOR_APP` يُضبط يدوياً فقط، و`CHARITY_STAFF` (v1.9) تنشئه الجمعية لموظفيها), `staffOrgId` و`passwordTemporary` (v1.9، للموظف فقط), `governorate`, `area`, `phoneMasked`, `phoneLast4`, `donorInterests[]`, `showNameInDonations` (افتراضي `true`), `dob` (`YYYY-MM-DD`), `gender` (`MALE|FEMALE`), `termsAcceptedAt`, `createdAt`, `lastLoginAt`.
 > لا توجد صلاحية تشغيلية هنا؛ الصلاحية في `orgMemberships` (Admin SDK). الهاتف يُخزَّن مقنّعاً دائماً، ولا تُخزَّن كلمة المرور هنا. الوثيقة تُنشأ من العميل مباشرة بعد `createUserWithEmailAndPassword` عبر قاعدة `create` مقيدة، وتُمنع كتابة أي دور أو هاتف خام. حقول المتبرع (`dob`, `gender`, `donorInterests`, `showNameInDonations`) لا تُكتب في مستند الجمعية.
 
 ### `orgMemberships/{membershipId}`
 `uid`, `orgId`, `role` (`ORG_ADMIN|REGISTRATION_CLERK|SOCIAL_RESEARCHER|CASE_REVIEWER|AID_OFFICER|VIEWER`؛ القيم القديمة `ORG_STAFF`→`REGISTRATION_CLERK` و`FIELD_RESEARCHER`→`SOCIAL_RESEARCHER`), `scopes[]` مثل `registry_viewer`, `aid_writer`, `needs_manager`, `edit_requester`, `status`, `assignedBy`, `assignedAt`, `revokedAt`.
 > مفتاح مركّب منطقي: (uid, orgId) نشط واحد فقط.
+
+> **(v1.9) كما هو منفّذ:** معرّف المستند = `uid` الموظف (جمعية واحدة لكل حساب موظف). الحقول: `uid`, `orgId`, `orgName`, `role`, `status` (`active|revoked`), `displayName`, `email`, `assignedByUid`, `assignedAt`, `updatedAt`, `updatedByUid`. لا `scopes` ولا حذف: الإيقاف `status = revoked`. تكتبه الجمعية (أو `ORG_ADMIN` فيها) فقط لحساب `users/{uid}` نوعه `CHARITY_STAFF` و`staffOrgId` = نفس الجمعية؛ والتحديث `role`/`status` فقط، ولا أحد يعدّل عضويته هو.
 
 ### `households/{householdId}`
 `internalRef` (فريد), `ownerOrgId`, `status` (`active|under_review|closed`), `closeReason?`,

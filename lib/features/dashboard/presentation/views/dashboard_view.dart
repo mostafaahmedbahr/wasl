@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/org_cases_store.dart';
@@ -63,7 +64,10 @@ class DashboardView extends StatelessWidget {
         store ?? sl<OrgCasesStore>(),
         funding: funding ?? sl<DashboardFundingRepository>(),
         editRequests: editRequests ?? sl<EditRequestsRepository>(),
-        backfill: backfill ?? sl<IdentityLookupBackfill>(),
+        // Writing the identity index needs the "create" role (docs v1.9).
+        backfill: (user?.can(CasePermission.create) ?? true)
+            ? backfill ?? sl<IdentityLookupBackfill>()
+            : null,
         clock: clock,
       )..load(),
       child: _DashboardScreen(user: user, onNavigate: onNavigate),
@@ -177,7 +181,7 @@ class _DashboardScreen extends StatelessWidget {
 
   VoidCallback? _addCase(BuildContext context) {
     final current = user;
-    if (current == null) return null;
+    if (current == null || !current.can(CasePermission.create)) return null;
     return () => Navigator.of(context).push(AddNewCaseView.route(current));
   }
 

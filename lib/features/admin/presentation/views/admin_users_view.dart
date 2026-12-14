@@ -192,6 +192,10 @@ class _UserTile extends StatelessWidget {
         strings.adminTypeAdmin,
         Icons.admin_panel_settings_rounded,
       ),
+      AccountType.charityStaff => (
+        strings.adminTypeStaff,
+        Icons.badge_outlined,
+      ),
     };
     // The rules never let the app edit an admin account or oneself.
     final editable = !isSelf && !user.isAppAdmin;

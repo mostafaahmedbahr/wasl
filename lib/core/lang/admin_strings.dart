@@ -58,6 +58,7 @@ extension AdminStringsX on AppStrings {
   String get adminFilterSuspended => isArabic ? 'موقوفون' : 'Suspended';
   String get adminTypeDonor => isArabic ? 'متبرع' : 'Donor';
   String get adminTypeCharity => isArabic ? 'جمعية' : 'Charity';
+  String get adminTypeStaff => isArabic ? 'موظف جمعية' : 'Charity staff';
   String get adminTypeAdmin => isArabic ? 'مدير التطبيق' : 'App admin';
   String get adminStatusActive => isArabic ? 'نشط' : 'Active';
   String get adminStatusSuspended => isArabic ? 'موقوف' : 'Suspended';

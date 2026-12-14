@@ -1,4 +1,6 @@
+import 'package:wasl/core/auth/data/models/app_role.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
 
 /// Authentication snapshot read from the trusted `users/{uid}` profile.
 ///
@@ -25,6 +27,10 @@ class AppUser {
     this.organizationAddress,
     this.organizationStatus,
     this.organizationLogoUrl,
+    this.staffOrgId,
+    this.staffOrgName,
+    this.staffRole,
+    this.passwordTemporary = false,
   });
 
   final String uid;
@@ -50,6 +56,44 @@ class AppUser {
   final String? organizationStatus;
   final String? organizationLogoUrl;
 
+  // Staff only (docs v1.9): the charity this account works for and its role
+  // there, from `orgMemberships/{uid}`. [staffRole] is null once revoked.
+  final String? staffOrgId;
+  final String? staffOrgName;
+  final OrgRole? staffRole;
+
+  /// Set when the charity created the account; the staff member must pick
+  /// their own password before using the app.
+  final bool passwordTemporary;
+
+  bool get isStaff => accountType == AccountType.charityStaff;
+
+  /// The charity account itself or one of its staff: both see the charity
+  /// screens, limited by [can].
+  bool get worksForCharity => isCharity || (isStaff && staffRole != null);
+
+  /// The organization this account acts for: its own uid for a charity.
+  String? get orgId => isCharity ? uid : (isStaff ? staffOrgId : null);
+
+  /// The charity's name as shown in the app.
+  String? get orgDisplayName => isCharity
+      ? (organizationNameAr ?? organizationNameEn ?? displayName)
+      : staffOrgName;
+
+  bool get mustChangePassword => isStaff && passwordTemporary;
+
+  /// What this account may do for its charity. The charity account may do
+  /// everything; staff what their role allows (RolePermissions). Firestore
+  /// rules enforce the same matrix.
+  Set<CasePermission> get permissions {
+    if (isCharity) return {...CasePermission.values};
+    final role = staffRole;
+    if (isStaff && role != null) return RolePermissions.forRole(role);
+    return const {};
+  }
+
+  bool can(CasePermission permission) => permissions.contains(permission);
+
   bool get isDonor => accountType == AccountType.donor;
 
   bool get isCharity => accountType == AccountType.charityOrg;
@@ -63,8 +107,16 @@ class AppUser {
       isCharity &&
       (organizationStatus == null || organizationStatus != 'approved');
 
-  /// Copy with the fields the app admin can change.
-  AppUser copyWith({String? status, String? organizationStatus}) => AppUser(
+  /// Copy with the fields the app admin can change, or the staff fields.
+  AppUser copyWith({
+    String? status,
+    String? organizationStatus,
+    String? staffOrgId,
+    String? staffOrgName,
+    OrgRole? staffRole,
+    bool clearStaffRole = false,
+    bool? passwordTemporary,
+  }) => AppUser(
     uid: uid,
     email: email,
     displayName: displayName,
@@ -84,6 +136,10 @@ class AppUser {
     organizationAddress: organizationAddress,
     organizationStatus: organizationStatus ?? this.organizationStatus,
     organizationLogoUrl: organizationLogoUrl,
+    staffOrgId: staffOrgId ?? this.staffOrgId,
+    staffOrgName: staffOrgName ?? this.staffOrgName,
+    staffRole: clearStaffRole ? null : staffRole ?? this.staffRole,
+    passwordTemporary: passwordTemporary ?? this.passwordTemporary,
   );
 
   factory AppUser.fromMap({
@@ -119,6 +175,8 @@ class AppUser {
       organizationAddress: _asString(organization?['addressDetails']),
       organizationStatus: _asString(organization?['status']),
       organizationLogoUrl: _asString(organization?['logoUrl']),
+      staffOrgId: _asString(data['staffOrgId']),
+      passwordTemporary: data['passwordTemporary'] == true,
     );
   }
 

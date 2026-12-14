@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/lang/staff_strings.dart';
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/edit_requests_strings.dart';
@@ -24,9 +26,13 @@ class MoreAccountSections extends StatelessWidget {
     required this.onOpenNotifications,
     this.onEditCharity,
     this.onOpenEditRequests,
+    this.onOpenStaff,
     this.onNavigate,
     super.key,
   });
+
+  /// The charity's staff (docs v1.9); for the charity and its ORG_ADMIN.
+  final VoidCallback? onOpenStaff;
 
   /// Edit requests between charities; the overdue queue for the app admin.
   final VoidCallback? onOpenEditRequests;
@@ -64,17 +70,27 @@ class MoreAccountSections extends StatelessWidget {
       onTap: onOpenProfile,
     );
 
-    if (user.isCharity) {
+    if (user.worksForCharity) {
       return SectionCard(
         title: strings.moreManageSection,
         children: [
-          // One entry: details, logo and bank info share one form.
-          SettingsActionTile(
-            icon: Icons.apartment_rounded,
-            title: strings.moreCharityData,
-            subtitle: strings.moreCharityDataHint,
-            onTap: onEditCharity,
-          ),
+          // One entry: details, logo and bank info share one form. Only the
+          // charity account edits its own profile.
+          if (user.isCharity)
+            SettingsActionTile(
+              icon: Icons.apartment_rounded,
+              title: strings.moreCharityData,
+              subtitle: strings.moreCharityDataHint,
+              onTap: onEditCharity,
+            ),
+          if (user.can(CasePermission.manageMembers))
+            SettingsActionTile(
+              key: const ValueKey('more-staff'),
+              icon: Icons.groups_rounded,
+              title: strings.staffTitle,
+              subtitle: strings.staffMoreHint,
+              onTap: onOpenStaff,
+            ),
           SettingsActionTile(
             icon: Icons.rate_review_outlined,
             title: strings.editRequestsTitle,

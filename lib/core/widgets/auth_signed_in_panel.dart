@@ -70,7 +70,12 @@ class AuthSignedInPanel extends StatelessWidget {
               SizedBox(height: 10.sp),
               _InfoRow(
                 label: strings.authAccountType,
-                value: user.isCharity ? strings.authCharity : strings.authDonor,
+                value: user.isStaff
+                    ? (user.staffRole?.label(strings.isArabic) ??
+                          strings.authCharity)
+                    : user.isCharity
+                    ? strings.authCharity
+                    : strings.authDonor,
               ),
               if (user.governorate != null) ...[
                 SizedBox(height: 10.sp),

@@ -1,4 +1,5 @@
 import 'package:wasl/core/auth/data/models/app_role.dart';
+import 'package:wasl/core/cases/data/models/case_enums.dart';
 
 /// Operations on household cases and their aid, used to gate UI actions.
 enum CasePermission {
@@ -28,6 +29,9 @@ enum CasePermission {
 
   /// Invite, change or revoke organization members.
   manageMembers,
+
+  /// Confirm or reject donors' receipts (moves the funding counter).
+  reviewDonations,
 }
 
 /// Single source of truth for "which role can do what" on the client.
@@ -52,7 +56,11 @@ abstract final class RolePermissions {
       CasePermission.view,
       CasePermission.viewReports,
     },
-    OrgRole.aidOfficer: {CasePermission.disburse, CasePermission.view},
+    OrgRole.aidOfficer: {
+      CasePermission.disburse,
+      CasePermission.reviewDonations,
+      CasePermission.view,
+    },
     OrgRole.viewer: {CasePermission.view, CasePermission.viewReports},
   };
 
@@ -69,4 +77,19 @@ abstract final class RolePermissions {
 
   static bool can(UserRoles roles, CasePermission permission) =>
       forUser(roles).contains(permission);
+
+  /// The permission one status step needs; mirrors `statusPermission` in
+  /// firestore.rules.
+  static CasePermission forStatusChange(CaseStatus from, CaseStatus to) =>
+      switch (to) {
+        CaseStatus.archived => CasePermission.archive,
+        CaseStatus.completed => CasePermission.disburse,
+        CaseStatus.approved => CasePermission.approve,
+        CaseStatus.rejected when from == CaseStatus.accepted =>
+          CasePermission.approve,
+        CaseStatus.accepted ||
+        CaseStatus.needsCompletion ||
+        CaseStatus.rejected => CasePermission.review,
+        _ => CasePermission.edit,
+      };
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
+import 'package:wasl/core/auth/data/services/org_access.dart';
 import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/edit_requests_strings.dart';
@@ -48,11 +50,17 @@ class EditRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final color = _statusColor();
+    // The owner's decision needs the "approve" role (ORG_ADMIN, docs v1.9);
+    // the app admin decides overdue requests.
     final canDecide =
-        request.isPending && role != EditRequestCardRole.requester;
+        request.isPending &&
+        (role == EditRequestCardRole.admin ||
+            (role == EditRequestCardRole.owner &&
+                OrgAccess.can(CasePermission.approve)));
     final canResubmit =
         role == EditRequestCardRole.requester &&
         request.status == EditRequestStatus.clarification &&
+        OrgAccess.can(CasePermission.create) &&
         onResubmit != null;
 
     return Container(

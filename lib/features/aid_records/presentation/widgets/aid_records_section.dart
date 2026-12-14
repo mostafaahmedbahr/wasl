@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
+import 'package:wasl/core/auth/data/services/org_access.dart';
 import 'package:wasl/core/cases/data/models/aid_record.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/di/service_locator.dart';
@@ -76,11 +78,10 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final canAdd = !context
-        .read<AidRecordsCubit>()
-        .householdCase
-        .status
-        .isFinal;
+    // Recording aid needs the "disburse" role (docs v1.9).
+    final canAdd =
+        OrgAccess.can(CasePermission.disburse) &&
+        !context.read<AidRecordsCubit>().householdCase.status.isFinal;
     return BlocBuilder<AidRecordsCubit, AidRecordsState>(
       builder: (context, state) {
         final history = state.history;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
+import 'package:wasl/core/auth/data/services/org_access.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -43,6 +45,16 @@ class CaseManageActions extends StatelessWidget {
     final showFunding =
         publicCase != null && !publicCase.isClosed && !status.isClosed;
     final collected = formatMoney(summary.funding.collectedAmount);
+    // What this account's role allows (docs v1.9); the rules check it too.
+    final canEdit = !status.isFinal && OrgAccess.can(CasePermission.edit);
+    final canMove = status.allowedNext.any(
+      (next) => OrgAccess.can(RolePermissions.forStatusChange(status, next)),
+    );
+    final canPublish =
+        !status.isClosed && OrgAccess.can(CasePermission.approve);
+    final canDeliver =
+        status.canTransitionTo(CaseStatus.completed) &&
+        OrgAccess.can(CasePermission.disburse);
     final required = formatMoney(summary.requiredAmount);
 
     return Column(
@@ -52,9 +64,7 @@ class CaseManageActions extends StatelessWidget {
           _Banner(
             key: const ValueKey('case-funded-banner'),
             text: strings.caseFundedBanner(collected, required),
-            action: status.canTransitionTo(CaseStatus.completed)
-                ? onMarkDelivered
-                : null,
+            action: canDeliver ? onMarkDelivered : null,
             actionLabel: strings.caseMarkDeliveredAction,
             isSaving: isSaving,
           )
@@ -68,7 +78,7 @@ class CaseManageActions extends StatelessWidget {
           ),
         Row(
           children: [
-            if (!status.isFinal)
+            if (canEdit)
               Expanded(
                 child: OutlinedButton.icon(
                   key: const ValueKey('case-edit'),
@@ -77,9 +87,8 @@ class CaseManageActions extends StatelessWidget {
                   label: Text(strings.caseEditAction),
                 ),
               ),
-            if (!status.isFinal && status.allowedNext.isNotEmpty)
-              SizedBox(width: 10.r),
-            if (status.allowedNext.isNotEmpty)
+            if (canEdit && canMove) SizedBox(width: 10.r),
+            if (canMove)
               Expanded(
                 child: OutlinedButton.icon(
                   key: const ValueKey('case-status'),
@@ -95,7 +104,7 @@ class CaseManageActions extends StatelessWidget {
               ),
           ],
         ),
-        if (!status.isClosed) ...[
+        if (canPublish) ...[
           SizedBox(height: 10.r),
           FilledButton.icon(
             key: const ValueKey('case-publish'),

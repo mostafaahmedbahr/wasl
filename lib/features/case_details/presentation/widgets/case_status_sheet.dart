@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/auth/data/models/role_permissions.dart';
+import 'package:wasl/core/auth/data/services/org_access.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/case_manage_strings.dart';
@@ -70,7 +72,12 @@ class _StatusList extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final isArabic = strings.isArabic;
-    final options = CaseStatus.values.where(current.canTransitionTo);
+    // Only the steps this account's role may take (docs v1.9).
+    final options = CaseStatus.values.where(
+      (next) =>
+          current.canTransitionTo(next) &&
+          OrgAccess.can(RolePermissions.forStatusChange(current, next)),
+    );
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(12.r, 0, 12.r, 12.r),

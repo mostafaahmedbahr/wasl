@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/auth/data/services/org_access.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
@@ -50,7 +51,9 @@ class BottomNavView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = user.accountType.navItems;
+    final items = user.navItems;
+    // Screens pushed above the shell hide what the role may not do.
+    OrgAccess.adopt(user);
 
     return MultiBlocProvider(
       providers: [
