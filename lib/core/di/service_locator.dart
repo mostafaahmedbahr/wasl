@@ -3,6 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/features/activity_log/data/repos_impl/unavailable_activity_log_repository.dart';
+import 'package:wasl/features/activity_log/data/repos_impl/firebase_activity_log_repository.dart';
+import 'package:wasl/features/activity_log/data/repos/activity_log_repository.dart';
 import 'package:wasl/features/staff/data/repos_impl/unavailable_staff_repository.dart';
 import 'package:wasl/features/staff/data/repos_impl/firebase_staff_repository.dart';
 import 'package:wasl/features/staff/data/repos_impl/firebase_staff_password_repository.dart';
@@ -265,6 +268,14 @@ void _registerFirebaseRepositories() {
       sl<CaseOrgResolver>(),
     ),
   );
+  sl.registerLazySingleton<ActivityLogRepository>(
+    () => FirebaseActivityLogRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+      sl<OrgCasesStore>(),
+    ),
+  );
   sl.registerLazySingleton<StaffPasswordRepository>(
     () => FirebaseStaffPasswordRepository(
       sl<FirebaseAuth>(),
@@ -355,6 +366,9 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<StaffPasswordRepository>(
     () => const UnavailableStaffRepository(),
+  );
+  sl.registerLazySingleton<ActivityLogRepository>(
+    () => const UnavailableActivityLogRepository(),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),

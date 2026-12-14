@@ -26,6 +26,11 @@ extension NotificationsStringsX on AppStrings {
     return label == null || label.isEmpty ? '' : label;
   }
 
+  String _note(AppNotification n) {
+    final note = n.reason;
+    return note == null || note.isEmpty ? '' : ': $note';
+  }
+
   String notificationTitle(AppNotification n) => switch (n.kind) {
     AppNotificationKind.newDonation =>
       isArabic ? 'تبرع جديد بانتظار المراجعة' : 'New donation to review',
@@ -39,6 +44,14 @@ extension NotificationsStringsX on AppStrings {
       isArabic ? 'تم اعتماد الجمعية' : 'Your charity is approved',
     AppNotificationKind.charityRejected =>
       isArabic ? 'لم يتم اعتماد الجمعية' : 'Your charity was not approved',
+    AppNotificationKind.editRequestReceived =>
+      isArabic ? 'طلب تعديل جديد' : 'New edit request',
+    AppNotificationKind.editRequestApproved =>
+      isArabic ? 'تمت الموافقة على طلب التعديل' : 'Edit request approved',
+    AppNotificationKind.editRequestRejected =>
+      isArabic ? 'تم رفض طلب التعديل' : 'Edit request rejected',
+    AppNotificationKind.editRequestClarification =>
+      isArabic ? 'طلب توضيح على طلب التعديل' : 'Clarification requested',
   };
 
   String notificationBody(AppNotification n) {
@@ -74,6 +87,22 @@ extension NotificationsStringsX on AppStrings {
         isArabic
             ? 'تواصل مع إدارة التطبيق لمراجعة بيانات الجمعية.'
             : 'Contact the app administration to review your details.',
+      AppNotificationKind.editRequestReceived =>
+        isArabic
+            ? '${n.caseTitle ?? 'جمعية أخرى'} طلبت تصحيح ملف ${n.caseCode ?? ''}. راجعه ورد عليه.'
+            : '${n.caseTitle ?? 'Another charity'} asked to correct file ${n.caseCode ?? ''}. Review and answer it.',
+      AppNotificationKind.editRequestApproved =>
+        isArabic
+            ? 'الجمعية المالكة وافقت على طلبك لملف ${n.caseCode ?? ''}${_note(n)}'
+            : 'The owning charity approved your request on file ${n.caseCode ?? ''}${_note(n)}',
+      AppNotificationKind.editRequestRejected =>
+        isArabic
+            ? 'طلبك لملف ${n.caseCode ?? ''} اترفض${_note(n)}'
+            : 'Your request on file ${n.caseCode ?? ''} was rejected${_note(n)}',
+      AppNotificationKind.editRequestClarification =>
+        isArabic
+            ? 'الجمعية المالكة محتاجة توضيح لطلبك على ملف ${n.caseCode ?? ''}${_note(n)}. ابعت نسخة جديدة.'
+            : 'The owning charity needs more detail on file ${n.caseCode ?? ''}${_note(n)}. Send a new version.',
     };
   }
 }

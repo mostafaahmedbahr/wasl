@@ -297,6 +297,10 @@ extension AuthStringsX on AppStrings {
       isArabic
           ? 'تم إيقاف هذا الحساب. تواصل مع إدارة التطبيق.'
           : 'This account is suspended. Contact the app administration.',
+    'charity_suspended' =>
+      isArabic
+          ? 'الجمعية اللي بتشتغل فيها موقوفة حالياً من إدارة التطبيق، فمش هتقدر تدخل لحد ما تتفعّل تاني. تواصل مع مدير الجمعية.'
+          : 'Your charity is currently stopped by the app administration, so you cannot sign in until it is active again. Contact your charity’s manager.',
     'staff_access_revoked' =>
       isArabic
           ? 'الجمعية أوقفت صلاحية هذا الحساب. تواصل مع مدير الجمعية.'

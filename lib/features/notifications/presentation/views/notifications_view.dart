@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
+import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/notifications_strings.dart';
 import 'package:wasl/core/notifications/data/models/app_notification.dart';
@@ -54,6 +56,12 @@ class _NotificationsViewState extends State<NotificationsView> {
   }
 
   void _open(AppNotification notification) {
+    if (notification.kind.isEditRequest) {
+      Navigator.of(
+        context,
+      ).push(EditRequestsView.route(mode: EditRequestsMode.charity));
+      return;
+    }
     final openDonations = widget.onOpenDonations;
     final isDonation =
         notification.kind != AppNotificationKind.charityApproved &&

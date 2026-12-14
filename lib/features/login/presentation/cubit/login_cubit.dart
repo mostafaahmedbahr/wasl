@@ -37,6 +37,17 @@ class LoginCubit extends Cubit<LoginState> {
           ),
         );
       }
+    } on AuthFailure catch (failure) {
+      // A stopped account starts on the form with the reason.
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: LoginStatus.idle,
+            clearUser: true,
+            errorCode: failure.code,
+          ),
+        );
+      }
     } catch (_) {
       if (!isClosed) {
         emit(

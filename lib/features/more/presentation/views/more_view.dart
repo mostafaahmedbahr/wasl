@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/features/activity_log/presentation/views/activity_log_view.dart';
 import 'package:wasl/features/staff/presentation/views/staff_view.dart';
 import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
 import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
@@ -99,6 +100,8 @@ class MoreView extends StatelessWidget {
                 ),
               ),
               onOpenStaff: () => Navigator.of(context).push(StaffView.route()),
+              onOpenActivity: () =>
+                  Navigator.of(context).push(ActivityLogView.route()),
               onOpenNotifications: () => _openNotifications(context),
               onOpenProfile: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

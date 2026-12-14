@@ -30,6 +30,9 @@ class OrgMembership {
     required this.displayName,
     required this.email,
     this.assignedAt,
+    this.assignedByUid = '',
+    this.updatedAt,
+    this.updatedByUid = '',
   });
 
   static const String collection = 'orgMemberships';
@@ -42,6 +45,11 @@ class OrgMembership {
   final String displayName;
   final String email;
   final DateTime? assignedAt;
+  final String assignedByUid;
+
+  /// The last role or status change, when there was one.
+  final DateTime? updatedAt;
+  final String updatedByUid;
 
   bool get isActive => status == MembershipStatus.active;
 
@@ -52,6 +60,7 @@ class OrgMembership {
     final role = OrgRole.fromBackend(data['role']);
     if (orgId is! String || orgId.isEmpty || role == null) return null;
     final assignedAt = data['assignedAt'];
+    final updatedAt = data['updatedAt'];
     return OrgMembership(
       uid: uid,
       orgId: orgId,
@@ -61,6 +70,9 @@ class OrgMembership {
       displayName: _text(data['displayName']),
       email: _text(data['email']),
       assignedAt: assignedAt is Timestamp ? assignedAt.toDate() : null,
+      assignedByUid: _text(data['assignedByUid']),
+      updatedAt: updatedAt is Timestamp ? updatedAt.toDate() : null,
+      updatedByUid: _text(data['updatedByUid']),
     );
   }
 
@@ -74,6 +86,9 @@ class OrgMembership {
         displayName: displayName,
         email: email,
         assignedAt: assignedAt,
+        assignedByUid: assignedByUid,
+        updatedAt: updatedAt,
+        updatedByUid: updatedByUid,
       );
 
   static String _text(Object? value) => value is String ? value.trim() : '';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/cases/data/models/case_enums.dart';
@@ -18,18 +19,17 @@ const _donor = AppUser(
   accountType: AccountType.donor,
 );
 
-Donation _donation(String id, String caseId, DonationStatus status) =>
-    Donation(
-      id: id,
-      donorUid: _donor.uid,
-      donorName: 'Donor',
-      caseId: caseId,
-      caseTitle: 'Case $caseId',
-      orgId: 'org-1',
-      amount: 100,
-      status: status,
-      createdAt: DateTime(2026, 12, 1),
-    );
+Donation _donation(String id, String caseId, DonationStatus status) => Donation(
+  id: id,
+  donorUid: _donor.uid,
+  donorName: 'Donor',
+  caseId: caseId,
+  caseTitle: 'Case $caseId',
+  orgId: 'org-1',
+  amount: 100,
+  status: status,
+  createdAt: DateTime(2026, 12, 1),
+);
 
 class _FakeActivity implements ActivityRepository {
   final donations = StreamController<List<Donation>>.broadcast();
@@ -50,6 +50,12 @@ class _FakeActivity implements ActivityRepository {
 
   @override
   Stream<String?> charityStatus() => const Stream.empty();
+
+  @override
+  Stream<List<EditRequest>> incomingEditRequests() => const Stream.empty();
+
+  @override
+  Stream<List<EditRequest>> sentEditRequests() => const Stream.empty();
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
@@ -96,10 +102,8 @@ void main() {
   });
 
   test('a public case closed as completed reads as aid delivered', () {
-    PublicCase closed(String? reason) => PublicCase.fromMap('c1', {
-      'status': 'closed',
-      'closedReason': ?reason,
-    });
+    PublicCase closed(String? reason) =>
+        PublicCase.fromMap('c1', {'status': 'closed', 'closedReason': ?reason});
 
     expect(closed('completed').isCompleted, isTrue);
     expect(closed('completed').closedReason, CaseStatus.completed);

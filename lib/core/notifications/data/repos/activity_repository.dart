@@ -1,3 +1,4 @@
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
 
 /// Live Firestore feeds the notification center watches. Each stream reads
@@ -18,4 +19,11 @@ abstract interface class ActivityRepository {
   /// The charity account's review status (`pending` / `approved` /
   /// `rejected`).
   Stream<String?> charityStatus();
+
+  /// Edit requests other charities sent this charity that wait for its
+  /// decision (docs v1.9).
+  Stream<List<EditRequest>> incomingEditRequests();
+
+  /// Edit requests this charity sent, with their answers.
+  Stream<List<EditRequest>> sentEditRequests();
 }

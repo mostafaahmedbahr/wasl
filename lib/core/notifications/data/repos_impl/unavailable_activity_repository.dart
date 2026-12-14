@@ -1,3 +1,4 @@
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
 import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
 
@@ -17,4 +18,10 @@ class UnavailableActivityRepository implements ActivityRepository {
 
   @override
   Stream<String?> charityStatus() => const Stream.empty();
+
+  @override
+  Stream<List<EditRequest>> incomingEditRequests() => const Stream.empty();
+
+  @override
+  Stream<List<EditRequest>> sentEditRequests() => const Stream.empty();
 }

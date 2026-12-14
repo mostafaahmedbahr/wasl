@@ -22,7 +22,26 @@ enum AppNotificationKind implements BackendEnum {
   charityApproved('charity_approved'),
 
   /// Charity: the app admin rejected the charity.
-  charityRejected('charity_rejected');
+  charityRejected('charity_rejected'),
+
+  /// Owning charity: another charity asked to correct one of its families
+  /// (docs v1.9). Only for those who decide (the charity, ORG_ADMIN).
+  editRequestReceived('edit_request_received'),
+
+  /// Requesting charity: the owner (or the app admin) answered its edit
+  /// request. [AppNotification.reason] carries the owner's note.
+  editRequestApproved('edit_request_approved'),
+  editRequestRejected('edit_request_rejected'),
+  editRequestClarification('edit_request_clarification');
+
+  /// Opens the edit requests inbox rather than the donations list.
+  bool get isEditRequest => switch (this) {
+    editRequestReceived ||
+    editRequestApproved ||
+    editRequestRejected ||
+    editRequestClarification => true,
+    _ => false,
+  };
 
   const AppNotificationKind(this.backendValue);
 

@@ -139,7 +139,7 @@
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/cases_rules_test.js"`
 - (v1.8) **اختبار قواعد طلبات التعديل والفهرس** (37 حالة):
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/edit_requests_rules_test.js"`
-- (v1.9) **اختبار قواعد الموظفين والأدوار** (45 حالة: إنشاء الحساب والعضوية، كل دور، الإيقاف، كلمة المرور المؤقتة):
+- (v1.9) **اختبار قواعد الموظفين والأدوار** (52 حالة: إنشاء الحساب والعضوية، كل دور، الإيقاف، كلمة المرور المؤقتة، واستعلامات سجل النشاط وإشعارات طلبات التعديل):
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/staff_rules_test.js"`
 
 ## 4. حدود الثقة — عمليات التطبيق بدون Cloud Functions

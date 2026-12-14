@@ -29,15 +29,21 @@ class FirebaseLoginRepository implements LoginRepository {
 
     try {
       final profile = await _readProfile(user.uid);
-      if (profile == null || profile.isSuspended) {
+      if (profile == null) {
         await _signOutQuietly();
         return null;
       }
+      if (profile.isSuspended) {
+        // Signed out, and the login form says why (docs v1.9).
+        await _signOutQuietly();
+        throw const AuthFailure('account_suspended');
+      }
       return profile;
     } on AuthFailure {
-      // A staff member whose access was revoked starts signed out.
+      // Suspended account, revoked staff, or a staff member whose charity
+      // is suspended: start signed out with the reason.
       await _signOutQuietly();
-      return null;
+      rethrow;
     } catch (_) {
       // A restored session must never block the login form.
       return null;
@@ -120,8 +126,25 @@ class FirebaseLoginRepository implements LoginRepository {
         membership.orgId != user.staffOrgId) {
       throw const AuthFailure('staff_access_revoked');
     }
+    // The rules let staff read their charity's profile only while the
+    // charity is usable (not suspended, rejected or turned off), so a
+    // refusal here means the charity is stopped (docs 07 Q10).
+    final Map<String, dynamic>? org;
+    try {
+      org = (await _firestore.collection(_users).doc(membership.orgId).get())
+          .data();
+    } on FirebaseException catch (error) {
+      if (error.code == 'permission-denied') {
+        throw const AuthFailure('charity_suspended');
+      }
+      rethrow;
+    }
+    final profile = org?['organizationProfile'];
+    final liveName = profile is Map ? profile['nameAr'] : null;
     return user.copyWith(
-      staffOrgName: membership.orgName,
+      staffOrgName: liveName is String && liveName.trim().isNotEmpty
+          ? liveName.trim()
+          : membership.orgName,
       staffRole: membership.role,
     );
   }

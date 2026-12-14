@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/lang/activity_log_strings.dart';
 import 'package:wasl/core/lang/staff_strings.dart';
 import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
@@ -27,12 +28,16 @@ class MoreAccountSections extends StatelessWidget {
     this.onEditCharity,
     this.onOpenEditRequests,
     this.onOpenStaff,
+    this.onOpenActivity,
     this.onNavigate,
     super.key,
   });
 
   /// The charity's staff (docs v1.9); for the charity and its ORG_ADMIN.
   final VoidCallback? onOpenStaff;
+
+  /// Who did what in the charity (docs v1.9); same audience as staff.
+  final VoidCallback? onOpenActivity;
 
   /// Edit requests between charities; the overdue queue for the app admin.
   final VoidCallback? onOpenEditRequests;
@@ -90,6 +95,14 @@ class MoreAccountSections extends StatelessWidget {
               title: strings.staffTitle,
               subtitle: strings.staffMoreHint,
               onTap: onOpenStaff,
+            ),
+          if (user.can(CasePermission.manageMembers))
+            SettingsActionTile(
+              key: const ValueKey('more-activity'),
+              icon: Icons.history_rounded,
+              title: strings.activityTitle,
+              subtitle: strings.activitySubtitle,
+              onTap: onOpenActivity,
             ),
           SettingsActionTile(
             icon: Icons.rate_review_outlined,

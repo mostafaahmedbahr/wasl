@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
@@ -29,6 +30,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   static const String _donorFeed = 'donor';
   static const String _statusFeed = 'status';
   static const String _caseFeed = 'case';
+  static const String _editInFeed = 'edit-in';
+  static const String _editOutFeed = 'edit-out';
 
   final ActivityRepository _repository;
   final NotificationStore _store;
@@ -66,6 +69,16 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       // Staff hear about receipts only when their role reviews them.
       if (user.can(CasePermission.reviewDonations)) {
         _listen(_repository.pendingDonations(), _onPendingDonations);
+      }
+    }
+    if (user.worksForCharity) {
+      // Edit requests (docs v1.9): new ones for those who decide, answers
+      // for those who send them.
+      if (user.can(CasePermission.approve)) {
+        _listen(_repository.incomingEditRequests(), _onIncomingEditRequests);
+      }
+      if (user.can(CasePermission.create)) {
+        _listen(_repository.sentEditRequests(), _onSentEditRequests);
       }
     } else if (user.isDonor) {
       _listen(_repository.myDonations(), _onMyDonations);
@@ -156,6 +169,46 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           ),
     ];
     _publish(_caseFeed, fresh, completedCaseIds: caseIds);
+  }
+
+  void _onIncomingEditRequests(List<EditRequest> requests) {
+    final fresh = <AppNotification>[
+      for (final request in requests)
+        if (request.isPending && _isNew('edit:${request.id}:new'))
+          AppNotification(
+            key: 'edit:${request.id}:new',
+            kind: AppNotificationKind.editRequestReceived,
+            createdAt: request.createdAt ?? _clock(),
+            caseCode: request.caseCode,
+            caseTitle: request.requesterOrgName,
+          ),
+    ];
+    _publish(_editInFeed, fresh);
+  }
+
+  void _onSentEditRequests(List<EditRequest> requests) {
+    final fresh = <AppNotification>[];
+    for (final request in requests) {
+      final kind = switch (request.status) {
+        EditRequestStatus.approved => AppNotificationKind.editRequestApproved,
+        EditRequestStatus.rejected => AppNotificationKind.editRequestRejected,
+        EditRequestStatus.clarification =>
+          AppNotificationKind.editRequestClarification,
+        EditRequestStatus.newRequest => null,
+      };
+      final key = 'edit:${request.id}:${request.status.backendValue}';
+      if (kind == null || !_isNew(key)) continue;
+      fresh.add(
+        AppNotification(
+          key: key,
+          kind: kind,
+          createdAt: request.decidedAt ?? _clock(),
+          caseCode: request.caseCode,
+          reason: request.decisionNote.isEmpty ? null : request.decisionNote,
+        ),
+      );
+    }
+    _publish(_editOutFeed, fresh);
   }
 
   void _onCharityStatus(String? status) {

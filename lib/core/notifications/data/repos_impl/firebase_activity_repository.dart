@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/cases/data/models/public_case.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
@@ -78,6 +79,38 @@ class FirebaseActivityRepository implements ActivityRepository {
       },
     );
   }
+
+  /// Filters match the editRequests read rule (owner or requester org).
+  @override
+  Stream<List<EditRequest>> incomingEditRequests() async* {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final orgId = await _orgResolver.ownerOrgIdOf(user);
+    yield* _firestore
+        .collection('editRequests')
+        .where('ownerOrgId', isEqualTo: orgId)
+        .where('status', isEqualTo: EditRequestStatus.newRequest.backendValue)
+        .limit(pendingLimit)
+        .snapshots()
+        .map(_editRequests);
+  }
+
+  @override
+  Stream<List<EditRequest>> sentEditRequests() async* {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final orgId = await _orgResolver.ownerOrgIdOf(user);
+    yield* _firestore
+        .collection('editRequests')
+        .where('requesterOrgId', isEqualTo: orgId)
+        .limit(pendingLimit)
+        .snapshots()
+        .map(_editRequests);
+  }
+
+  static List<EditRequest> _editRequests(
+    QuerySnapshot<Map<String, dynamic>> s,
+  ) => [for (final doc in s.docs) EditRequest.fromMap(doc.id, doc.data())];
 
   @override
   Stream<String?> charityStatus() {

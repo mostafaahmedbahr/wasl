@@ -56,6 +56,18 @@ async function getDoc(auth, path) {
   return res.ok ? 'allow' : `deny(${res.status})`;
 }
 
+
+async function list(auth, collection, filters) {
+  const where = filters.length === 1
+    ? { fieldFilter: { field: { fieldPath: filters[0][0] }, op: 'EQUAL', value: val(filters[0][1]) } }
+    : { compositeFilter: { op: 'AND', filters: filters.map(([f, v]) => ({
+        fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: val(v) } })) } };
+  const res = await fetch(`${BASE}:runQuery`, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: collection }], where } }) });
+  return res.ok ? 'allow' : `deny(${res.status})`;
+}
+
 let failed = 0;
 function expect(name, want, got) {
   const ok = got.startsWith(want);
@@ -224,6 +236,15 @@ const reject = (id, by) => ({ path: `donations/${id}`, mask: ['status', 'reviewe
     parentRequestId: null, createdAt: SERVER, updatedAt: SERVER } });
   expect('viewer sends an edit request', 'deny', await commit(viewer, [editRequest('e1', 'viewer')]));
   expect('staff admin sends an edit request', 'allow', await commit(staffAdmin, [editRequest('e2', 'staff-admin')]));
+
+  // ---- Activity log + edit-request alerts (docs v1.9) ----
+  expect('staff admin lists aid records', 'allow', await list(staffAdmin, 'aidRecords', [['orgId', 'org-1']]));
+  expect('staff admin lists confirmed donations', 'allow', await list(staffAdmin, 'donations', [['orgId', 'org-1'], ['status', 'confirmed']]));
+  expect('staff admin lists incoming edit requests', 'allow', await list(staffAdmin, 'editRequests', [['ownerOrgId', 'org-1'], ['status', 'new']]));
+  expect('clerk lists sent edit requests', 'allow', await list(clerk, 'editRequests', [['requesterOrgId', 'org-1']]));
+  expect('staff admin lists the staff', 'allow', await list(staffAdmin, 'orgMemberships', [['orgId', 'org-1']]));
+  expect('viewer lists the staff', 'deny', await list(viewer, 'orgMemberships', [['orgId', 'org-1']]));
+  expect('suspended charity staff lists aid', 'deny', await list(outsider, 'aidRecords', [['orgId', 'org-susp']]));
 
   // ---- Temporary password ----
   expect('staff clears its temporary password', 'allow', await commit(viewer, [{ path: 'users/viewer', mask: ['passwordTemporary', 'updatedAt'],
