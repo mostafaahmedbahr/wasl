@@ -14,6 +14,7 @@ households/{householdId}
   └─ householdMembers/{memberId}
   └─ visits/{visitId}
 identity_index/{version:hash}          ⛔ الخادم فقط
+identityLookup/{nationalIdHash}        (v1.8) مرجع الأسر لكل رقم مُجزَّأ، get فقط
 editRequests/{requestId}
 aidRecords/{aidId}
 needs/{needId}
@@ -67,11 +68,16 @@ reports/{reportId}                     (مخرجات معتمدة)
 `keyVersion`, `createdAt`, `lastUpdatedAt`.
 > مستند واحد لكل hash؛ تعدد الأسر = عناصر متعددة في المصفوفة، **بدون دمج**.
 
+### `identityLookup/{nationalIdHash}` (v1.8)
+`owners` (map: `householdId → {ownerOrgId, caseCode}`), `lastHouseholdId`, `updatedAt`.
+> بديل `identity_index` بدون خادم: لا اسم ولا عنوان ولا هاتف، فقط أي أسرة تحمل نفس رقم رب الأسرة المُجزَّأ وأي جمعية تملكها. يُكتب مع إنشاء الحالة في نفس الـ transaction (`set` مع `merge`)، والحالات القديمة تُضاف مرة واحدة لكل جمعية على كل جهاز عند فتح لوحة التحكم. الكتابة إدخال واحد لكل مرة، من مالك الأسرة فقط، ومطابق للأسرة (`getAfter`). القراءة `get` للجمعيات المعتمدة ومدير التطبيق، و`list` ممنوع.
+
 ### `editRequests/{requestId}`
-`householdId`, `requesterOrgId`, `ownerOrgId`, `fieldPath`, `oldValueRef`, `newValue`,
-`reason`, `status` (`new|review|clarification|approved|rejected|escalated`),
-`decidedBy`, `decidedAt`, `decisionNote`, `escalatedAt`, `parentRequestId?`,
+`householdId`, `caseCode`, `nationalIdHash`, `ownerOrgId`, `requesterOrgId`, `requesterOrgName`, `requesterUid`,
+`note` (التصحيح المطلوب نصاً)، `reason`, `status` (`new|clarification|approved|rejected`),
+`decisionNote`, `decidedByUid`, `decidedByAdmin`, `decidedAt`, `parentRequestId?`,
 `createdAt`, `updatedAt`.
+> (v1.8) لا `fieldPath`/`newValue`/`oldValueRef`: الطلب ملاحظة حرة تطبّقها الجمعية المالكة بنفسها. لا حالة `review` ولا `escalated` مخزّنة: الطلب `new` الأقدم من 72 ساعة «متأخر» وقت القراءة.
 
 ### `aidRecords/{aidId}`
 `householdId`, `orgId`, `staffUid`, `typeId`, `amount?`, `quantity?`, `unit?`,
@@ -170,11 +176,12 @@ new ──▶ review ──▶ approved ──▶ partially_funded ──▶ ful
 
 ### حالة طلب التعديل
 ```text
-new ──▶ review ──┬──▶ approved ──▶ (تطبيق + Audit)
-                 ├──▶ rejected
-                 ├──▶ clarification ──▶ new (نسخة جديدة، parentRequestId)
-                 └──▶ escalated ──▶ (قرار إدارة: approved | rejected)
+new ──┬──▶ approved ──▶ (الجمعية المالكة تطبّق التصحيح بنفسها)
+      ├──▶ rejected (بملاحظة)
+      ├──▶ clarification (بملاحظة) ──▶ new (نسخة جديدة، parentRequestId)
+      └── (بعد 72 ساعة بدون قرار: الإدارة) ──▶ approved | rejected
 ```
+(v1.8) قرار واحد فقط من `new`، ولا رجوع بعده.
 
 ### حالة المساعدة
 ```text

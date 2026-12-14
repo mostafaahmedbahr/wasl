@@ -533,6 +533,131 @@ service cloud.firestore {
         && next.updatedAt == request.time;
     }
 
+    // ===== Edit requests (docs v1.8, OWN-1..6): no Cloud Functions =====
+    // Another charity cannot read a household it does not own. To ask the
+    // owner for a correction it needs to know the family is registered:
+    // identityLookup/{nationalIdHash} maps the head's hashed national id to
+    // the households (and owners) that carry it. It is `get` only, never
+    // `list`, and only for approved charities: knowing a hash needs the
+    // national id itself plus the app's pepper (accepted v1.4 risk, MATCH-6).
+
+    function identityLookupDoc(hash) {
+      return /databases/$(database)/documents/identityLookup/$(hash);
+    }
+
+    function editRequestDoc(requestId) {
+      return /databases/$(database)/documents/editRequests/$(requestId);
+    }
+
+    // An approved charity account, or a member of an org with claims.
+    function isApprovedCharity() {
+      return hasOrgRole()
+        || (isCharityAccount()
+          && myProfile().get('organizationProfile', {}).get('status', 'pending')
+            == 'approved');
+    }
+
+    // Adds (or rewrites, identically) one household's entry, written by the
+    // household's owner. `lastHouseholdId` names the entry so the rule can
+    // check it against the household itself.
+    function isLookupEntryWrite(hash, before) {
+      let data = request.resource.data;
+      let id = data.lastHouseholdId;
+      let entry = data.owners[id];
+      let household = getAfter(householdDoc(id)).data;
+      return data.keys().hasOnly(['owners', 'lastHouseholdId', 'updatedAt'])
+        && data.owners is map
+        && data.owners.diff(before).affectedKeys().hasOnly([id])
+        && entry.keys().hasOnly(['ownerOrgId', 'caseCode'])
+        && entry.ownerOrgId == household.ownerOrgId
+        && entry.caseCode == household.caseCode
+        && household.nationalIdHash == hash
+        && canCreateCaseFor(household.ownerOrgId)
+        && data.updatedAt == request.time;
+    }
+
+    match /identityLookup/{hash} {
+      allow get: if isApprovedCharity() || isAppAdmin();
+      allow list: if false;
+      allow create: if isLookupEntryWrite(hash, {});
+      allow update: if isLookupEntryWrite(hash, resource.data.owners);
+      allow delete: if false;
+    }
+
+    // OWN-1/2: a free-text correction (`note`) + reason, aimed at a household
+    // the lookup says the owner holds. A resubmission after "clarification"
+    // links its parent (OWN-6).
+    function isNewEditRequest() {
+      let d = request.resource.data;
+      let lookup = get(identityLookupDoc(d.nationalIdHash)).data;
+      let parentId = d.get('parentRequestId', null);
+      return d.keys().hasOnly(['householdId', 'caseCode', 'nationalIdHash',
+          'ownerOrgId', 'requesterOrgId', 'requesterOrgName', 'requesterUid',
+          'note', 'reason', 'status', 'parentRequestId', 'createdAt',
+          'updatedAt'])
+        && noRawNationalId()
+        && d.requesterOrgId is string
+        && (actsForOrg(d.requesterOrgId) && isApprovedCharity())
+        && d.requesterOrgId != d.ownerOrgId
+        && d.requesterUid == request.auth.uid
+        && d.status == 'new'
+        && d.nationalIdHash is string
+        && d.nationalIdHash.size() == 64
+        && lookup.owners[d.householdId].ownerOrgId == d.ownerOrgId
+        && lookup.owners[d.householdId].caseCode == d.caseCode
+        && d.requesterOrgName is string
+        && d.requesterOrgName.size() >= 2
+        && d.requesterOrgName.size() <= 120
+        && d.note is string
+        && d.note.size() >= 5
+        && d.note.size() <= 1000
+        && d.reason is string
+        && d.reason.size() >= 3
+        && d.reason.size() <= 300
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        && (parentId == null
+          || (parentId is string
+            && get(editRequestDoc(parentId)).data.status == 'clarification'
+            && get(editRequestDoc(parentId)).data.requesterOrgId == d.requesterOrgId
+            && get(editRequestDoc(parentId)).data.householdId == d.householdId));
+    }
+
+    // OWN-3/6: one decision on a `new` request. Rejecting or asking for
+    // clarification needs a note; approving means the owner applies the
+    // correction to the case itself.
+    function isEditDecision(byAdmin, allowed) {
+      let d = request.resource.data;
+      let note = d.get('decisionNote', '');
+      return resource.data.status == 'new'
+        && d.diff(resource.data).affectedKeys().hasOnly(['status',
+          'decisionNote', 'decidedByUid', 'decidedByAdmin', 'decidedAt',
+          'updatedAt'])
+        && d.status in allowed
+        && d.decidedByUid == request.auth.uid
+        && d.decidedByAdmin == byAdmin
+        && d.decidedAt == request.time
+        && d.updatedAt == request.time
+        && note is string
+        && note.size() <= 300
+        && (d.status == 'approved' || note.size() >= 3);
+    }
+
+    match /editRequests/{requestId} {
+      allow read: if actsForOrg(resource.data.requesterOrgId)
+        || actsForOrg(resource.data.ownerOrgId)
+        || isAppAdmin();
+      allow create: if isNewEditRequest();
+      // The owner decides; the app admin may decide (approve/reject) once
+      // the owner has not answered within 72 hours (OWN-4/5).
+      allow update: if (canCreateCaseFor(resource.data.ownerOrgId)
+          && isEditDecision(false, ['approved', 'rejected', 'clarification']))
+        || (isAppAdmin()
+          && resource.data.createdAt + duration.value(72, 'h') < request.time
+          && isEditDecision(true, ['approved', 'rejected']));
+      allow delete: if false;
+    }
+
     // FCM tokens of a donor's phones, so the charity's app can push "aid
     // delivered" to a case's donors (no Cloud Functions). A token only lets
     // someone holding the FCM key send to that phone. The donor writes their

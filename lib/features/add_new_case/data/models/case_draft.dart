@@ -207,7 +207,30 @@ class CaseDuplicate {
     this.nationalIdLast4 = '',
     this.ownerOrgId,
     this.createdAt,
+    this.ownedByOtherOrg = false,
+    this.nationalIdHash = '',
   });
+
+  /// A household of another charity, found through `identityLookup`. Only
+  /// [id], [caseCode], [ownerOrgId] and [nationalIdHash] are known: the
+  /// household itself is not readable (MATCH-4).
+  factory CaseDuplicate.otherOrg({
+    required String householdId,
+    required String caseCode,
+    required String ownerOrgId,
+    required String nationalIdHash,
+  }) => CaseDuplicate(
+    id: householdId,
+    caseCode: caseCode,
+    fullName: '',
+    status: '',
+    ownerOrgId: ownerOrgId,
+    ownedByOtherOrg: true,
+    nationalIdHash: nationalIdHash,
+  );
+
+  final bool ownedByOtherOrg;
+  final String nationalIdHash;
 
   final String id;
   final String caseCode;

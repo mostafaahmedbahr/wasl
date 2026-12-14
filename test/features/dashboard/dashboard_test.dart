@@ -10,6 +10,9 @@ import 'package:wasl/core/cases/data/models/public_case.dart';
 import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
+import 'package:wasl/core/edit_requests/data/repos/edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup_backfill.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
@@ -73,6 +76,53 @@ class _FakeFunding implements DashboardFundingRepository {
     return items;
   }
 }
+
+class _FakeEditRequests implements EditRequestsRepository {
+  _FakeEditRequests(this.items);
+
+  final List<EditRequest> items;
+
+  @override
+  Future<List<EditRequest>> incoming() async => items;
+
+  @override
+  Future<List<EditRequest>> sent() async => const [];
+
+  @override
+  Future<List<EditRequest>> overdue() async => const [];
+
+  @override
+  Future<void> submit(EditRequestDraft draft) async {}
+
+  @override
+  Future<EditRequest> decide(
+    EditRequest request,
+    EditRequestStatus status, {
+    String note = '',
+    bool asAdmin = false,
+  }) async => request;
+}
+
+class _FakeBackfill implements IdentityLookupBackfill {
+  final List<List<HouseholdCase>> calls = [];
+
+  @override
+  Future<void> ensure(List<HouseholdCase> cases) async => calls.add(cases);
+}
+
+EditRequest _editRequest(String id, EditRequestStatus status) => EditRequest(
+  id: id,
+  householdId: 'h1',
+  caseCode: 'CASE-00001',
+  nationalIdHash: 'a' * 64,
+  ownerOrgId: 'charity-1',
+  requesterOrgId: 'charity-2',
+  requesterOrgName: 'جمعية النور',
+  requesterUid: 'charity-2',
+  note: 'التليفون اتغير',
+  reason: 'بلاغ',
+  status: status,
+);
 
 Future<void> _pump(WidgetTester tester, Widget view) async {
   tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
@@ -326,6 +376,30 @@ void main() {
       await tester.tap(find.text('علاج طفل'));
       await tester.pumpAndSettle();
       expect(find.text('تفاصيل الحالة'), findsOneWidget);
+    });
+
+    testWidgets('pending edit requests show a banner; backfill runs once', (
+      tester,
+    ) async {
+      final backfill = _FakeBackfill();
+      final cases = sampleCases();
+      await _pump(
+        tester,
+        DashboardView(
+          user: _charity,
+          store: _store(cases),
+          editRequests: _FakeEditRequests([
+            _editRequest('r1', EditRequestStatus.newRequest),
+            _editRequest('r2', EditRequestStatus.newRequest),
+            _editRequest('r3', EditRequestStatus.approved),
+          ]),
+          backfill: backfill,
+          clock: () => _now,
+        ),
+      );
+
+      expect(find.text('2 طلبات تعديل بانتظار قرارك'), findsOneWidget);
+      expect(backfill.calls.single, hasLength(cases.length));
     });
 
     testWidgets('no ready-to-deliver card when nothing is funded', (

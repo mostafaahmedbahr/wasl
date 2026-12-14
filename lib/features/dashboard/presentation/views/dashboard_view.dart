@@ -6,6 +6,8 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/org_cases_store.dart';
 import 'package:wasl/core/di/service_locator.dart';
+import 'package:wasl/core/edit_requests/data/repos/edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup_backfill.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/app_strings.dart';
 import 'package:wasl/core/lang/cases_strings.dart';
@@ -21,9 +23,11 @@ import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.
 import 'package:wasl/features/dashboard/presentation/view_model/cubit/dashboard_cubit.dart';
 import 'package:wasl/features/dashboard/presentation/view_model/states/dashboard_state.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:wasl/features/dashboard/presentation/widgets/dashboard_edit_requests_banner.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_pending_donations_banner.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_ready_to_deliver.dart';
 import 'package:wasl/features/dashboard/presentation/widgets/dashboard_overview_sections.dart';
+import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
 import 'package:wasl/features/notifications/presentation/views/notifications_view.dart';
 import 'package:wasl/features/profile/presentation/widgets/profile_status_notice.dart';
 
@@ -36,6 +40,8 @@ class DashboardView extends StatelessWidget {
     this.onNavigate,
     this.store,
     this.funding,
+    this.editRequests,
+    this.backfill,
     this.clock,
     super.key,
   });
@@ -46,6 +52,8 @@ class DashboardView extends StatelessWidget {
   /// Optional injection for tests; the app resolves from `sl`.
   final OrgCasesStore? store;
   final DashboardFundingRepository? funding;
+  final EditRequestsRepository? editRequests;
+  final IdentityLookupBackfill? backfill;
   final DateTime Function()? clock;
 
   @override
@@ -54,6 +62,8 @@ class DashboardView extends StatelessWidget {
       create: (_) => DashboardCubit(
         store ?? sl<OrgCasesStore>(),
         funding: funding ?? sl<DashboardFundingRepository>(),
+        editRequests: editRequests ?? sl<EditRequestsRepository>(),
+        backfill: backfill ?? sl<IdentityLookupBackfill>(),
         clock: clock,
       )..load(),
       child: _DashboardScreen(user: user, onNavigate: onNavigate),
@@ -106,6 +116,13 @@ class _DashboardScreen extends StatelessWidget {
                   onOpen: onNavigate == null
                       ? null
                       : () => onNavigate!(BottomNavItem.donationReview),
+                ),
+                DashboardEditRequestsBanner(
+                  count: state.pendingEditRequests,
+                  onOpen: () async {
+                    await Navigator.of(context).push(EditRequestsView.route());
+                    await cubit.refreshEditRequests();
+                  },
                 ),
                 DashboardReadyToDeliver(
                   cases: state.readyToDeliver,

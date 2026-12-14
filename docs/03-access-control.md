@@ -104,6 +104,8 @@
 | `donations` | المتبرع صاحبه + الجمعية (`orgId`) + مدير التطبيق | **إنشاء:** المتبرع لنفسه بحالة `pending_review` ومعه `donationProofs`. **تحديث:** الجمعية فقط، من `pending_review` إلى `confirmed`/`rejected` مرة واحدة (§4) |
 | `donationProofs` | `get` لأي مستخدم مسجّل (للتأكد قبل الرفع أن الإيصال غير مستخدم؛ البصمة لا تكشف شيئاً)، بلا `list` | إنشاء فقط مع التبرع في نفس الـ batch |
 | `caseFunding` | الجمعية صاحبة الحالة + مدير التطبيق + المتبرعين (للعرض) | الجمعية فقط، مربوط بتبرع يُعتمد في نفس الكتابة |
+| `identityLookup` (v1.8) | `get` فقط: جمعية معتمدة + مدير التطبيق؛ `list` ممنوع | مالك الأسرة: إدخال واحد لكل كتابة يطابق الأسرة (`ownerOrgId`، `caseCode`، `nationalIdHash` = معرّف المستند)؛ لا حذف |
+| `editRequests` (v1.8) | الجمعية الطالبة + الجمعية المالكة + مدير التطبيق | **إنشاء:** جمعية معتمدة غير المالكة، `status == 'new'`، الأسرة مذكورة في `identityLookup` تحت المالك، ملاحظة 5–1000 + سبب 3–300، و`parentRequestId` لأب في `clarification` فقط. **تحديث:** قرار واحد من `new` — المالك (`approved`/`rejected`/`clarification`) أو الإدارة بعد 72 ساعة (`approved`/`rejected`، `decidedByAdmin`)؛ ملاحظة إلزامية للرفض والتوضيح؛ لا حذف |
 
 - المتبرع (`DONOR`) أو أي حساب من غير دور جمعية **ما يقدرش يقرأ** `households`.
 - أي مستند فيه حقل `nationalId` خام بيترفض في كل الكتابات.
@@ -114,6 +116,8 @@
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/donations_rules_test.js"`
 - (v1.6) **اختبار قواعد إدارة الحالة** (تعديل، تغيير حالة، إغلاق، سجل مساعدات — 35 حالة):
   `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/cases_rules_test.js"`
+- (v1.8) **اختبار قواعد طلبات التعديل والفهرس** (37 حالة):
+  `firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/edit_requests_rules_test.js"`
 
 ## 4. حدود الثقة — عمليات التطبيق بدون Cloud Functions
 
@@ -128,8 +132,8 @@
 | رفع تبرع (`submitDonation`) | المتبرع | batch: `donations` (`pending_review`) + `donationProofs/{sha256}` | `donorUid == uid`، المبلغ > 0، الحالة `pending_review`، الحالة المنشورة `published` وجمعيتها = `orgId`، البصمة غير مستخدمة | منفّذ (v1.5) |
 | **اعتماد تبرع** (`confirmDonation`) | **الجمعية صاحبة الحالة** | transaction: التبرع → `confirmed` + `caseFunding.collectedAmount += amount` | الجمعية = `donation.orgId`، الحالة كانت `pending_review`، الحقول المتغيرة فقط، `reviewedAt == request.time`، الزيادة = المبلغ، و`lastDonationId` = نفس التبرع | منفّذ |
 | **رفض تبرع** | **الجمعية صاحبة الحالة** | تحديث التبرع → `rejected` + سبب | نفس الشروط + سبب ٣–٣٠٠ حرف، والعدّاد لا يتغيّر | منفّذ |
-| طلب تعديل / قرار (`requestEdit`/`decideEdit`) | جمعية B / الجمعية المالكة | مستند `editRequests` + قرار يدوي | لاحقاً | لم يبدأ |
-| التصعيد بعد 72 ساعة (`escalateEdit`) | لا أحد تلقائياً | يُحسب وقت القراءة في لوحة الإدارة | — | لم يبدأ |
+| طلب تعديل / قرار (`requestEdit`/`decideEdit`) | جمعية B / الجمعية المالكة | `identityLookup` يكشف المالك عند إدخال الرقم القومي ⇒ `create` على `editRequests` ⇒ المالك يقرر في transaction تقرأ الحالة | §3.1: الطالب معتمد وغير مالك، الأسرة في الفهرس، قرار واحد من `new` | منفّذ (v1.8) |
+| التصعيد بعد 72 ساعة (`escalateEdit`) | لا أحد تلقائياً | يُحسب وقت القراءة: «طلبات تعديل متأخرة» في «المزيد» عند مدير التطبيق | الإدارة تقرر فقط بعد `createdAt + 72h` | منفّذ (v1.8) |
 | تعديل بيانات الحالة | الجمعية المالكة | `update` في transaction تقرأ `version` | الحقول المسموحة، `version + 1`، الحالة ليست مؤرشفة | منفّذ (v1.6) |
 | تغيير حالة الملف | الجمعية المالكة | transaction: `status` + `statusHistory`، ولو إغلاق: `publicCases.status = closed` | الانتقال من الآلة، السجل يُضاف إليه فقط، السبب عند اللزوم، `closed` فقط لو الحالة بعد الكتابة مغلقة | منفّذ (v1.6) |
 | تسجيل مساعدة (`recordAid`) | الجمعية المالكة | `create` فقط على `aidRecords` (+ رفع إثبات على Cloudinary) | مالك الحالة، حقول محددة، `createdAt == request.time`، `supersedes` لنفس الحالة، لا update/delete | منفّذ (v1.6) |

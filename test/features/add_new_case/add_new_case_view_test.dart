@@ -12,17 +12,19 @@ import 'package:wasl/features/add_new_case/presentation/view_model/cubit/add_cas
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 import 'package:wasl/features/add_new_case/presentation/views/add_new_case_view.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_image_field.dart';
+import 'package:wasl/features/edit_requests/presentation/views/edit_request_form_view.dart';
 
 import '../../support/auth_test_harness.dart';
 
 class _NoopCaseRepository implements AddNewCaseRepository {
-  _NoopCaseRepository({this.createError});
+  _NoopCaseRepository({this.createError, this.duplicates = const []});
 
   final CaseFailure? createError;
+  final List<CaseDuplicate> duplicates;
 
   @override
   Future<List<CaseDuplicate>> findDuplicates(String nationalId) async =>
-      const <CaseDuplicate>[];
+      duplicates;
 
   @override
   Future<CreatedCase> createCase(CaseDraft draft) async =>
@@ -64,6 +66,47 @@ Future<void> _goTo(WidgetTester tester, CaseFormStep step) async {
 }
 
 void main() {
+  testWidgets('a family of another charity offers an edit request', (
+    tester,
+  ) async {
+    await _pumpCaseView(
+      tester,
+      repository: _NoopCaseRepository(
+        duplicates: [
+          CaseDuplicate.otherOrg(
+            householdId: 'h-9',
+            caseCode: 'CASE-00042',
+            ownerOrgId: 'charity-2',
+            nationalIdHash: 'a' * 64,
+          ),
+        ],
+      ),
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'الرقم القومي').first,
+      '29001011234567',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('case-duplicate-other-org')), findsOne);
+    expect(find.text('هذه الأسرة مسجّلة لدى جمعية أخرى.'), findsOneWidget);
+    expect(find.text('CASE-00042'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('case-request-edit-h-9')),
+    );
+    await tester.tap(find.byKey(const ValueKey('case-request-edit-h-9')));
+    await tester.pumpAndSettle();
+
+    final form = tester.widget<EditRequestFormView>(
+      find.byType(EditRequestFormView),
+    );
+    expect(form.draft.householdId, 'h-9');
+    expect(form.draft.ownerOrgId, 'charity-2');
+    expect(form.draft.requesterOrgName, 'جمعية الخير');
+  });
+
   // Framework assertions (e.g. a ListTile whose ink is hidden by a coloured
   // box) fail the test, so rendering every step guards against them.
   testWidgets('every step renders without framework errors', (tester) async {

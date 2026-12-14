@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
+import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
@@ -87,6 +90,13 @@ class MoreView extends StatelessWidget {
               user: user,
               onNavigate: onNavigate,
               onEditCharity: () => _editCharity(context),
+              onOpenEditRequests: () => Navigator.of(context).push(
+                EditRequestsView.route(
+                  mode: user.isAppAdmin
+                      ? EditRequestsMode.admin
+                      : EditRequestsMode.charity,
+                ),
+              ),
               onOpenNotifications: () => _openNotifications(context),
               onOpenProfile: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

@@ -15,6 +15,10 @@ import 'package:wasl/core/notifications/data/repos_impl/firebase_activity_reposi
 import 'package:wasl/core/notifications/data/repos_impl/unavailable_activity_repository.dart';
 import 'package:wasl/core/notifications/data/services/notification_store.dart';
 import 'package:wasl/core/notifications/data/services/system_notifier.dart';
+import 'package:wasl/core/edit_requests/data/repos/edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/repos_impl/firebase_edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/repos_impl/unavailable_edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup_backfill.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/firebase_dashboard_funding_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_funding_repository.dart';
@@ -239,6 +243,16 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<DashboardFundingRepository>(
     () => FirebaseDashboardFundingRepository(sl<FirebaseFirestore>()),
   );
+  sl.registerLazySingleton<EditRequestsRepository>(
+    () => FirebaseEditRequestsRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<IdentityLookupBackfill>(
+    () => FirebaseIdentityLookupBackfill(sl<FirebaseFirestore>()),
+  );
   sl.registerLazySingleton<CaseDetailsRepository>(
     () => FirebaseCaseDetailsRepository(
       sl<FirebaseAuth>(),
@@ -311,6 +325,12 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<DashboardFundingRepository>(
     () => const UnavailableDashboardFundingRepository(),
+  );
+  sl.registerLazySingleton<EditRequestsRepository>(
+    () => const UnavailableEditRequestsRepository(),
+  );
+  sl.registerLazySingleton<IdentityLookupBackfill>(
+    () => const NoopIdentityLookupBackfill(),
   );
   sl.registerLazySingleton<AddNewCaseRepository>(
     () => const UnavailableAddNewCaseRepository(),

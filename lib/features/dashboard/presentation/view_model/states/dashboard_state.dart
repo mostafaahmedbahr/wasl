@@ -12,6 +12,7 @@ class DashboardState {
     this.truncated = false,
     this.isPartial = false,
     this.readyToDeliver = const [],
+    this.pendingEditRequests = 0,
     this.errorCode,
   });
 
@@ -25,6 +26,9 @@ class DashboardState {
   /// Fully funded cases still waiting for the aid to reach the family.
   final List<DashboardReadyCase> readyToDeliver;
 
+  /// Edit requests from other charities awaiting this charity's decision.
+  final int pendingEditRequests;
+
   /// Why the load failed (see `casesError`).
   final String? errorCode;
 
@@ -34,6 +38,7 @@ class DashboardState {
     bool? truncated,
     bool? isPartial,
     List<DashboardReadyCase>? readyToDeliver,
+    int? pendingEditRequests,
     String? errorCode,
     bool clearError = false,
   }) {
@@ -43,6 +48,7 @@ class DashboardState {
       truncated: truncated ?? this.truncated,
       isPartial: isPartial ?? this.isPartial,
       readyToDeliver: readyToDeliver ?? this.readyToDeliver,
+      pendingEditRequests: pendingEditRequests ?? this.pendingEditRequests,
       errorCode: clearError ? null : errorCode ?? this.errorCode,
     );
   }

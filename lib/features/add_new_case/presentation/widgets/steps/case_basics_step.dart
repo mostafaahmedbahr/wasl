@@ -11,6 +11,7 @@ import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/core/lang/add_case_strings.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_form_data.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
+import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_duplicate_banner.dart';
 import 'package:wasl/features/add_new_case/presentation/widgets/case_form_card.dart';
 
@@ -24,6 +25,7 @@ class CaseBasicsStep extends StatelessWidget {
     required this.onNationalIdChanged,
     required this.onDateOfBirthChanged,
     required this.onRetryDuplicates,
+    this.onRequestEdit,
     super.key,
   });
 
@@ -33,6 +35,7 @@ class CaseBasicsStep extends StatelessWidget {
   final ValueChanged<String> onNationalIdChanged;
   final ValueChanged<DateTime?> onDateOfBirthChanged;
   final VoidCallback onRetryDuplicates;
+  final ValueChanged<CaseDuplicate>? onRequestEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +91,7 @@ class CaseBasicsStep extends StatelessWidget {
               duplicates: state.duplicates,
               errorCode: state.duplicateErrorCode,
               onRetry: onRetryDuplicates,
+              onRequestEdit: onRequestEdit,
             ),
           ],
         ),

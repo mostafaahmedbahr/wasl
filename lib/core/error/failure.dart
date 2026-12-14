@@ -59,3 +59,12 @@ final class ProfileFailure extends Failure {
 final class ExportFailure extends Failure {
   const ExportFailure(super.code);
 }
+
+/// A failure raised while sending, reading or deciding edit requests. Codes:
+/// `edit_request_load_failed`, `edit_request_send_failed`,
+/// `edit_request_decide_failed`, `already_decided`, `permission_denied`,
+/// `not_signed_in`, `firebase_unavailable`, plus the organization codes of
+/// `CaseOrgResolver`.
+final class EditRequestFailure extends Failure {
+  const EditRequestFailure(super.code);
+}

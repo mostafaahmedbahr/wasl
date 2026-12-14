@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
+import 'package:wasl/core/lang/edit_requests_strings.dart';
 import 'package:wasl/core/lang/more_strings.dart';
 import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -22,9 +23,13 @@ class MoreAccountSections extends StatelessWidget {
     required this.onOpenProfile,
     required this.onOpenNotifications,
     this.onEditCharity,
+    this.onOpenEditRequests,
     this.onNavigate,
     super.key,
   });
+
+  /// Edit requests between charities; the overdue queue for the app admin.
+  final VoidCallback? onOpenEditRequests;
 
   final AppUser user;
   final VoidCallback onOpenProfile;
@@ -70,6 +75,12 @@ class MoreAccountSections extends StatelessWidget {
             subtitle: strings.moreCharityDataHint,
             onTap: onEditCharity,
           ),
+          SettingsActionTile(
+            icon: Icons.rate_review_outlined,
+            title: strings.editRequestsTitle,
+            subtitle: strings.editRequestsMoreHint,
+            onTap: onOpenEditRequests,
+          ),
           notifications,
           profile,
         ],
@@ -85,6 +96,13 @@ class MoreAccountSections extends StatelessWidget {
             title: strings.moreMyDonations,
             subtitle: strings.moreMyDonationsHint,
             onTap: _go(BottomNavItem.donations),
+          ),
+        if (user.isAppAdmin)
+          SettingsActionTile(
+            icon: Icons.rate_review_outlined,
+            title: strings.editRequestsAdminTitle,
+            subtitle: strings.editRequestsAdminMoreHint,
+            onTap: onOpenEditRequests,
           ),
         if (!user.isAppAdmin) notifications,
         profile,

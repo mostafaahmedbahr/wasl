@@ -9,6 +9,7 @@ import 'package:wasl/core/cases/data/models/case_enums.dart';
 import 'package:wasl/features/add_new_case/presentation/view_model/states/add_case_state.dart';
 
 import 'package:wasl/core/lang/add_case_strings.dart';
+import 'package:wasl/core/lang/edit_requests_strings.dart';
 
 /// Inline duplicate lookup feedback shown under the national-ID field.
 class CaseDuplicateBanner extends StatelessWidget {
@@ -17,8 +18,12 @@ class CaseDuplicateBanner extends StatelessWidget {
     required this.duplicates,
     required this.onRetry,
     this.errorCode,
+    this.onRequestEdit,
     super.key,
   });
+
+  /// Opens the edit-request form for a household of another charity.
+  final ValueChanged<CaseDuplicate>? onRequestEdit;
 
   final DuplicateStatus status;
   final List<CaseDuplicate> duplicates;
@@ -134,8 +139,16 @@ class CaseDuplicateBanner extends StatelessWidget {
       );
     }
 
-    final cases = duplicates;
-    return _BannerShell(
+    final cases = [
+      for (final item in duplicates)
+        if (!item.ownedByOtherOrg) item,
+    ];
+    final otherOrg = [
+      for (final item in duplicates)
+        if (item.ownedByOtherOrg) item,
+    ];
+    if (cases.isEmpty) return _OtherOrgBlock(otherOrg, onRequestEdit);
+    final own = _BannerShell(
       color: AppColors.accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,6 +191,96 @@ class CaseDuplicateBanner extends StatelessWidget {
               runSpacing: 6.r,
               children: [
                 for (final item in cases) _DuplicateChip(duplicate: item),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+    if (otherOrg.isEmpty) return own;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        own,
+        SizedBox(height: 8.r),
+        _OtherOrgBlock(otherOrg, onRequestEdit),
+      ],
+    );
+  }
+}
+
+/// MATCH-4: another charity holds this family. Its file is not readable,
+/// so only the file code shows, with a way to ask the owner for an edit.
+class _OtherOrgBlock extends StatelessWidget {
+  const _OtherOrgBlock(this.matches, this.onRequestEdit);
+
+  final List<CaseDuplicate> matches;
+  final ValueChanged<CaseDuplicate>? onRequestEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    return _BannerShell(
+      color: AppColors.warning,
+      child: Column(
+        key: const ValueKey('case-duplicate-other-org'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.apartment_rounded,
+                size: 18.r,
+                color: AppColors.warning,
+              ),
+              SizedBox(width: 8.r),
+              Expanded(
+                child: Text(
+                  strings.addCaseOtherOrgFound,
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 12.sp,
+                    height: 1.45,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 4.r),
+          Text(
+            strings.addCaseOtherOrgHint,
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: 11.sp,
+              height: 1.45,
+            ),
+          ),
+          for (final match in matches) ...[
+            SizedBox(height: 8.r),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    match.caseCode,
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (onRequestEdit != null)
+                  OutlinedButton.icon(
+                    key: ValueKey('case-request-edit-${match.id}'),
+                    onPressed: () => onRequestEdit!(match),
+                    icon: Icon(Icons.edit_note_rounded, size: 18.r),
+                    label: Text(strings.addCaseRequestEdit),
+                    style: OutlinedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
               ],
             ),
           ],

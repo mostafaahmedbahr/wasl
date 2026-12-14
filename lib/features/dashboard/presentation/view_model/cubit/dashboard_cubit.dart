@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/core/cases/data/models/public_case_item.dart';
 import 'package:wasl/core/cases/data/services/org_cases_store.dart';
+import 'package:wasl/core/edit_requests/data/repos/edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup_backfill.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/dashboard/data/models/dashboard_ready_case.dart';
@@ -21,8 +23,12 @@ class DashboardCubit extends Cubit<DashboardState> {
   DashboardCubit(
     this._store, {
     DashboardFundingRepository? funding,
+    EditRequestsRepository? editRequests,
+    IdentityLookupBackfill? backfill,
     DateTime Function()? clock,
   }) : _funding = funding,
+       _editRequests = editRequests,
+       _backfill = backfill,
        _clock = clock ?? DateTime.now,
        super(const DashboardState()) {
     _snapshots = _store.snapshots.listen(_apply);
@@ -30,6 +36,8 @@ class DashboardCubit extends Cubit<DashboardState> {
 
   final OrgCasesStore _store;
   final DashboardFundingRepository? _funding;
+  final EditRequestsRepository? _editRequests;
+  final IdentityLookupBackfill? _backfill;
   final DateTime Function() _clock;
   late final StreamSubscription<OrgCasesSnapshot> _snapshots;
 
@@ -44,13 +52,33 @@ class DashboardCubit extends Cubit<DashboardState> {
       emit(state.copyWith(status: ListLoadStatus.loading, clearError: true));
       await _run(_store.ensureLoaded);
     }
-    await _loadFunding();
+    final cases = _snapshot?.cases;
+    if (cases != null) unawaited(_backfill?.ensure(cases));
+    await Future.wait([_loadFunding(), refreshEditRequests()]);
   }
 
   /// Pull-to-refresh: keeps the current figures on screen while reloading.
   Future<void> refresh() async {
     await _run(_store.refresh);
-    await _loadFunding();
+    await Future.wait([_loadFunding(), refreshEditRequests()]);
+  }
+
+  /// Re-counts pending incoming edit requests (after the inbox closes).
+  /// A failure leaves the count as it was: the banner is only a hint.
+  Future<void> refreshEditRequests() async {
+    final repository = _editRequests;
+    if (repository == null) return;
+    try {
+      final incoming = await repository.incoming();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          pendingEditRequests: incoming.where((r) => r.isPending).length,
+        ),
+      );
+    } on Failure {
+      return;
+    }
   }
 
   Future<void> _run(Future<OrgCasesSnapshot> Function() action) async {
@@ -86,6 +114,7 @@ class DashboardCubit extends Cubit<DashboardState> {
         truncated: snapshot.truncated,
         isPartial: !snapshot.isComplete,
         readyToDeliver: _ready(),
+        pendingEditRequests: state.pendingEditRequests,
       ),
     );
   }

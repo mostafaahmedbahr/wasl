@@ -49,6 +49,9 @@ import 'package:wasl/features/publish_case/data/repos_impl/unavailable_publish_c
 import 'package:wasl/features/donations/data/repos_impl/unavailable_donations_repository.dart';
 import 'package:wasl/features/forgot_password/data/models/password_reset_request.dart';
 import 'package:wasl/features/forgot_password/data/repos/reset_password_repository.dart';
+import 'package:wasl/core/edit_requests/data/repos/edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/repos_impl/unavailable_edit_requests_repository.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup_backfill.dart';
 import 'package:wasl/features/dashboard/data/repos/dashboard_funding_repository.dart';
 import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_funding_repository.dart';
 import 'package:wasl/features/reports/data/models/report_workbook.dart';
@@ -179,6 +182,12 @@ void registerAuthFakes(FakeAuthRepository fake) {
     ..registerSingleton<ReportExportRepository>(NoopReportExporter())
     ..registerSingleton<DashboardFundingRepository>(
       const UnavailableDashboardFundingRepository(),
+    )
+    ..registerSingleton<EditRequestsRepository>(
+      const UnavailableEditRequestsRepository(),
+    )
+    ..registerSingleton<IdentityLookupBackfill>(
+      const NoopIdentityLookupBackfill(),
     );
 }
 

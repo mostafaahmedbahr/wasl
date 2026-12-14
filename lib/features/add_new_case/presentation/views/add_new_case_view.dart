@@ -6,6 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:wasl/core/auth/data/models/app_user.dart';
+import 'package:wasl/features/add_new_case/data/models/case_draft.dart';
+import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
+import 'package:wasl/features/edit_requests/presentation/views/edit_request_form_view.dart';
 import 'package:wasl/core/di/service_locator.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/services/cloudinary_service.dart';
@@ -65,13 +68,15 @@ class AddNewCaseView extends StatelessWidget {
           create: (_) => AddCaseFormCubit(employeeName: user.displayName),
         ),
       ],
-      child: const _AddCaseScreen(),
+      child: _AddCaseScreen(user: user),
     );
   }
 }
 
 class _AddCaseScreen extends StatefulWidget {
-  const _AddCaseScreen();
+  const _AddCaseScreen({required this.user});
+
+  final AppUser user;
 
   @override
   State<_AddCaseScreen> createState() => _AddCaseScreenState();
@@ -94,6 +99,29 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
   void _onNationalIdChanged(String value) {
     _formCubit.updateNationalId(value);
     context.read<AddCaseCubit>().checkDuplicates(value);
+  }
+
+  /// MATCH-4 / OWN-1: the family belongs to another charity; ask it.
+  void _requestEdit(CaseDuplicate match) {
+    final user = widget.user;
+    final orgName = [
+      user.organizationNameAr,
+      user.organizationNameEn,
+      user.displayName,
+    ].firstWhere((name) => (name ?? '').trim().length >= 2, orElse: () => '')!;
+    Navigator.of(context).push(
+      EditRequestFormView.route(
+        EditRequestDraft(
+          householdId: match.id,
+          caseCode: match.caseCode,
+          nationalIdHash: match.nationalIdHash,
+          ownerOrgId: match.ownerOrgId ?? '',
+          requesterOrgName: orgName.trim(),
+          note: '',
+          reason: '',
+        ),
+      ),
+    );
   }
 
   void _retryDuplicates() {
@@ -248,6 +276,7 @@ class _AddCaseScreenState extends State<_AddCaseScreen> {
         onNationalIdChanged: _onNationalIdChanged,
         onDateOfBirthChanged: _formCubit.setDateOfBirth,
         onRetryDuplicates: _retryDuplicates,
+        onRequestEdit: _requestEdit,
       ),
       CaseFormStep.address => CaseAddressStep(
         form: _form,

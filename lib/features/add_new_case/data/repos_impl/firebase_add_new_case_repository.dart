@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/cases/data/services/case_change_notifier.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
+import 'package:wasl/core/edit_requests/data/services/identity_lookup.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
 import 'package:wasl/core/utils/date_parsing.dart';
@@ -48,10 +49,11 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
     final ownerOrgId = await _ownerOrgIdOf(user);
     final hash = _hasher.hash(nationalId);
 
-    // Rules only let members read their own org's households, and a query
-    // must match the rules, so this checks duplicates inside the caller's
-    // organization. Cross-org matching needs the trusted searchIdentity
-    // function (docs/04-identity-matching.md).
+    // Rules only let members read their own org's households, so the
+    // query covers the caller's organization; households of other
+    // charities come from identityLookup (docs v1.8), which only approved
+    // charities may read.
+    final List<CaseDuplicate> own;
     try {
       final snapshot = await _firestore
           .collection(_households)
@@ -59,14 +61,37 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
           .where('nationalIdHash', isEqualTo: hash)
           .limit(5)
           .get();
-
-      return snapshot.docs
+      own = snapshot.docs
           .map((doc) => CaseDuplicate.fromMap(id: doc.id, data: doc.data()))
           .toList(growable: false);
     } on FirebaseException {
       throw const CaseFailure('case_lookup_failed');
     } catch (_) {
       throw const CaseFailure('case_lookup_failed');
+    }
+    return [...own, ...await _otherOrgMatches(hash, ownerOrgId)];
+  }
+
+  Future<List<CaseDuplicate>> _otherOrgMatches(
+    String hash,
+    String ownerOrgId,
+  ) async {
+    try {
+      final lookup = await IdentityLookup.doc(_firestore, hash).get();
+      return [
+        for (final match in IdentityLookup.parse(lookup.data()))
+          if (match.ownerOrgId.isNotEmpty && match.ownerOrgId != ownerOrgId)
+            CaseDuplicate.otherOrg(
+              householdId: match.householdId,
+              caseCode: match.caseCode,
+              ownerOrgId: match.ownerOrgId,
+              nationalIdHash: hash,
+            ),
+      ];
+    } on FirebaseException {
+      // A charity not approved yet may not read the lookup: it simply sees
+      // no cross-charity matches.
+      return const [];
     }
   }
 
@@ -103,6 +128,15 @@ class FirebaseAddNewCaseRepository implements AddNewCaseRepository {
             nationalIdKeyVersion: NationalIdHasher.keyVersion,
             createdAt: FieldValue.serverTimestamp(),
           ),
+        );
+        transaction.set(
+          IdentityLookup.doc(_firestore, nationalIdHash),
+          IdentityLookup.entry(
+            householdId: caseRef.id,
+            ownerOrgId: ownerOrgId,
+            caseCode: code,
+          ),
+          SetOptions(merge: true),
         );
 
         return code;
