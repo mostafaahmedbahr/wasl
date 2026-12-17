@@ -3,6 +3,7 @@ import 'package:wasl/core/auth/data/models/auth_enums.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/admin/data/models/admin_enums.dart';
+import 'package:wasl/features/admin/data/models/platform_stats.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 
 /// In-memory [AdminRepository] that records every change it is asked for.
@@ -12,12 +13,15 @@ class FakeAdminRepository implements AdminRepository {
     this.cases = const <HouseholdCase>[],
     this.loadError,
     this.updateError,
+    this.stats,
   }) : accounts = accounts ?? sampleUsers();
 
   List<AppUser> accounts;
   List<HouseholdCase> cases;
   AdminFailure? loadError;
   AdminFailure? updateError;
+  PlatformStats? stats;
+  int statsLoads = 0;
 
   final List<(String, CharityReviewStatus)> charityChanges = [];
   final List<(String, AccountStatus)> statusChanges = [];
@@ -51,7 +55,35 @@ class FakeAdminRepository implements AdminRepository {
     if (updateError != null) throw updateError!;
     statusChanges.add((uid, status));
   }
+
+  @override
+  Future<PlatformStats> platformStats() async {
+    statsLoads++;
+    if (loadError != null) throw loadError!;
+    return stats ?? sampleStats();
+  }
 }
+
+PlatformStats sampleStats({int openReports = 2, ReviewTime? reviewTime}) =>
+    PlatformStats(
+      charities: 10,
+      charitiesApproved: 6,
+      charitiesRejected: 1,
+      charitiesSuspended: 1,
+      donors: 120,
+      staff: 14,
+      cases: 75,
+      casesCompleted: 20,
+      casesPublished: 30,
+      donationsConfirmed: 40,
+      donationsConfirmedAmount: 125000,
+      donationsPending: 5,
+      donationsRejected: 3,
+      inKindOpen: 7,
+      inKindReceived: 9,
+      openReports: openReports,
+      reviewTime: reviewTime,
+    );
 
 List<AppUser> sampleUsers() => const [
   AppUser(

@@ -10,6 +10,9 @@ import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/public_cases_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
+import 'package:wasl/features/abuse_reports/data/repos/abuse_reports_repository.dart';
+import 'package:wasl/features/abuse_reports/presentation/views/abuse_report_sheet.dart';
+import 'package:wasl/core/lang/abuse_reports_strings.dart';
 import 'package:wasl/features/donate/data/repos/donate_repository.dart';
 import 'package:wasl/features/donate/presentation/views/donate_view.dart';
 import 'package:wasl/core/cases/data/models/public_case_item.dart';
@@ -28,6 +31,7 @@ class PublicCaseDetailsView extends StatelessWidget {
     this.repository,
     this.donateRepository,
     this.live,
+    this.reportsRepository,
     super.key,
   });
 
@@ -40,6 +44,9 @@ class PublicCaseDetailsView extends StatelessWidget {
   /// Live updates; the app uses `sl`. Tests that inject [repository] get a
   /// one-off read unless they pass this too.
   final LivePublicCases? live;
+
+  /// Optional injection for tests; the app resolves from `sl`.
+  final AbuseReportsRepository? reportsRepository;
 
   static Route<void> route({
     required String caseId,
@@ -91,6 +98,7 @@ class PublicCaseDetailsView extends StatelessWidget {
                 item: item,
                 user: user,
                 donateRepository: donateRepository,
+                reportsRepository: reportsRepository,
               );
             },
           ),
@@ -105,11 +113,13 @@ class _Body extends StatelessWidget {
     required this.item,
     required this.user,
     required this.donateRepository,
+    required this.reportsRepository,
   });
 
   final PublicCaseItem item;
   final AppUser user;
   final DonateRepository? donateRepository;
+  final AbuseReportsRepository? reportsRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -190,10 +200,7 @@ class _Body extends StatelessWidget {
           ),
           SizedBox(height: 8.r),
           if (publicCase.isCompleted)
-            _Notice(
-              text: strings.publicCaseCompleted,
-              color: AppColors.primary,
-            )
+            _Notice(text: strings.publicCaseCompleted, color: AppColors.primary)
           else if (publicCase.isClosed)
             _Notice(text: strings.publicCaseClosed)
           else if (!publicCase.isPublished)
@@ -218,6 +225,25 @@ class _Body extends StatelessWidget {
               icon: const Icon(Icons.volunteer_activism_rounded),
               label: Text(strings.publicCaseDonate),
             ),
+          // REP-1: donors only; the rules refuse anyone else.
+          if (user.isDonor) ...[
+            SizedBox(height: 12.r),
+            Center(
+              child: TextButton.icon(
+                key: const ValueKey('public-case-report'),
+                style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+                onPressed: () => showAbuseReportSheet(
+                  context,
+                  caseId: publicCase.id,
+                  orgId: publicCase.ownerOrgId,
+                  reporterName: user.displayName,
+                  repository: reportsRepository,
+                ),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(strings.reportOpenButton),
+              ),
+            ),
+          ],
         ],
       ),
     );

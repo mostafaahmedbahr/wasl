@@ -16,6 +16,7 @@ import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.d
 import 'package:wasl/core/notifications/presentation/states/notifications_state.dart';
 import 'package:wasl/features/admin/presentation/views/admin_cases_view.dart';
 import 'package:wasl/features/admin/presentation/views/admin_charities_view.dart';
+import 'package:wasl/features/admin/presentation/views/admin_overview_view.dart';
 import 'package:wasl/features/admin/presentation/views/admin_users_view.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
 import 'package:wasl/features/bottom_nav/presentation/cubit/bottom_nav_cubit.dart';
@@ -183,6 +184,9 @@ class BottomNavView extends StatelessWidget {
         newDonations: _newDonations(context),
       ),
       BottomNavItem.reports => const ReportsView(),
+      BottomNavItem.adminOverview => AdminOverviewView(
+        onOpenCharities: () => navigate(BottomNavItem.adminCharities),
+      ),
       BottomNavItem.adminCharities => const AdminCharitiesView(),
       BottomNavItem.adminCases => const AdminCasesView(),
       BottomNavItem.adminUsers => AdminUsersView(currentUid: user.uid),

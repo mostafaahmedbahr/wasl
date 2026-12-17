@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:wasl/core/lang/abuse_reports_strings.dart';
 import 'package:wasl/core/lang/activity_log_strings.dart';
 import 'package:wasl/core/lang/staff_strings.dart';
 import 'package:wasl/core/auth/data/models/role_permissions.dart';
@@ -31,6 +32,7 @@ class MoreAccountSections extends StatelessWidget {
     this.onOpenStaff,
     this.onOpenActivity,
     this.onOpenInKind,
+    this.onOpenAbuseReports,
     this.onNavigate,
     super.key,
   });
@@ -44,6 +46,9 @@ class MoreAccountSections extends StatelessWidget {
 
   /// Who did what in the charity (docs v1.9); same audience as staff.
   final VoidCallback? onOpenActivity;
+
+  /// Donor reports (docs v1.11); app admin only.
+  final VoidCallback? onOpenAbuseReports;
 
   /// Edit requests between charities; the overdue queue for the app admin.
   final VoidCallback? onOpenEditRequests;
@@ -153,6 +158,14 @@ class MoreAccountSections extends StatelessWidget {
             title: strings.editRequestsAdminTitle,
             subtitle: strings.editRequestsAdminMoreHint,
             onTap: onOpenEditRequests,
+          ),
+        if (user.isAppAdmin)
+          SettingsActionTile(
+            key: const ValueKey('more-abuse-reports'),
+            icon: Icons.flag_outlined,
+            title: strings.reportsAdminTitle,
+            subtitle: strings.reportsAdminMoreHint,
+            onTap: onOpenAbuseReports,
           ),
         if (!user.isAppAdmin) notifications,
         profile,

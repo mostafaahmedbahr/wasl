@@ -1023,6 +1023,58 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
+    // ===== Abuse reports (docs v1.11, REP-1..5) =====
+    // A donor reports a published case or its charity; only the app admin
+    // reads them all and closes them once. The charity never reads reports
+    // about itself, to protect the reporter. The id is
+    // {reporterUid}_{targetType}_{targetId}, so a second report on the same
+    // target is an update, which donors cannot make.
+
+    function isNewAbuseReport(reportId) {
+      let d = request.resource.data;
+      let pc = get(/databases/$(database)/documents/publicCases/$(d.caseId)).data;
+      return isDonorAccount()
+        && d.keys().hasOnly(['reporterUid', 'reporterName', 'targetType',
+          'targetId', 'caseId', 'caseTitle', 'orgId', 'orgName', 'reason',
+          'details', 'status', 'createdAt'])
+        && d.reporterUid == request.auth.uid
+        && d.targetType in ['case', 'charity']
+        && d.caseId is string
+        && d.targetId == (d.targetType == 'case' ? d.caseId : pc.ownerOrgId)
+        && reportId == request.auth.uid + '_' + d.targetType + '_' + d.targetId
+        // REP-3: copies that match the case and the reporter's profile.
+        && d.orgId == pc.ownerOrgId
+        && d.orgName == pc.get('orgName', '')
+        && d.caseTitle == pc.title
+        && d.reporterName == myProfile().get('displayName', '')
+        && d.reason in ['fraud', 'fake_case', 'duplicate', 'inappropriate', 'other']
+        && d.get('details', '') is string
+        && d.get('details', '').size() <= 500
+        && (d.reason != 'other' || d.get('details', '').size() >= 10)
+        && d.status == 'open'
+        && d.createdAt == request.time;
+    }
+
+    match /abuseReports/{reportId} {
+      // By id, so a donor can check a report that does not exist yet.
+      allow get: if signedIn()
+        && (reportId.split('_')[0] == request.auth.uid || isAppAdmin());
+      allow list: if isAppAdmin();
+      allow create: if isNewAbuseReport(reportId);
+      // REP-5: one decision, from open, with a note.
+      allow update: if isAppAdmin()
+        && resource.data.status == 'open'
+        && request.resource.data.status in ['resolved', 'dismissed']
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'resolutionNote', 'reviewedByUid', 'reviewedAt'])
+        && request.resource.data.resolutionNote is string
+        && request.resource.data.resolutionNote.size() >= 3
+        && request.resource.data.resolutionNote.size() <= 300
+        && request.resource.data.reviewedByUid == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

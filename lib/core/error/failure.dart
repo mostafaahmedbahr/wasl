@@ -89,3 +89,12 @@ final class StaffFailure extends Failure {
 final class InKindFailure extends Failure {
   const InKindFailure(super.code);
 }
+
+/// A failure raised by abuse reports (docs v1.11). Codes:
+/// `report_load_failed`, `report_send_failed`, `report_decide_failed`,
+/// `already_reported`, `already_decided`, `case_not_found`,
+/// `invalid_details`, `invalid_note`, `permission_denied`, `not_signed_in`,
+/// `firebase_unavailable`.
+final class AbuseReportFailure extends Failure {
+  const AbuseReportFailure(super.code);
+}

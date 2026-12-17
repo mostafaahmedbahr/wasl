@@ -78,6 +78,62 @@ extension AdminStringsX on AppStrings {
   String adminUserReactivatedToast(String name) =>
       isArabic ? 'تمت إعادة تفعيل «$name»' : '“$name” reactivated';
 
+  // Overview (docs v1.11).
+  String get adminOverviewTitle => isArabic ? 'نظرة عامة' : 'Overview';
+  String get adminOverviewSubtitle => isArabic
+      ? 'أرقام المنصة كلها لحظة الفتح. اسحب للتحديث.'
+      : 'Platform-wide figures as of opening. Pull to refresh.';
+  String get adminStatCharities => isArabic ? 'الجمعيات' : 'Charities';
+  String get adminStatPeople => isArabic ? 'الحسابات' : 'Accounts';
+  String get adminStatCases => isArabic ? 'الحالات' : 'Cases';
+  String get adminStatDonations => isArabic ? 'التبرعات' : 'Donations';
+  String get adminStatInKind =>
+      isArabic ? 'التبرعات العينية' : 'In-kind donations';
+  String get adminStatTotal => isArabic ? 'الكل' : 'Total';
+  String get adminStatSuspended => isArabic ? 'موقوفة' : 'Suspended';
+  String get adminStatDonors => isArabic ? 'متبرعون' : 'Donors';
+  String get adminStatStaff => isArabic ? 'موظفو جمعيات' : 'Charity staff';
+  String get adminStatCompleted => isArabic ? 'مكتملة' : 'Completed';
+  String get adminStatPublished =>
+      isArabic ? 'منشورة للمتبرعين' : 'Published to donors';
+  String get adminStatConfirmed => isArabic ? 'معتمدة' : 'Confirmed';
+  String get adminStatConfirmedAmount =>
+      isArabic ? 'مجموع المعتمد' : 'Confirmed total';
+  String get adminStatPendingReview =>
+      isArabic ? 'قيد المراجعة' : 'Under review';
+  String get adminStatRejected => isArabic ? 'مرفوضة' : 'Rejected';
+  String get adminStatInKindOpen =>
+      isArabic ? 'متاحة للجمعيات' : 'Open to charities';
+  String get adminStatInKindReceived => isArabic ? 'تم استلامها' : 'Received';
+  String get adminStatReviewTime =>
+      isArabic ? 'متوسط وقت اعتماد الإيصال' : 'Average receipt review time';
+  String adminStatReviewSample(int count) => isArabic
+      ? 'على آخر $count تبرع اتراجع'
+      : 'Over the last $count reviewed donations';
+  String get adminStatNoReviews =>
+      isArabic ? 'لا توجد بيانات بعد' : 'No data yet';
+  String get adminStatOpenReports =>
+      isArabic ? 'بلاغات مفتوحة' : 'Open reports';
+  String get adminStatOpenReportsHint => isArabic
+      ? 'اضغط لمراجعة بلاغات المتبرعين'
+      : 'Tap to review donor reports';
+  String adminDuration(Duration value) {
+    if (value.inDays >= 1) {
+      final hours = value.inHours % 24;
+      return isArabic
+          ? '${value.inDays} يوم${hours > 0 ? ' و$hours ساعة' : ''}'
+          : '${value.inDays}d${hours > 0 ? ' ${hours}h' : ''}';
+    }
+    if (value.inHours >= 1) {
+      final minutes = value.inMinutes % 60;
+      return isArabic
+          ? '${value.inHours} ساعة${minutes > 0 ? ' و$minutes دقيقة' : ''}'
+          : '${value.inHours}h${minutes > 0 ? ' ${minutes}m' : ''}';
+    }
+    final minutes = value.inMinutes < 1 ? 1 : value.inMinutes;
+    return isArabic ? '$minutes دقيقة' : '${minutes}m';
+  }
+
   String adminError(String? code) => switch (code) {
     'permission_denied' =>
       isArabic

@@ -13,6 +13,7 @@ enum BottomNavItem {
   dashboard,
   donationReview,
   reports,
+  adminOverview,
   adminCharities,
   adminCases,
   adminUsers;
@@ -26,6 +27,7 @@ enum BottomNavItem {
     BottomNavItem.dashboard => Icons.dashboard_rounded,
     BottomNavItem.donationReview => Icons.volunteer_activism_rounded,
     BottomNavItem.reports => Icons.bar_chart_rounded,
+    BottomNavItem.adminOverview => Icons.insights_rounded,
     BottomNavItem.adminCharities => Icons.apartment_rounded,
     BottomNavItem.adminCases => Icons.folder_shared_rounded,
     BottomNavItem.adminUsers => Icons.manage_accounts_rounded,
@@ -45,6 +47,7 @@ extension AccountNavX on AccountType {
       BottomNavItem.more,
     ],
     AccountType.appAdmin => const [
+      BottomNavItem.adminOverview,
       BottomNavItem.adminCharities,
       BottomNavItem.adminCases,
       BottomNavItem.adminUsers,

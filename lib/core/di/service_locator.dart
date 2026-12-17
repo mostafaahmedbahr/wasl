@@ -3,6 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 
+import 'package:wasl/features/abuse_reports/data/repos/abuse_reports_repository.dart';
+import 'package:wasl/features/abuse_reports/data/repos_impl/firebase_abuse_reports_repository.dart';
+import 'package:wasl/features/abuse_reports/data/repos_impl/unavailable_abuse_reports_repository.dart';
 import 'package:wasl/features/activity_log/data/repos_impl/unavailable_activity_log_repository.dart';
 import 'package:wasl/features/activity_log/data/repos_impl/firebase_activity_log_repository.dart';
 import 'package:wasl/features/activity_log/data/repos/activity_log_repository.dart';
@@ -184,6 +187,12 @@ void _registerFirebaseRepositories() {
   );
   sl.registerLazySingleton<AdminRepository>(
     () => FirebaseAdminRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
+  );
+  sl.registerLazySingleton<AbuseReportsRepository>(
+    () => FirebaseAbuseReportsRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+    ),
   );
   sl.registerLazySingleton<OrgCasesRepository>(
     () => FirebaseOrgCasesRepository(
@@ -398,5 +407,8 @@ void _registerUnavailableRepositories() {
   );
   sl.registerLazySingleton<AdminRepository>(
     () => const UnavailableAdminRepository(),
+  );
+  sl.registerLazySingleton<AbuseReportsRepository>(
+    () => const UnavailableAbuseReportsRepository(),
   );
 }

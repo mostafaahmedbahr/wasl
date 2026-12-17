@@ -2,6 +2,7 @@ import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/core/error/failure.dart';
 import 'package:wasl/features/admin/data/models/admin_enums.dart';
+import 'package:wasl/features/admin/data/models/platform_stats.dart';
 import 'package:wasl/features/admin/data/repos/admin_repository.dart';
 
 /// Fallback used when Firebase could not be initialized.
@@ -27,4 +28,7 @@ class UnavailableAdminRepository implements AdminRepository {
   @override
   Future<void> setAccountStatus(String uid, AccountStatus status) async =>
       throw _failure;
+
+  @override
+  Future<PlatformStats> platformStats() async => throw _failure;
 }

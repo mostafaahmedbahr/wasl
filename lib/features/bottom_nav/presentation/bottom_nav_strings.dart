@@ -11,6 +11,7 @@ extension BottomNavStringsX on AppStrings {
   String get bottomNavMore => isArabic ? 'المزيد' : 'More';
   String get bottomNavDashboard => isArabic ? 'لوحة التحكم' : 'Dashboard';
   String get bottomNavReports => isArabic ? 'التقارير' : 'Reports';
+  String get bottomNavAdminOverview => isArabic ? 'نظرة عامة' : 'Overview';
   String get bottomNavAdminCharities => isArabic ? 'الجمعيات' : 'Charities';
   String get bottomNavAdminCases => isArabic ? 'كل الحالات' : 'All cases';
   String get bottomNavAdminUsers => isArabic ? 'المستخدمون' : 'Users';

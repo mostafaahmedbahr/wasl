@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:wasl/features/abuse_reports/presentation/views/admin_abuse_reports_view.dart';
 import 'package:wasl/features/activity_log/presentation/views/activity_log_view.dart';
 import 'package:wasl/features/staff/presentation/views/staff_view.dart';
 import 'package:wasl/features/in_kind/presentation/views/in_kind_board_view.dart';
@@ -101,6 +102,8 @@ class MoreView extends StatelessWidget {
                       : EditRequestsMode.charity,
                 ),
               ),
+              onOpenAbuseReports: () =>
+                  Navigator.of(context).push(AdminAbuseReportsView.route()),
               onOpenStaff: () => Navigator.of(context).push(StaffView.route()),
               onOpenActivity: () =>
                   Navigator.of(context).push(ActivityLogView.route()),

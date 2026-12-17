@@ -1,6 +1,7 @@
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/cases/data/models/household_case.dart';
 import 'package:wasl/features/admin/data/models/admin_enums.dart';
+import 'package:wasl/features/admin/data/models/platform_stats.dart';
 
 /// Data contract for the app-admin screens. Every call is re-checked by the
 /// Firestore rules (`isAppAdmin`); failures are [AdminFailure]s.
@@ -19,4 +20,7 @@ abstract interface class AdminRepository {
 
   /// Suspends or reactivates an account.
   Future<void> setAccountStatus(String uid, AccountStatus status);
+
+  /// Platform-wide figures for the overview tab (docs v1.11, ADM-1/2).
+  Future<PlatformStats> platformStats();
 }

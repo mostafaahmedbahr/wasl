@@ -155,6 +155,13 @@ reports/{reportId}                     (مخرجات معتمدة)
 `donorUid`, `donorName` (٢–١٢٠), `phone` (`^01[0-9]{9}$`), `addressDetails?` (≤ ٢٠٠), `createdAt`.
 > يُنشأ مع العرض في نفس الـ batch ولا يُعدَّل. القراءة `get` فقط: المتبرع، والجمعية الحاجزة في `claimed`/`received`، ومدير التطبيق (INK-2).
 
+### `abuseReports/{reporterUid}_{targetType}_{targetId}` (v1.11)
+`reporterUid`, `reporterName` (= `users/{uid}.displayName`), `targetType` (`case|charity`),
+`targetId` (للحالة: `caseId`؛ للجمعية: `orgId`), `caseId` (الحالة المنشورة اللي اتبلّغ منها), `caseTitle`, `orgId`, `orgName`,
+`reason` (`fraud|fake_case|duplicate|inappropriate|other`), `details?` (≤ ٥٠٠؛ ≥ ١٠ مع `other`),
+`status` (`open|resolved|dismissed`), `createdAt`, `reviewedByUid?`, `reviewedAt?`, `resolutionNote?` (٣–٣٠٠).
+> المعرّف يمنع تكرار البلاغ (REP-2). قائمة المدير `orderBy createdAt desc limit 200` والتصفية بالحالة في التطبيق، وعدّاد المفتوح `status == open` بـ `count()`، فلا فهرس مركّب.
+
 ### `auditLogs/{logId}` ⛔
 `event`, `actorUid`, `actorOrgId`, `targetType`, `targetId`, `before?`, `after?`,
 `queryHash?`, `keyVersion?`, `resultCount?`, `reason?`, `requestId`, `timestamp` (خادم).
@@ -179,6 +186,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 | `donations` | `donorUid + createdAt` | متابعة المتبرع |
 | `donations` | `orgId + status + createdAt` | وارد اعتماد الجمعية (بانتظار / معتمد / مرفوض) |
 | `donationProofs` | `_id_` (البصمة) | منع إيصال مكرر |
+| `inKindOffers` | `status + expiresAt` | (v1.11) عدّاد العروض المتاحة اللي لسه ما انتهتش في «نظرة عامة» |
 | `auditLogs` | `targetId + timestamp` | تتبع كائن |
 | `auditLogs` | `actorUid + timestamp` | تتبع مستخدم |
 
@@ -230,6 +238,13 @@ open ──▶ claimed ──▶ received
 open + expiresAt فات ⇒ «انتهى» (مشتق، بلا كتابة)
 ```
 `received` و`cancelled` نهائيتان. الحجز من `open` فقط وقبل `expiresAt`.
+
+### حالة البلاغ (v1.11)
+```text
+open ──▶ resolved   (تمت المعالجة، بملاحظة)
+  └────▶ dismissed  (مرفوض، بملاحظة)
+```
+الحالتان نهائيتان، والقرار من مدير التطبيق فقط.
 
 ## 5. قواعد سلامة البيانات
 

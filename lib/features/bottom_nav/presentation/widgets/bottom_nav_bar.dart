@@ -84,6 +84,7 @@ class BottomNavBar extends StatelessWidget {
     BottomNavItem.dashboard => strings.bottomNavDashboard,
     BottomNavItem.donationReview => strings.bottomNavDonations,
     BottomNavItem.reports => strings.bottomNavReports,
+    BottomNavItem.adminOverview => strings.bottomNavAdminOverview,
     BottomNavItem.adminCharities => strings.bottomNavAdminCharities,
     BottomNavItem.adminCases => strings.bottomNavAdminCases,
     BottomNavItem.adminUsers => strings.bottomNavAdminUsers,

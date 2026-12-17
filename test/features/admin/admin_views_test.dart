@@ -29,6 +29,7 @@ void main() {
     expect(AccountTypeX.fromBackend('ADMIN_FOR_APP'), AccountType.appAdmin);
     expect(AccountType.appAdmin.backendValue, 'ADMIN_FOR_APP');
     expect(AccountType.appAdmin.navItems, [
+      BottomNavItem.adminOverview,
       BottomNavItem.adminCharities,
       BottomNavItem.adminCases,
       BottomNavItem.adminUsers,
