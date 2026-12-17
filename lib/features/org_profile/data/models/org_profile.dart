@@ -15,6 +15,7 @@ class OrgProfile {
     this.nameEn = '',
     this.about = '',
     this.contactEmail = '',
+    this.contactPhone = '',
     this.websiteUrl = '',
     this.addressDetails = '',
     this.governorate,
@@ -34,6 +35,11 @@ class OrgProfile {
   final String nameEn;
   final String about;
   final String contactEmail;
+
+  /// Public number donors call (in-kind claims, INK-10). Unlike the
+  /// account phone (REG-3) it is stored in full, because the charity
+  /// publishes it on purpose.
+  final String contactPhone;
   final String websiteUrl;
   final String addressDetails;
   final String? governorate;
@@ -73,6 +79,7 @@ class OrgProfile {
       nameEn: _text(org['nameEn']),
       about: _text(org['about']),
       contactEmail: _text(org['contactEmail']),
+      contactPhone: _text(org['contactPhone']),
       websiteUrl: _text(org['websiteUrl']),
       addressDetails: _text(org['addressDetails']),
       governorate: _optional(data['governorate']),
@@ -99,6 +106,7 @@ class OrgProfile {
       nameEn: nameEn,
       about: about,
       contactEmail: contactEmail,
+      contactPhone: contactPhone,
       websiteUrl: websiteUrl,
       addressDetails: addressDetails,
       governorate: governorate,
@@ -133,6 +141,9 @@ class OrgProfile {
       'organizationProfile.nameEn': nameEn.trim(),
       'organizationProfile.about': about.trim(),
       'organizationProfile.contactEmail': contactEmail.trim(),
+      'organizationProfile.contactPhone': contactPhone.trim().isEmpty
+          ? ''
+          : normalizeEgyptianPhone(contactPhone),
       'organizationProfile.websiteUrl': websiteUrl.trim(),
       'organizationProfile.addressDetails': addressDetails.trim(),
       'organizationProfile.logoUrl': logoUrl,

@@ -31,7 +31,16 @@ class UnavailableInKindRepository implements InKindRepository {
   Future<String> myOrgId() async => _fail();
 
   @override
-  Future<InKindOffer> claim(InKindOffer offer) async => _fail();
+  Future<InKindOffer> claim(
+    InKindOffer offer,
+    InKindClaimDetails details,
+  ) async => _fail();
+
+  @override
+  Future<InKindClaimDetails?> lastClaimDetails() async => null;
+
+  @override
+  Future<InKindClaimer> claimerOf(InKindOffer offer) async => _fail();
 
   @override
   Future<InKindOffer> release(InKindOffer offer) async => _fail();

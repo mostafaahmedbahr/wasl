@@ -22,8 +22,8 @@ abstract interface class InKindRepository {
 
   // ---- Charity ----
 
-  /// Open, unexpired offers of the charity's governorate, newest first
-  /// (INK-3).
+  /// Offers of the charity's governorate it may claim now, newest first:
+  /// open ones and other charities' lapsed claims (INK-3, INK-11, INK-12).
   Future<List<InKindOffer>> available();
 
   /// Offers this charity claimed or received, newest first.
@@ -32,9 +32,20 @@ abstract interface class InKindRepository {
   /// The charity this account acts for, to tell its own claims apart.
   Future<String> myOrgId();
 
-  /// First come, first served, in a transaction (INK-4). `already_claimed`
-  /// or `offer_expired` when another charity or the clock won.
-  Future<InKindOffer> claim(InKindOffer offer);
+  /// First come, first served, in a transaction (INK-4). Writes
+  /// `private/claimer` with [details] for the donor (INK-10).
+  /// `already_claimed` when another charity holds it, `claim_limit` when
+  /// this charity used its claims on it (INK-12), `no_contact_phone` when
+  /// its profile has no public phone for the donor (INK-10).
+  Future<InKindOffer> claim(InKindOffer offer, InKindClaimDetails details);
+
+  /// The contact name this charity gave on its latest claim, to fill the
+  /// next one. Null when there is none or it cannot be read.
+  Future<InKindClaimDetails?> lastClaimDetails();
+
+  /// The profile of the charity holding the claim; for the donor and that
+  /// charity (INK-10).
+  Future<InKindClaimer> claimerOf(InKindOffer offer);
 
   /// Gives the claim back (INK-5).
   Future<InKindOffer> release(InKindOffer offer);

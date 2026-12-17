@@ -14,6 +14,8 @@ class InKindOfferState {
     required this.offer,
     this.contact,
     this.contactStatus = InKindContactStatus.hidden,
+    this.claimer,
+    this.claimerStatus = InKindContactStatus.hidden,
     this.isBusy = false,
     this.done,
     this.errorCode,
@@ -24,6 +26,10 @@ class InKindOfferState {
   final InKindOffer offer;
   final InKindContact? contact;
   final InKindContactStatus contactStatus;
+
+  /// The charity holding the claim, for the donor (INK-10).
+  final InKindClaimer? claimer;
+  final InKindContactStatus claimerStatus;
   final bool isBusy;
   final InKindAction? done;
   final String? errorCode;
@@ -39,11 +45,16 @@ class InKindOfferState {
     InKindContact? contact,
     bool clearContact = false,
     InKindContactStatus? contactStatus,
+    InKindClaimer? claimer,
+    bool clearClaimer = false,
+    InKindContactStatus? claimerStatus,
     bool? isBusy,
   }) => InKindOfferState(
     offer: offer ?? this.offer,
     contact: clearContact ? null : contact ?? this.contact,
     contactStatus: contactStatus ?? this.contactStatus,
+    claimer: clearClaimer ? null : claimer ?? this.claimer,
+    claimerStatus: claimerStatus ?? this.claimerStatus,
     isBusy: isBusy ?? this.isBusy,
     done: done,
     errorCode: errorCode,
@@ -56,6 +67,8 @@ class InKindOfferState {
         offer: offer,
         contact: contact,
         contactStatus: contactStatus,
+        claimer: claimer,
+        claimerStatus: claimerStatus,
         done: done,
         errorCode: errorCode,
         serial: serial + 1,

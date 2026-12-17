@@ -186,9 +186,14 @@ service cloud.firestore {
             && request.resource.data.phoneLast4.matches('^[0-9]{4}$')))
         && after is map
         && after.diff(before).affectedKeys().hasOnly(['nameAr', 'nameEn',
-          'about', 'contactEmail', 'websiteUrl', 'addressDetails', 'logoUrl',
-          'logoPublicId', 'bankId', 'bankName', 'bankAccountNumber',
-          'coordinates', 'locationSource'])
+          'about', 'contactEmail', 'contactPhone', 'websiteUrl',
+          'addressDetails', 'logoUrl', 'logoPublicId', 'bankId', 'bankName',
+          'bankAccountNumber', 'coordinates', 'locationSource'])
+        // v1.12: a public number for donors, stored in full on purpose
+        // (unlike the account phone, REG-3).
+        && after.get('contactPhone', '') is string
+        && (after.get('contactPhone', '') == ''
+          || after.get('contactPhone', '').matches('^01[0-9]{9}$'))
         && after.get('nameAr', '') is string
         && after.get('nameAr', '').size() >= 2
         && after.get('nameAr', '').size() <= 120
@@ -833,6 +838,10 @@ service cloud.firestore {
       return /databases/$(database)/documents/inKindOffers/$(offerId)/private/contact;
     }
 
+    function inKindClaimerDoc(offerId) {
+      return /databases/$(database)/documents/inKindOffers/$(offerId)/private/claimer;
+    }
+
     // The governorate of the charity the caller acts for (users/{orgId}).
     function myCharityGovernorate() {
       return isCharityAccount()
@@ -874,10 +883,8 @@ service cloud.firestore {
         && d.get('area', '').size() <= 60
         && d.createdAt == request.time
         && d.updatedAt == request.time
-        // INK-7: 30 days, set by the phone's clock (a day of skew allowed).
-        && d.expiresAt is timestamp
-        && d.expiresAt > request.time + duration.value(29, 'd')
-        && d.expiresAt < request.time + duration.value(31, 'd')
+        // INK-7 (v1.12): no expiry. Older app versions still send
+        // expiresAt; it is kept and ignored.
         && existsAfter(inKindContactDoc(offerId));
     }
 
@@ -886,14 +893,25 @@ service cloud.firestore {
         'claimedAt', 'updatedAt'];
     }
 
-    // INK-4: from open, before it expires, by an approved charity of the
-    // offer's governorate whose role may disburse aid.
-    function isInKindClaim() {
+    // INK-4: from open, by an approved charity of the offer's governorate
+    // whose role may disburse aid. INK-11: or from a claim made 7 days ago
+    // or more and not received (by anyone, the same charity included).
+    // INK-12: at most two claims per charity, counted in claimCounts.
+    // INK-10: private/claimer is written for the donor in the same request.
+    function isInKindClaim(offerId) {
       let d = request.resource.data;
       let org = d.get('claimedOrgId', '');
-      return resource.data.status == 'open'
-        && request.time < resource.data.expiresAt
-        && d.diff(resource.data).affectedKeys().hasOnly(inKindClaimKeys())
+      let before = resource.data.get('claimCounts', {});
+      let after = d.get('claimCounts', {});
+      return (resource.data.status == 'open'
+          || (resource.data.status == 'claimed'
+            && request.time >= resource.data.claimedAt + duration.value(7, 'd')))
+        && d.diff(resource.data).affectedKeys()
+          .hasOnly(inKindClaimKeys().concat(['claimCounts']))
+        && after is map
+        && after.diff(before).affectedKeys().hasOnly([org])
+        && before.get(org, 0) < 2
+        && after.get(org, -1) == before.get(org, 0) + 1
         && org is string
         && org != ''
         && orgCan(org, 'disburse')
@@ -904,7 +922,9 @@ service cloud.firestore {
         && d.claimedOrgName.size() <= 120
         && d.claimedByUid == request.auth.uid
         && d.claimedAt == request.time
-        && d.updatedAt == request.time;
+        && d.updatedAt == request.time
+        && getAfter(inKindClaimerDoc(offerId)).data.orgId == org
+        && getAfter(inKindClaimerDoc(offerId)).data.createdAt == request.time;
     }
 
     // INK-5: the claiming charity gives the offer back to the others.
@@ -951,12 +971,13 @@ service cloud.firestore {
           || seesInKindIn(resource.data.governorate)
           || (resource.data.get('claimedOrgId', '') != ''
             && actsForOrg(resource.data.claimedOrgId)));
-      // Lists: the donor's own, the governorate's open ones, the charity's
-      // claims.
+      // Lists: the donor's own, the governorate's open and claimed ones
+      // (a claim lapses by time alone, INK-11; a single get already shows
+      // any of them), the charity's claims.
       allow list: if signedIn()
         && (resource.data.donorUid == request.auth.uid
           || isAppAdmin()
-          || (resource.data.status == 'open'
+          || (resource.data.status in ['open', 'claimed']
             && seesInKindIn(resource.data.governorate))
           || (resource.data.get('claimedOrgId', '') != ''
             && actsForOrg(resource.data.claimedOrgId)));
@@ -964,7 +985,7 @@ service cloud.firestore {
       // Only the step that matches the new status runs (Rules cap a request
       // at 1000 expressions).
       allow update: if request.resource.data.status == 'claimed'
-          ? isInKindClaim()
+          ? isInKindClaim(offerId)
         : request.resource.data.status == 'open'
           ? isInKindRelease()
         : request.resource.data.status == 'received'
@@ -984,12 +1005,64 @@ service cloud.firestore {
           && actsForOrg(offer.get('claimedOrgId', '')));
     }
 
+    // INK-10: the charity holding the claim, for the donor. Rewritten with
+    // every claim; the donor reads the one of the current claimer.
+    function canReadInKindClaimer(offerId) {
+      let offer = get(inKindOfferDoc(offerId)).data;
+      return actsForOrg(resource.data.orgId)
+        || isAppAdmin()
+        || (offer.donorUid == request.auth.uid
+          && offer.status in ['claimed', 'received']
+          && offer.get('claimedOrgId', '') == resource.data.orgId);
+    }
+
+    function textOrEmpty(value) {
+      return value is string ? value : '';
+    }
+
+    // INK-10: a copy of the charity's public profile (users/{orgId}), so
+    // the donor reads it without reading the account, its public contact
+    // phone included (a claim needs one).
+    function isInKindClaimerWrite(offerId) {
+      let d = request.resource.data;
+      let offer = getAfter(inKindOfferDoc(offerId)).data;
+      let account = orgAccount(d.orgId);
+      let profile = account.get('organizationProfile', {});
+      return d.keys().hasOnly(['orgId', 'orgName', 'nameEn', 'about',
+          'contactName', 'phone', 'addressDetails', 'contactEmail',
+          'websiteUrl', 'governorate', 'area', 'coordinates', 'logoUrl',
+          'claimedByUid', 'createdAt'])
+        && d.phone == textOrEmpty(profile.get('contactPhone', ''))
+        && d.nameEn == textOrEmpty(profile.get('nameEn', ''))
+        && d.about == textOrEmpty(profile.get('about', ''))
+        && d.addressDetails == textOrEmpty(profile.get('addressDetails', ''))
+        && d.contactEmail == textOrEmpty(profile.get('contactEmail', ''))
+        && d.websiteUrl == textOrEmpty(profile.get('websiteUrl', ''))
+        && d.get('logoUrl', '') == textOrEmpty(profile.get('logoUrl', ''))
+        && d.governorate == textOrEmpty(account.get('governorate', ''))
+        && d.area == textOrEmpty(account.get('area', ''))
+        && (!('coordinates' in d) || d.coordinates is map)
+        // Only with the claim itself (isInKindClaim checks the rest).
+        && offer.status == 'claimed'
+        && offer.claimedOrgId == d.orgId
+        && offer.claimedAt == request.time
+        && offer.claimedByUid == request.auth.uid
+        && d.claimedByUid == request.auth.uid
+        && d.orgName == offer.claimedOrgName
+        && d.phone is string
+        && d.phone.matches('^01[0-9]{9}$')
+        && d.contactName is string
+        && d.contactName.size() <= 120
+        && d.createdAt == request.time;
+    }
+
     match /inKindOffers/{offerId}/private/{docId} {
       allow get: if signedIn()
-        && docId == 'contact'
-        && canReadInKindContact(offerId);
+        && ((docId == 'contact' && canReadInKindContact(offerId))
+          || (docId == 'claimer' && canReadInKindClaimer(offerId)));
       allow list: if false;
-      allow create: if docId == 'contact'
+      allow create: if (docId == 'claimer' && isInKindClaimerWrite(offerId))
+        || (docId == 'contact'
         && isDonorAccount()
         && !exists(inKindOfferDoc(offerId))
         && getAfter(inKindOfferDoc(offerId)).data.donorUid == request.auth.uid
@@ -1003,8 +1076,9 @@ service cloud.firestore {
         && request.resource.data.phone.matches('^01[0-9]{9}$')
         && request.resource.data.get('addressDetails', '') is string
         && request.resource.data.get('addressDetails', '').size() <= 200
-        && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+        && request.resource.data.createdAt == request.time);
+      allow update: if docId == 'claimer' && isInKindClaimerWrite(offerId);
+      allow delete: if false;
     }
 
     // FCM tokens of a donor's phones, so the charity's app can push "aid

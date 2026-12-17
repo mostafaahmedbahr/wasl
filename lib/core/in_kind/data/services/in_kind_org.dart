@@ -7,7 +7,7 @@ import 'package:wasl/core/error/failure.dart';
 
 /// The charity the signed-in user acts for, as in-kind donations need it:
 /// its id, the name donors see on a claim, and the governorate whose offers
-/// it sees (INK-3).
+/// it sees (INK-3), and what the donor sees of it on a claim (INK-10).
 @immutable
 class InKindOrg {
   const InKindOrg({
@@ -15,12 +15,34 @@ class InKindOrg {
     required this.name,
     required this.governorate,
     required this.isApproved,
+    this.nameEn = '',
+    this.about = '',
+    this.addressDetails = '',
+    this.contactEmail = '',
+    this.contactPhone = '',
+    this.websiteUrl = '',
+    this.area = '',
+    this.coordinates,
+    this.logoUrl,
   });
 
   final String id;
   final String name;
   final String governorate;
   final bool isApproved;
+  final String nameEn;
+  final String about;
+  final String addressDetails;
+  final String contactEmail;
+
+  /// The public number on the profile (INK-10); empty when not set.
+  final String contactPhone;
+  final String websiteUrl;
+  final String area;
+
+  /// `{lat, lng}` as on the profile.
+  final Map<String, double>? coordinates;
+  final String? logoUrl;
 }
 
 /// Reads [InKindOrg] from `users/{orgId}` (the rules check the same
@@ -56,6 +78,7 @@ class InKindOrgResolver {
     }
     String? text(Object? value) =>
         value is String && value.trim().isNotEmpty ? value.trim() : null;
+    String raw(Object? value) => value is String ? value : '';
     return InKindOrg(
       id: orgId,
       name:
@@ -65,6 +88,28 @@ class InKindOrgResolver {
           '',
       governorate: governorate,
       isApproved: profile is Map && profile['status'] == 'approved',
+      // Copied as stored: the rules compare the claim's copy with the
+      // account field by field (INK-10).
+      nameEn: raw(profile is Map ? profile['nameEn'] : null),
+      about: raw(profile is Map ? profile['about'] : null),
+      addressDetails: raw(profile is Map ? profile['addressDetails'] : null),
+      contactEmail: raw(profile is Map ? profile['contactEmail'] : null),
+      contactPhone: raw(profile is Map ? profile['contactPhone'] : null),
+      websiteUrl: raw(profile is Map ? profile['websiteUrl'] : null),
+      area: raw(data?['area']),
+      coordinates: _coordinates(profile is Map ? profile['coordinates'] : null),
+      logoUrl: switch (profile is Map ? profile['logoUrl'] : null) {
+        final String url when url.isNotEmpty => url,
+        _ => null,
+      },
     );
+  }
+
+  static Map<String, double>? _coordinates(Object? raw) {
+    if (raw is! Map) return null;
+    final lat = raw['lat'];
+    final lng = raw['lng'];
+    if (lat is! num || lng is! num) return null;
+    return {'lat': lat.toDouble(), 'lng': lng.toDouble()};
   }
 }

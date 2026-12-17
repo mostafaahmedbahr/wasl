@@ -25,6 +25,7 @@ donationProofs/{proofSha256}           (v1.4) بصمة الإيصال، إنشا
 caseFunding/{caseId}                   (v1.4) المتحصّل لكل حالة، يزيد مع كل اعتماد
 inKindOffers/{offerId}                 (v1.10) عرض تبرع عيني من متبرع
   └─ private/contact                   (v1.10) تواصل المتبرع، للجمعية الحاجزة فقط
+  └─ private/claimer                   (v1.12) الجمعية الحاجزة وتواصلها، للمتبرع
 auditLogs/{logId}                      ⛔ الخادم فقط، إضافة فقط (مؤجل في v1.4)
 notifications/{notificationId}
 reports/{reportId}                     (مخرجات معتمدة)
@@ -33,7 +34,7 @@ reports/{reportId}                     (مخرجات معتمدة)
 ## 2. تفاصيل المستندات
 
 ### `organizations/{orgId}`
-`nameAr`, `nameEn`, `status` (`pending|approved|suspended`), `approvalBy`, `approvedAt`, `governorate`, `area`, `phoneMasked`, `phoneLast4`, `publicationNumber` (اختياري), `logoUrl`, `logoPublicId`, `addressDetails`, `coordinates` (`{lat, lng}` من جهاز المستخدم أو فارغ), `locationSource` (`device|manual`), `websiteUrl` (اختياري), `contactEmail` (اختياري), `bankAccountNumber` (اختياري), `bankId`/`bankName` (اختياري، من القائمة المغلقة `RegistrationCatalog.banks`، لا نص حر), `createdByUid`, `createdAt`, `updatedAt`.
+`nameAr`, `nameEn`, `status` (`pending|approved|suspended`), `approvalBy`, `approvedAt`, `governorate`, `area`, `phoneMasked`, `phoneLast4`, `publicationNumber` (اختياري), `logoUrl`, `logoPublicId`, `addressDetails`, `coordinates` (`{lat, lng}` من جهاز المستخدم أو فارغ), `locationSource` (`device|manual`), `websiteUrl` (اختياري), `contactEmail` (اختياري), `contactPhone` (v1.12، اختياري، رقم عام للمتبرعين `^01[0-9]{9}$` يُحفظ كامل عمداً، ولازم للحجز العيني INK-10), `bankAccountNumber` (اختياري), `bankId`/`bankName` (اختياري، من القائمة المغلقة `RegistrationCatalog.banks`، لا نص حر), `createdByUid`, `createdAt`, `updatedAt`.
 > لا يوجد حقل `registrationNumber` (أُلغي في REG-8). الصورة تُرفع إلى Cloudinary من العميل عبر unsigned preset (`WASL_CLOUDINARY_CLOUD_NAME` / `WASL_CLOUDINARY_UPLOAD_PRESET`)؛ لا secret في التطبيق. بيانات البنك تُعرض للمتبرعين بعد الاعتماد والمراجعة فقط (REG-10).
 
 ### `users/{uid}`
@@ -146,14 +147,22 @@ reports/{reportId}                     (مخرجات معتمدة)
 `condition` (`new|good|used`), `title` (٣–٨٠), `quantity?` (≤ ٦٠), `description?` (≤ ٥٠٠),
 `photos[]` (≤ ٤، كل عنصر `{url, publicId}` من Cloudinary), `governorate` (معرّف `EgyptLocations`), `area?` (معرّف المدينة),
 `handover` (`pickup|dropoff`), `status` (`open|claimed|received|cancelled`),
-`claimedOrgId?`, `claimedOrgName?`, `claimedByUid?`, `claimedAt?`,
-`receivedByUid?`, `receivedAt?`, `cancelledAt?`, `createdAt`, `updatedAt`, `expiresAt` (= الإنشاء + ٣٠ يوماً).
-> لا اسم ولا رقم في المستند نفسه: الجمعيات في المحافظة تقرؤه كله. «انتهى» = `open` و`expiresAt` فات، يُحسب وقت القراءة.
-> الاستعلامات بمساواة فقط (`governorate + status`، `claimedOrgId`، `donorUid`) والترتيب في التطبيق، فلا فهرس مركّب جديد.
+`claimedOrgId?`, `claimedOrgName?`, `claimedByUid?`, `claimedAt?`, `claimCounts?` (v1.12: `{orgId: عدد الحجوزات}`، ≤ ٢ لكل جمعية، INK-12),
+`receivedByUid?`, `receivedAt?`, `cancelledAt?`, `createdAt`, `updatedAt`, `expiresAt?` (v1.10 فقط، يُتجاهل من v1.12).
+> لا اسم ولا رقم في المستند نفسه: الجمعيات في المحافظة تقرؤه كله. (v1.12) مفيش انتهاء: العرض متاح لحد الاستلام أو الإلغاء (INK-7).
+> (v1.12) «الحجز فاتت مهلته» = `claimed` و`claimedAt` + ٧ أيام فات، يُحسب وقت القراءة (INK-11).
+> الاستعلامات بمساواة فقط (`governorate + status in [open, claimed]`، `claimedOrgId`، `donorUid`) والترتيب في التطبيق، فلا فهرس مركّب جديد.
 
 ### `inKindOffers/{offerId}/private/contact` (v1.10)
 `donorUid`, `donorName` (٢–١٢٠), `phone` (`^01[0-9]{9}$`), `addressDetails?` (≤ ٢٠٠), `createdAt`.
 > يُنشأ مع العرض في نفس الـ batch ولا يُعدَّل. القراءة `get` فقط: المتبرع، والجمعية الحاجزة في `claimed`/`received`، ومدير التطبيق (INK-2).
+
+### `inKindOffers/{offerId}/private/claimer` (v1.12)
+`orgId` (= `claimedOrgId`), `orgName` (= `claimedOrgName`), `phone` (= `organizationProfile.contactPhone`، `^01[0-9]{9}$`), `contactName` (≤ ١٢٠، ممكن فاضي),
+ونسخة من ملف الجمعية مطابقة لـ `users/{orgId}`: `nameEn`, `about`, `addressDetails`, `contactEmail`, `websiteUrl`
+(من `organizationProfile`، فاضية لو مش موجودة), `governorate`, `area`, `coordinates?` (`{lat, lng}`), `logoUrl?`؛ و`claimedByUid`, `createdAt`.
+> يُكتب (أو يُستبدل) مع كل حجز في نفس الـ transaction، و`createdAt == claimedAt == request.time`. القراءة `get` فقط:
+> المتبرع ما دام `orgId` هو الحاجز الحالي و`status` في `claimed`/`received`، والجمعية صاحبة `orgId`، ومدير التطبيق (INK-10).
 
 ### `abuseReports/{reporterUid}_{targetType}_{targetId}` (v1.11)
 `reporterUid`, `reporterName` (= `users/{uid}.displayName`), `targetType` (`case|charity`),
@@ -186,7 +195,6 @@ reports/{reportId}                     (مخرجات معتمدة)
 | `donations` | `donorUid + createdAt` | متابعة المتبرع |
 | `donations` | `orgId + status + createdAt` | وارد اعتماد الجمعية (بانتظار / معتمد / مرفوض) |
 | `donationProofs` | `_id_` (البصمة) | منع إيصال مكرر |
-| `inKindOffers` | `status + expiresAt` | (v1.11) عدّاد العروض المتاحة اللي لسه ما انتهتش في «نظرة عامة» |
 | `auditLogs` | `targetId + timestamp` | تتبع كائن |
 | `auditLogs` | `actorUid + timestamp` | تتبع مستخدم |
 
@@ -235,9 +243,9 @@ open ──▶ claimed ──▶ received
   │         │
   │         └──▶ open (الجمعية تلغي الحجز)
   └──▶ cancelled ◀── claimed (المتبرع يلغي)
-open + expiresAt فات ⇒ «انتهى» (مشتق، بلا كتابة)
+claimed + ٧ أيام من claimedAt ⇒ «متاح للجمعيات» (مشتق) ──▶ claimed (أي جمعية ليها حجز باقي) أو received (نفس الجمعية)
 ```
-`received` و`cancelled` نهائيتان. الحجز من `open` فقط وقبل `expiresAt`.
+`received` و`cancelled` نهائيتان، ومفيش انتهاء (v1.12). الحجز من `open`، أو من حجز فاتت مهلته، وكل جمعية مرتين بالكتير على نفس العرض.
 
 ### حالة البلاغ (v1.11)
 ```text

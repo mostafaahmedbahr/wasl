@@ -22,7 +22,7 @@ Color inKindStageColor(InKindStage stage) => switch (stage) {
   InKindStage.open => AppColors.primary,
   InKindStage.claimed => AppColors.warning,
   InKindStage.received => AppColors.primary,
-  InKindStage.cancelled || InKindStage.expired => AppColors.muted,
+  InKindStage.cancelled => AppColors.muted,
 };
 
 class InKindStageBadge extends StatelessWidget {

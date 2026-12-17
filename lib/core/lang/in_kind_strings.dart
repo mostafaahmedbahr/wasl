@@ -37,7 +37,6 @@ extension InKindStringsX on AppStrings {
     InKindStage.claimed => isArabic ? 'محجوز لجمعية' : 'Claimed',
     InKindStage.received => isArabic ? 'تم الاستلام' : 'Received',
     InKindStage.cancelled => isArabic ? 'ملغي' : 'Cancelled',
-    InKindStage.expired => isArabic ? 'انتهى' : 'Expired',
   };
 
   String inKindPostedOn(DateTime? date) => date == null
@@ -45,10 +44,6 @@ extension InKindStringsX on AppStrings {
       : (isArabic
             ? 'اتنشر ${formatDisplayDate(date)}'
             : 'Posted ${formatDisplayDate(date)}');
-
-  String inKindExpiresOn(DateTime date) => isArabic
-      ? 'متاح لحد ${formatDisplayDate(date)}'
-      : 'Open until ${formatDisplayDate(date)}';
 
   String inKindClaimedBy(String name) =>
       isArabic ? 'حجزته: $name' : 'Claimed by $name';
@@ -134,9 +129,9 @@ extension InKindStringsX on AppStrings {
   String get inKindPrivacyNote => isArabic
       ? 'رقمك وعنوانك هيظهروا للجمعية اللي تحجز التبرع بس، مش لأي حد تاني.'
       : 'Your number and address are shown only to the charity that claims this donation.';
-  String get inKindExpiryNote => isArabic
-      ? 'التبرع بيفضل متاح للجمعيات في محافظتك ٣٠ يوم.'
-      : 'It stays open to charities in your governorate for 30 days.';
+  String get inKindAvailabilityNote => isArabic
+      ? 'التبرع بيفضل متاح للجمعيات في محافظتك لحد ما جمعية تستلمه أو تلغيه إنت.'
+      : 'It stays open to charities in your governorate until one receives it or you withdraw it.';
   String get inKindPublish => isArabic ? 'نشر التبرع' : 'Publish';
   String get inKindPublished => isArabic
       ? 'اتنشر التبرع. هنبلغك أول ما جمعية تحجزه.'
@@ -171,8 +166,46 @@ extension InKindStringsX on AppStrings {
       isArabic ? 'تفاصيل التبرع' : 'Donation details';
   String get inKindClaim => isArabic ? 'احجز التبرع' : 'Claim it';
   String get inKindClaimConfirm => isArabic
-      ? 'هتحجز التبرع ده لجمعيتك وهيختفي من باقي الجمعيات. هتظهرلك بيانات المتبرع عشان تتفق معاه على الاستلام.'
-      : 'This donation will be reserved for your charity and hidden from others. You will see the donor\'s contact to arrange the handover.';
+      ? 'هتحجز التبرع ده لجمعيتك وهيختفي من باقي الجمعيات. هتظهرلك بيانات المتبرع عشان تتفق معاه على الاستلام. لو ما استلمتوش خلال ٧ أيام هيتفتح تاني لباقي الجمعيات. كل جمعية ليها تحجز نفس التبرع مرتين بس.'
+      : 'This donation will be reserved for your charity and hidden from others. You will see the donor\'s contact to arrange the handover. If you do not collect it within 7 days, it opens to the other charities again. Each charity may claim the same donation twice at most.';
+  String get inKindClaimContactName => isArabic
+      ? 'اسم المسؤول عن الاستلام (اختياري)'
+      : 'Who will collect it (optional)';
+  String get inKindClaimShareNote => isArabic
+      ? 'المتبرع هيشوف بروفايل الجمعية كامل: الاسم والنبذة والعنوان والموقع ورقم التواصل والإيميل والموقع الإلكتروني.'
+      : 'The donor sees your charity\'s full profile: name, about, address, location, contact phone, email and website.';
+  String inKindCollectBy(DateTime date) => isArabic
+      ? 'استلم التبرع قبل ${formatDisplayDate(date)}، وإلا هيتفتح لباقي الجمعيات.'
+      : 'Collect it before ${formatDisplayDate(date)}, or it opens to the other charities.';
+  String get inKindOwnClaimLapsedCanReclaim => isArabic
+      ? 'عدّى أسبوع من غير استلام، فالتبرع اتفتح لباقي الجمعيات. تقدر تحجزه تاني (دي آخر مرة)، أو تسجّل الاستلام لو استلمته فعلاً.'
+      : 'A week passed without collection, so the donation is open to the other charities again. You may claim it once more (the last time), or mark it received if you did collect it.';
+  String get inKindOwnClaimLapsedNoMore => isArabic
+      ? 'عدّى أسبوع من غير استلام، وحجزت التبرع ده مرتين قبل كده فمش هتقدر تحجزه تاني. لو استلمته فعلاً سجّل الاستلام قبل ما جمعية تانية تحجزه.'
+      : 'A week passed without collection and you already claimed this donation twice, so you cannot claim it again. If you did collect it, mark it received before another charity claims it.';
+  String get inKindClaimsUsedUp => isArabic
+      ? 'جمعيتك حجزت التبرع ده مرتين قبل كده ومتقدرش تحجزه تاني.'
+      : 'Your charity already claimed this donation twice and cannot claim it again.';
+  String get inKindClaimAgain => isArabic ? 'احجزه تاني' : 'Claim it again';
+  String get inKindCharityProfile =>
+      isArabic ? 'بروفايل الجمعية' : 'Charity profile';
+  String get inKindCharityAbout => isArabic ? 'عن الجمعية' : 'About';
+  String get inKindCharityContact => isArabic ? 'التواصل' : 'Contact';
+  String get inKindCharityLocation => isArabic ? 'العنوان' : 'Address';
+  String get inKindCharityOpenMap =>
+      isArabic ? 'افتح على الخريطة' : 'Open in maps';
+  String get inKindCharityOpenFailed =>
+      isArabic ? 'تعذّر فتح الرابط.' : 'Could not open the link.';
+  String get inKindClaimerTitle =>
+      isArabic ? 'الجمعية اللي هتستلم' : 'Charity collecting it';
+  String get inKindClaimerReceivedTitle =>
+      isArabic ? 'الجمعية اللي استلمت' : 'Charity that received it';
+  String inKindClaimerDeadline(DateTime date) => isArabic
+      ? 'لو ما استلمتش قبل ${formatDisplayDate(date)} التبرع هيتفتح لباقي الجمعيات.'
+      : 'If it is not collected by ${formatDisplayDate(date)}, it opens to the other charities.';
+  String get inKindDonorClaimLapsed => isArabic
+      ? 'الجمعية ما استلمتش التبرع خلال أسبوع من الحجز، فاتفتح تاني لباقي الجمعيات في محافظتك.'
+      : 'The charity did not collect it within a week, so it is open again to the other charities in your governorate.';
   String get inKindClaimed => isArabic
       ? 'اتحجز لجمعيتك. اتصل بالمتبرع واتفقوا على الاستلام.'
       : 'Claimed for your charity. Call the donor to arrange the handover.';
@@ -224,14 +257,21 @@ extension InKindStringsX on AppStrings {
 
   String inKindError(String? code) => switch (code) {
     'already_claimed' => inKindClaimedByOther,
-    'offer_expired' =>
-      isArabic ? 'التبرع ده انتهت مدته.' : 'This donation has expired.',
     'offer_closed' =>
       isArabic
           ? 'حالة التبرع اتغيّرت. حدّث الصفحة.'
           : 'This donation changed. Refresh the page.',
     'offer_not_found' =>
       isArabic ? 'التبرع مش موجود.' : 'This donation no longer exists.',
+    'claim_limit' => inKindClaimsUsedUp,
+    'no_contact_phone' =>
+      isArabic
+          ? 'ضيف «رقم التواصل مع المتبرعين» في بيانات الجمعية الأول (المزيد ← بيانات الجمعية)، عشان يظهر للمتبرع.'
+          : 'Add a "Phone for donors" to your charity profile first (More → Charity profile) so the donor can reach you.',
+    'claimer_unavailable' =>
+      isArabic
+          ? 'تعذّر تحميل بيانات الجمعية.'
+          : 'Could not load the charity\'s details.',
     'contact_unavailable' =>
       isArabic
           ? 'بيانات المتبرع بتظهر للجمعية اللي حاجزة التبرع بس.'

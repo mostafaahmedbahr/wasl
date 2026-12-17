@@ -98,9 +98,7 @@ class InKindOfferCard extends StatelessWidget {
                       ? (stage == InKindStage.received
                             ? strings.inKindReceivedBy(claimer)
                             : strings.inKindClaimedBy(claimer))
-                      : (stage == InKindStage.open
-                            ? strings.inKindExpiresOn(offer.expiresAt)
-                            : strings.inKindPostedOn(offer.createdAt)),
+                      : strings.inKindPostedOn(offer.createdAt),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,

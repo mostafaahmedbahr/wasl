@@ -5,8 +5,9 @@ import 'package:wasl/core/in_kind/data/models/in_kind_offer.dart';
 import 'package:wasl/features/in_kind/data/repos/in_kind_repository.dart';
 import 'package:wasl/features/in_kind/presentation/view_model/states/in_kind_offer_state.dart';
 
-/// One offer: claim, release, receive (charity) or withdraw (donor), and
-/// the donor's contact once this viewer may read it (INK-2).
+/// One offer: claim, release, receive (charity) or withdraw (donor), the
+/// donor's contact once this viewer may read it (INK-2), and for the donor
+/// the charity holding the claim (INK-10).
 class InKindOfferCubit extends Cubit<InKindOfferState> {
   /// [orgId] is the charity this viewer acts for (null for the donor).
   InKindOfferCubit(this._repository, InKindOffer offer, {this.orgId})
@@ -16,6 +17,48 @@ class InKindOfferCubit extends Cubit<InKindOfferState> {
   final String? orgId;
 
   bool get isDonorView => orgId == null;
+
+  /// The donor's contact and, for the donor, the claiming charity.
+  Future<void> load() => Future.wait([loadContact(), loadClaimer()]);
+
+  /// Loads the claiming charity for the donor while one holds or received
+  /// the offer.
+  Future<void> loadClaimer() async {
+    final offer = state.offer;
+    final held =
+        offer.claimedOrgId != null &&
+        (offer.status == InKindStatus.claimed ||
+            offer.status == InKindStatus.received);
+    if (!isDonorView || !held) {
+      emit(
+        state.copyWith(
+          clearClaimer: true,
+          claimerStatus: InKindContactStatus.hidden,
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(claimerStatus: InKindContactStatus.loading));
+    try {
+      final claimer = await _repository.claimerOf(offer);
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            claimer: claimer,
+            claimerStatus: InKindContactStatus.loaded,
+          ),
+        );
+      }
+    } on Failure {
+      if (!isClosed) {
+        emit(state.copyWith(claimerStatus: InKindContactStatus.failed));
+      }
+    }
+  }
+
+  /// The phone and name of this charity's last claim, to fill the claim
+  /// form.
+  Future<InKindClaimDetails?> claimDefaults() => _repository.lastClaimDetails();
 
   /// Loads the contact when the viewer may read it: the donor, or the
   /// charity holding the claim.
@@ -49,7 +92,8 @@ class InKindOfferCubit extends Cubit<InKindOfferState> {
     }
   }
 
-  Future<void> claim() => _run(_repository.claim, InKindAction.claimed);
+  Future<void> claim(InKindClaimDetails details) =>
+      _run((offer) => _repository.claim(offer, details), InKindAction.claimed);
 
   Future<void> release() => _run(_repository.release, InKindAction.released);
 
@@ -68,7 +112,7 @@ class InKindOfferCubit extends Cubit<InKindOfferState> {
       final updated = await action(state.offer);
       if (isClosed) return;
       emit(state.copyWith(offer: updated).withResult(done: done));
-      await loadContact();
+      await load();
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(state.withResult(errorCode: failure.code));

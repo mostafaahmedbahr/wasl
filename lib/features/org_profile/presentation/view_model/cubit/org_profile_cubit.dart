@@ -73,6 +73,7 @@ class OrgProfileCubit extends Cubit<OrgProfileState> {
       nameEn: edited.nameEn,
       about: edited.about,
       contactEmail: edited.contactEmail,
+      contactPhone: edited.contactPhone,
       websiteUrl: edited.websiteUrl,
       addressDetails: edited.addressDetails,
       governorate: edited.governorate,

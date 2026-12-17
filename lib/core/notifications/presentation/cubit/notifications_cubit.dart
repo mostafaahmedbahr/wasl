@@ -223,7 +223,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     final now = _clock();
     final fresh = <AppNotification>[
       for (final offer in offers)
-        if (!offer.isExpired(now) && _isNew('inkind:${offer.id}:new'))
+        if (offer.status == InKindStatus.open &&
+            _isNew('inkind:${offer.id}:new'))
           AppNotification(
             key: 'inkind:${offer.id}:new',
             kind: AppNotificationKind.inKindNew,

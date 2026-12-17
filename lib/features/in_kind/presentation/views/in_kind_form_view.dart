@@ -397,7 +397,7 @@ class _InKindFormScreenState extends State<_InKindFormScreen> {
               SizedBox(height: 12.r),
               _Note(
                 icon: Icons.schedule_rounded,
-                text: strings.inKindExpiryNote,
+                text: strings.inKindAvailabilityNote,
               ),
               SizedBox(height: 20.r),
               FilledButton.icon(

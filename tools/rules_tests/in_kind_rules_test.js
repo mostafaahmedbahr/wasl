@@ -1,4 +1,4 @@
-// In-kind donation rules (docs v1.10, INK-1..8) against the Firestore
+// In-kind donation rules (docs v1.10, INK-1..11) against the Firestore
 // emulator (REST, no packages). Run from the repo root:
 //   firebase emulators:exec --only firestore --project wasl-test "node tools/rules_tests/in_kind_rules_test.js"
 const P = 'wasl-test';
@@ -50,10 +50,10 @@ async function commit(auth, writes) {
   return res.ok ? 'allow' : `deny(${res.status})`;
 }
 
-// filters: { field: value, ... } joined with AND.
+// filters: { field: value, ... } joined with AND; an array value is IN.
 async function list(auth, filters) {
   const all = Object.entries(filters).map(([k, v]) => (
-    { fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: val(v) } }));
+    { fieldFilter: { field: { fieldPath: k }, op: Array.isArray(v) ? 'IN' : 'EQUAL', value: val(v) } }));
   const where = all.length === 1 ? all[0] : { compositeFilter: { op: 'AND', filters: all } };
   const res = await fetch(`${BASE}:runQuery`, {
     method: 'POST',
@@ -77,11 +77,10 @@ function expect(name, want, got) {
 
 const OWNER = 'owner';
 const DAY = 24 * 3600 * 1000;
-const in30 = () => new Date(Date.now() + 30 * DAY);
 
 const charityUser = (status, governorate) => ({
-  accountType: 'CHARITY_ORG', status: 'active', governorate,
-  organizationProfile: { status, nameAr: 'جمعية' },
+  accountType: 'CHARITY_ORG', status: 'active', governorate, displayName: 'جمعية',
+  organizationProfile: { status, nameAr: 'جمعية', addressDetails: 'شارع التحرير', contactEmail: 'khair@x.test', contactPhone: '01111111111' },
 });
 const staffUser = { accountType: 'CHARITY_STAFF', status: 'active', staffOrgId: 'charity-1' };
 const membership = (uid, role) => ({ path: `orgMemberships/${uid}`, data: {
@@ -91,7 +90,7 @@ const offer = (extra = {}) => ({
   donorUid: 'donor-1', category: 'clothes', condition: 'good', title: 'هدوم أطفال شتوي',
   quantity: 'شنطتين', description: 'مقاسات من ٤ لـ ٨ سنين', photos: [{ url: 'https://res.cloudinary.com/x.jpg', publicId: 'x' }],
   governorate: 'cairo', area: 'nasr_city', handover: 'pickup', status: 'open',
-  createdAt: SERVER, updatedAt: SERVER, expiresAt: in30(), ...extra,
+  createdAt: SERVER, updatedAt: SERVER, ...extra,
 });
 const contact = (extra = {}) => ({
   donorUid: 'donor-1', donorName: 'علي حسن', phone: '01012345678', addressDetails: 'مدينة نصر', createdAt: SERVER, ...extra,
@@ -102,9 +101,18 @@ const create = (id, o = {}, c = {}) => [
 ];
 const seeded = (extra = {}) => ({ ...offer({ createdAt: new Date(), updatedAt: new Date(), ...extra }) });
 
-const claim = (id, orgId, by) => ({ path: `inKindOffers/${id}`,
-  mask: ['status', 'claimedOrgId', 'claimedOrgName', 'claimedByUid', 'claimedAt', 'updatedAt'],
-  data: { status: 'claimed', claimedOrgId: orgId, claimedOrgName: 'جمعية الخير', claimedByUid: by, claimedAt: SERVER, updatedAt: SERVER } });
+// INK-12: claimCounts.<orgId> = n (this charity's nth claim on the offer).
+const claim = (id, orgId, by, n = 1) => ({ path: `inKindOffers/${id}`,
+  mask: ['status', 'claimedOrgId', 'claimedOrgName', 'claimedByUid', 'claimedAt', 'updatedAt', `claimCounts.\`${orgId}\``],
+  data: { status: 'claimed', claimedOrgId: orgId, claimedOrgName: 'جمعية الخير', claimedByUid: by, claimedAt: SERVER, updatedAt: SERVER,
+    claimCounts: { [orgId]: n } } });
+// INK-10: a copy of the charity's profile (charityUser below).
+const claimerOf = (id, orgId, by, extra = {}) => ({ path: `inKindOffers/${id}/private/claimer`, data: {
+  orgId, orgName: 'جمعية الخير', nameEn: '', about: '', phone: '01111111111', contactName: 'أحمد',
+  addressDetails: 'شارع التحرير', contactEmail: 'khair@x.test', websiteUrl: '', governorate: 'cairo', area: '',
+  claimedByUid: by, createdAt: SERVER, ...extra } });
+// INK-10: a claim writes the offer and private/claimer together.
+const claiming = (id, orgId, by, extra = {}, n = 1) => [claim(id, orgId, by, n), claimerOf(id, orgId, by, extra)];
 const release = (id) => ({ path: `inKindOffers/${id}`,
   mask: ['status', 'claimedOrgId', 'claimedOrgName', 'claimedByUid', 'claimedAt', 'updatedAt'],
   data: { status: 'open', updatedAt: SERVER } });
@@ -115,6 +123,8 @@ const cancel = (id) => ({ path: `inKindOffers/${id}`, mask: ['status', 'cancelle
 
 (async () => {
   const claimedBy1 = { status: 'claimed', claimedOrgId: 'charity-1', claimedOrgName: 'الخير', claimedByUid: 'charity-1', claimedAt: new Date() };
+  const lapsedBy1 = { ...claimedBy1, claimedAt: new Date(Date.now() - 8 * DAY), claimCounts: { 'charity-1': 1 } };
+  const seededClaimer = (orgId) => ({ ...claimerOf('x', orgId, orgId).data, orgName: 'الخير', createdAt: new Date() });
   await commit(OWNER, [
     { path: 'users/donor-1', data: { accountType: 'DONOR', status: 'active', governorate: 'cairo' } },
     { path: 'users/donor-2', data: { accountType: 'DONOR', status: 'active', governorate: 'cairo' } },
@@ -129,10 +139,18 @@ const cancel = (id) => ({ path: `inKindOffers/${id}`, mask: ['status', 'cancelle
     { path: 'inKindOffers/o-open', data: seeded() },
     { path: 'inKindOffers/o-open/private/contact', data: contact({ createdAt: new Date() }) },
     { path: 'inKindOffers/o-open2', data: seeded() },
+    { path: 'inKindOffers/o-open3', data: seeded() },
     { path: 'inKindOffers/o-expired', data: seeded({ expiresAt: new Date(Date.now() - DAY) }) },
-    { path: 'inKindOffers/o-claimed', data: seeded(claimedBy1) },
+    { path: 'inKindOffers/o-claimed', data: seeded({ ...claimedBy1, claimCounts: { 'charity-1': 1 } }) },
     { path: 'inKindOffers/o-claimed/private/contact', data: contact({ createdAt: new Date() }) },
+    { path: 'inKindOffers/o-claimed/private/claimer', data: seededClaimer('charity-1') },
     { path: 'inKindOffers/o-received', data: seeded({ ...claimedBy1, status: 'received' }) },
+    { path: 'inKindOffers/o-lapsed', data: seeded(lapsedBy1) },
+    { path: 'inKindOffers/o-lapsed/private/contact', data: contact({ createdAt: new Date() }) },
+    { path: 'inKindOffers/o-lapsed/private/claimer', data: seededClaimer('charity-1') },
+    { path: 'inKindOffers/o-lapsed2', data: seeded(lapsedBy1) },
+    { path: 'inKindOffers/o-relapse', data: seeded(lapsedBy1) },
+    { path: 'inKindOffers/o-used', data: seeded({ ...lapsedBy1, claimCounts: { 'charity-1': 2 } }) },
   ]);
 
   const donor = token('donor-1'), donor2 = token('donor-2');
@@ -148,7 +166,7 @@ const cancel = (id) => ({ path: `inKindOffers/${id}`, mask: ['status', 'cancelle
   expect('unknown category', 'deny', await commit(donor, create('n5', { category: 'cars' })));
   expect('five photos', 'deny', await commit(donor, create('n6', { photos: [1, 2, 3, 4, 5].map((i) => ({ url: `u${i}`, publicId: `p${i}` })) })));
   expect('starts claimed', 'deny', await commit(donor, create('n7', { status: 'claimed' })));
-  expect('expires in a year', 'deny', await commit(donor, create('n8', { expiresAt: new Date(Date.now() + 365 * DAY) })));
+  expect('an older app still sends expiresAt', 'allow', await commit(donor, create('n8', { expiresAt: new Date(Date.now() + 30 * DAY) })));
   expect('extra field (phone on the offer)', 'deny', await commit(donor, create('n9', { phone: '01012345678' })));
   expect('contact with a bad phone', 'deny', await commit(donor, create('n10', {}, { phone: '12345' })));
   expect('raw national id on the offer', 'deny', await commit(donor, create('n11', { nationalId: '29001011234567' })));
@@ -174,26 +192,64 @@ const cancel = (id) => ({ path: `inKindOffers/${id}`, mask: ['status', 'cancelle
   expect('another donor reads contact', 'deny', await getDoc(donor2, 'inKindOffers/o-claimed/private/contact'));
   expect('contact is never changed', 'deny', await commit(donor, [{ path: 'inKindOffers/o-open/private/contact', mask: ['phone'], data: { phone: '01099999999' } }]));
 
+  // INK-10: the claiming charity, for the donor.
+  expect('donor reads the claimer of a claimed offer', 'allow', await getDoc(donor, 'inKindOffers/o-claimed/private/claimer'));
+  expect('another donor reads the claimer', 'deny', await getDoc(donor2, 'inKindOffers/o-claimed/private/claimer'));
+  expect('the claiming charity reads its claimer', 'allow', await getDoc(c1, 'inKindOffers/o-claimed/private/claimer'));
+  expect('another charity reads the claimer', 'deny', await getDoc(c4, 'inKindOffers/o-claimed/private/claimer'));
+  expect('claimer written without a claim', 'deny', await commit(c1, [claimerOf('o-claimed', 'charity-1', 'charity-1')]));
+  expect('claim without its claimer', 'deny', await commit(c1, [claim('o-open', 'charity-1', 'charity-1')]));
+  expect('claimer with a bad phone', 'deny', await commit(c1, claiming('o-open', 'charity-1', 'charity-1', { phone: '123' })));
+  expect('claimer with a phone not on the profile', 'deny', await commit(c1, claiming('o-open', 'charity-1', 'charity-1', { phone: '01222222222' })));
+  expect('claimer naming another charity', 'deny', await commit(c1, [claim('o-open', 'charity-1', 'charity-1'), claimerOf('o-open', 'charity-4', 'charity-1')]));
+  expect('claimer with an extra field', 'deny', await commit(c1, claiming('o-open', 'charity-1', 'charity-1', { bankAccountNumber: '123' })));
+  expect('claimer with an address not on the profile', 'deny', await commit(c1, claiming('o-open', 'charity-1', 'charity-1', { addressDetails: 'عنوان تاني' })));
+  expect('claimer with an email not on the profile', 'deny', await commit(c1, claiming('o-open', 'charity-1', 'charity-1', { contactEmail: 'x@y.z' })));
+
   // INK-4: claiming.
-  expect('charity in another governorate claims', 'deny', await commit(giza, [claim('o-open', 'charity-2', 'charity-2')]));
-  expect('pending charity claims', 'deny', await commit(pending, [claim('o-open', 'charity-3', 'charity-3')]));
-  expect('staff viewer claims', 'deny', await commit(viewer, [claim('o-open', 'charity-1', 'viewer')]));
-  expect('claim for another charity', 'deny', await commit(c4, [claim('o-open', 'charity-1', 'charity-4')]));
-  expect('claim an expired offer', 'deny', await commit(c1, [claim('o-expired', 'charity-1', 'charity-1')]));
-  expect('claim an already claimed offer', 'deny', await commit(c4, [claim('o-claimed', 'charity-4', 'charity-4')]));
+  expect('charity in another governorate claims', 'deny', await commit(giza, claiming('o-open', 'charity-2', 'charity-2')));
+  expect('pending charity claims', 'deny', await commit(pending, claiming('o-open', 'charity-3', 'charity-3')));
+  expect('staff viewer claims', 'deny', await commit(viewer, claiming('o-open', 'charity-1', 'viewer')));
+  expect('claim for another charity', 'deny', await commit(c4, claiming('o-open', 'charity-1', 'charity-4')));
+  expect('an offer past its old expiresAt can still be claimed', 'allow', await commit(c1, claiming('o-expired', 'charity-1', 'charity-1')));
+  expect('claim that counts as the second at once', 'deny', await commit(c4, claiming('o-open', 'charity-4', 'charity-4', {}, 2)));
+  expect('claim that changes another charity\'s count', 'deny', await commit(c4, [{ ...claim('o-open', 'charity-4', 'charity-4'),
+    mask: [...claim('o-open', 'charity-4', 'charity-4').mask, 'claimCounts.`charity-1`'],
+    data: { ...claim('o-open', 'charity-4', 'charity-4').data, claimCounts: { 'charity-4': 1, 'charity-1': 0 } } },
+    claimerOf('o-open', 'charity-4', 'charity-4')]));
+  expect('claim an already claimed offer', 'deny', await commit(c4, claiming('o-claimed', 'charity-4', 'charity-4')));
   expect('claim and edit the title', 'deny', await commit(c1, [{ ...claim('o-open', 'charity-1', 'charity-1'),
-    mask: [...claim('o-open', 'charity-1', 'charity-1').mask, 'title'], data: { ...claim('o-open', 'charity-1', 'charity-1').data, title: 'تغيير' } }]));
-  expect('aid officer claims for its charity', 'allow', await commit(aid, [claim('o-open', 'charity-1', 'aid-officer')]));
-  expect('second charity claims the same offer', 'deny', await commit(c4, [claim('o-open', 'charity-4', 'charity-4')]));
+    mask: [...claim('o-open', 'charity-1', 'charity-1').mask, 'title'], data: { ...claim('o-open', 'charity-1', 'charity-1').data, title: 'تغيير' } },
+    claimerOf('o-open', 'charity-1', 'charity-1')]));
+  expect('aid officer claims for its charity', 'allow', await commit(aid, claiming('o-open', 'charity-1', 'aid-officer')));
+  expect('second charity claims the same offer', 'deny', await commit(c4, claiming('o-open', 'charity-4', 'charity-4')));
+
+  // INK-11: a claim not received within 7 days opens again.
+  expect('lists open and claimed of its governorate', 'allow', await list(c4, { governorate: 'cairo', status: ['open', 'claimed'] }));
+  expect('lists received of its governorate', 'deny', await list(c4, { governorate: 'cairo', status: ['claimed', 'received'] }));
+  expect('a donor lists claimed of the governorate', 'deny', await list(donor2, { governorate: 'cairo', status: ['open', 'claimed'] }));
+  expect('claim another charity\'s claim within the week', 'deny', await commit(c4, claiming('o-claimed', 'charity-4', 'charity-4')));
+  expect('the lapsed claimer claims it a second time', 'allow', await commit(c1, claiming('o-relapse', 'charity-1', 'charity-1', {}, 2)));
+  expect('a charity claims a third time', 'deny', await commit(c1, claiming('o-used', 'charity-1', 'charity-1', {}, 3)));
+  expect('another charity claims it after the two', 'allow', await commit(c4, claiming('o-used', 'charity-4', 'charity-4')));
+  expect('lapsed claimer still marks it received', 'allow', await commit(c1, [receive('o-lapsed2', 'charity-1')]));
+  expect('another charity claims a lapsed claim', 'allow', await commit(c4, claiming('o-lapsed', 'charity-4', 'charity-4')));
+  expect('donor reads the new claimer', 'allow', await getDoc(donor, 'inKindOffers/o-lapsed/private/claimer'));
+  expect('old claimer reads the new claimer', 'deny', await getDoc(c1, 'inKindOffers/o-lapsed/private/claimer'));
+  expect('old claimer reads the contact', 'deny', await getDoc(c1, 'inKindOffers/o-lapsed/private/contact'));
+  expect('new claimer reads the contact', 'allow', await getDoc(c4, 'inKindOffers/o-lapsed/private/contact'));
+  expect('old claimer marks it received', 'deny', await commit(c1, [receive('o-lapsed', 'charity-1')]));
+  expect('a claim within the new week', 'deny', await commit(aid, claiming('o-lapsed', 'charity-1', 'aid-officer', {}, 2)));
 
   // INK-5: receiving and releasing.
   expect('other charity marks received', 'deny', await commit(c4, [receive('o-claimed', 'charity-4')]));
   expect('staff viewer marks received', 'deny', await commit(viewer, [receive('o-claimed', 'viewer')]));
   expect('other charity releases the claim', 'deny', await commit(c4, [release('o-claimed')]));
   expect('release that keeps the claimer', 'deny', await commit(c1, [{ ...release('o-claimed'), mask: ['status', 'updatedAt'] }]));
+  expect('release that resets the claim count', 'deny', await commit(c1, [{ ...release('o-claimed'), mask: [...release('o-claimed').mask, 'claimCounts'] }]));
   expect('claiming charity releases', 'allow', await commit(c1, [release('o-claimed')]));
   expect('after release: contact closed to it', 'deny', await getDoc(c1, 'inKindOffers/o-claimed/private/contact'));
-  expect('another charity claims the released offer', 'allow', await commit(c4, [claim('o-claimed', 'charity-4', 'charity-4')]));
+  expect('another charity claims the released offer', 'allow', await commit(c4, claiming('o-claimed', 'charity-4', 'charity-4')));
   expect('it marks it received', 'allow', await commit(c4, [receive('o-claimed', 'charity-4')]));
   expect('received is final (release)', 'deny', await commit(c4, [release('o-claimed')]));
 
@@ -204,7 +260,15 @@ const cancel = (id) => ({ path: `inKindOffers/${id}`, mask: ['status', 'cancelle
   expect('charity cancels the donor\'s offer', 'deny', await commit(c1, [cancel('o-open2')]));
   expect('donor cancels an open offer', 'allow', await commit(donor, [cancel('o-open2')]));
   expect('donor cancels a claimed offer', 'allow', await commit(donor, [cancel('o-open')]));
-  expect('claim a cancelled offer', 'deny', await commit(c1, [claim('o-open2', 'charity-1', 'charity-1')]));
+  expect('claim a cancelled offer', 'deny', await commit(c1, claiming('o-open2', 'charity-1', 'charity-1')));
+
+  // v1.12: the charity sets its public contact phone.
+  const profilePhone = (phone) => [{ path: 'users/charity-4', mask: ['organizationProfile.contactPhone'],
+    data: { organizationProfile: { contactPhone: phone } } }];
+  expect('charity sets its contact phone', 'allow', await commit(c4, profilePhone('01099999999')));
+  expect('charity clears its contact phone', 'allow', await commit(c4, profilePhone('')));
+  expect('charity sets a bad contact phone', 'deny', await commit(c4, profilePhone('12345')));
+  expect('a claim without a contact phone on the profile', 'deny', await commit(c4, claiming('o-open3', 'charity-4', 'charity-4', { phone: '' })));
 
   console.log(failed ? `\n${failed} FAILED` : '\nALL PASSED');
   process.exit(failed ? 1 : 0);

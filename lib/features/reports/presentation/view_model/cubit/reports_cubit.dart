@@ -17,12 +17,9 @@ import 'package:wasl/features/reports/presentation/view_model/states/reports_sta
 /// dashboard uses, read once) and rebuilds it when the period or a case
 /// changes.
 class ReportsCubit extends Cubit<ReportsState> {
-  ReportsCubit(
-    this._store, {
-    this._exporter,
-    DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now,
-       super(const ReportsState()) {
+  ReportsCubit(this._store, {this._exporter, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const ReportsState()) {
     _snapshots = _store.snapshots.listen(_apply);
   }
 

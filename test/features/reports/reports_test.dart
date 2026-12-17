@@ -136,9 +136,7 @@ void main() {
         tester,
         ReportsView(
           exporter: _FakeExporter(),
-          store: _store([
-            householdCase(createdAt: '2025-01-01T10:00:00.000'),
-          ]),
+          store: _store([householdCase(createdAt: '2025-01-01T10:00:00.000')]),
           clock: () => _now,
         ),
       );

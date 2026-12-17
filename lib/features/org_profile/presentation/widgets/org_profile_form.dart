@@ -54,6 +54,9 @@ class _OrgProfileFormState extends State<OrgProfileForm> {
     text: widget.initial.contactEmail,
   );
   late final _website = TextEditingController(text: widget.initial.websiteUrl);
+  late final _contactPhone = TextEditingController(
+    text: widget.initial.contactPhone,
+  );
   late final _phone = TextEditingController();
   late final _address = TextEditingController(
     text: widget.initial.addressDetails,
@@ -76,6 +79,7 @@ class _OrgProfileFormState extends State<OrgProfileForm> {
       _about,
       _contactEmail,
       _website,
+      _contactPhone,
       _phone,
       _address,
       _bankAccount,
@@ -108,6 +112,7 @@ class _OrgProfileFormState extends State<OrgProfileForm> {
         nameEn: _nameEn.text,
         about: _about.text,
         contactEmail: _contactEmail.text,
+        contactPhone: _contactPhone.text,
         websiteUrl: _website.text,
         addressDetails: _address.text,
         governorate: _governorate,
@@ -194,6 +199,24 @@ class _OrgProfileFormState extends State<OrgProfileForm> {
                         widget.initial.phoneMasked!,
                       ),
                 prefixIcon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                ltr: true,
+                validator: (v) {
+                  final phone = (v ?? '').trim();
+                  if (phone.isEmpty) return null;
+                  return isEgyptianMobile(phone)
+                      ? null
+                      : strings.authPhoneInvalid;
+                },
+              ),
+              AppTextField(
+                key: const ValueKey('org-contact-phone'),
+                controller: _contactPhone,
+                tone: AppInputTone.light,
+                label: '${strings.orgProfileContactPhone}$optional',
+                hint: '01xxxxxxxxx',
+                helperText: strings.orgProfileContactPhoneHelp,
+                prefixIcon: Icons.support_agent_rounded,
                 keyboardType: TextInputType.phone,
                 ltr: true,
                 validator: (v) {

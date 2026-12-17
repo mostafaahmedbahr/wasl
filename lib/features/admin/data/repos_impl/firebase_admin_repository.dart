@@ -95,9 +95,7 @@ class FirebaseAdminRepository implements AdminRepository {
       final donations = _firestore.collection(_donations);
       final inKind = _firestore.collection(_inKindOffers);
 
-      // Equality-only filters run on the automatic single-field indexes; the
-      // open in-kind count (status + expiresAt range) has its own composite
-      // index in firestore.indexes.json.
+      // Equality-only filters run on the automatic single-field indexes.
       final counts = <Query<Map<String, dynamic>>>[
         charities,
         charities.where('organizationProfile.status', isEqualTo: 'approved'),
@@ -118,9 +116,8 @@ class FirebaseAdminRepository implements AdminRepository {
             .where('status', isEqualTo: 'published'),
         donations.where('status', isEqualTo: 'pending_review'),
         donations.where('status', isEqualTo: 'rejected'),
-        inKind
-            .where('status', isEqualTo: 'open')
-            .where('expiresAt', isGreaterThan: Timestamp.now()),
+        // In-kind offers stay open until received or withdrawn (no expiry).
+        inKind.where('status', isEqualTo: 'open'),
         inKind.where('status', isEqualTo: 'received'),
         _firestore.collection(_abuseReports).where('status', isEqualTo: 'open'),
       ];

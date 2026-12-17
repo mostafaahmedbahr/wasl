@@ -80,8 +80,7 @@ extension DashboardStringsX on AppStrings {
   String get dashboardReadyHint => isArabic
       ? 'المبلغ اكتمل لهذه الحالات. سلّم المساعدة للأسرة ثم اضغط «تم توصيل المساعدة» من صفحة الحالة.'
       : 'These cases are fully funded. Deliver the aid, then tap "Aid delivered" on the case page.';
-  String dashboardReadyCollected(String collected, String required) =>
-      isArabic
+  String dashboardReadyCollected(String collected, String required) => isArabic
       ? 'اتجمع $collected من $required جنيه'
       : '$collected of $required EGP collected';
   String dashboardReadyMore(int count) =>

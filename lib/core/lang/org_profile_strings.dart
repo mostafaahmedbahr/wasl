@@ -25,6 +25,11 @@ extension OrgProfileStringsX on AppStrings {
       isArabic ? 'النبذة لا تزيد عن $max حرف' : 'Keep it under $max characters';
 
   String get orgProfileContactSection => isArabic ? 'التواصل' : 'Contact';
+  String get orgProfileContactPhone =>
+      isArabic ? 'رقم التواصل مع المتبرعين' : 'Phone for donors';
+  String get orgProfileContactPhoneHelp => isArabic
+      ? 'بيظهر للمتبرع لما تحجزوا تبرعه العيني. لازم عشان تقدر تحجز.'
+      : 'Shown to the donor when you claim their in-kind donation. Needed to claim.';
   String get orgProfilePhoneNew =>
       isArabic ? 'رقم هاتف جديد' : 'New phone number';
   String orgProfilePhoneCurrent(String masked) => isArabic

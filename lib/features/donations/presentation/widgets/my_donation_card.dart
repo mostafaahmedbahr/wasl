@@ -112,8 +112,7 @@ class MyDonationCard extends StatelessWidget {
               ),
             ],
           ),
-          if (caseDelivered &&
-              donation.status == DonationStatus.confirmed) ...[
+          if (caseDelivered && donation.status == DonationStatus.confirmed) ...[
             SizedBox(height: 10.r),
             Container(
               key: const ValueKey('donation-case-delivered'),

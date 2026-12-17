@@ -16,6 +16,7 @@ import 'package:wasl/core/services/phone_dialer.dart';
 import 'package:wasl/features/in_kind/data/models/in_kind_offer_draft.dart';
 import 'package:wasl/features/in_kind/data/repos/in_kind_repository.dart';
 import 'package:wasl/features/in_kind/presentation/views/in_kind_board_view.dart';
+import 'package:wasl/features/in_kind/presentation/views/in_kind_charity_view.dart';
 import 'package:wasl/features/in_kind/presentation/views/in_kind_form_view.dart';
 import 'package:wasl/features/in_kind/presentation/views/in_kind_offer_view.dart';
 import 'package:wasl/features/in_kind/presentation/views/my_in_kind_offers_view.dart';
@@ -31,7 +32,8 @@ InKindOffer _offer(
   InKindCategory category = InKindCategory.clothes,
   String? claimedOrgId,
   String? claimedOrgName,
-  DateTime? expiresAt,
+  DateTime? claimedAt,
+  Map<String, int> claimCounts = const {},
   String title = 'هدوم أطفال شتوي',
 }) => InKindOffer(
   id: id,
@@ -44,8 +46,9 @@ InKindOffer _offer(
   status: status,
   claimedOrgId: claimedOrgId,
   claimedOrgName: claimedOrgName,
+  claimedAt: claimedAt,
+  claimCounts: claimCounts,
   createdAt: _now.subtract(const Duration(days: 1)),
-  expiresAt: expiresAt ?? _now.add(const Duration(days: 29)),
 );
 
 const _donor = AppUser(
@@ -108,14 +111,44 @@ class _FakeInKind implements InKindRepository {
   @override
   Future<String> myOrgId() async => 'charity-1';
 
+  InKindClaimDetails? lastClaim;
+  InKindClaimDetails? claimedWith;
+
   @override
-  Future<InKindOffer> claim(InKindOffer offer) async {
+  Future<InKindClaimDetails?> lastClaimDetails() async => lastClaim;
+
+  @override
+  Future<InKindClaimer> claimerOf(InKindOffer offer) async {
+    calls.add('claimer:${offer.id}');
+    return InKindClaimer(
+      orgId: offer.claimedOrgId ?? '',
+      orgName: 'جمعية الخير',
+      nameEn: 'Al Khair Association',
+      about: 'بنساعد الأسر في الدقي من ٢٠١٠.',
+      phone: '01111111111',
+      contactName: 'أحمد سمير',
+      addressDetails: 'شارع التحرير، الدقي',
+      contactEmail: 'khair@example.com',
+      websiteUrl: 'khair.org',
+      governorate: 'giza',
+      latitude: 30.04,
+      longitude: 31.21,
+    );
+  }
+
+  @override
+  Future<InKindOffer> claim(
+    InKindOffer offer,
+    InKindClaimDetails details,
+  ) async {
     calls.add('claim:${offer.id}');
+    claimedWith = details;
     if (claimError != null) throw claimError!;
     return offer.copyWith(
       status: InKindStatus.claimed,
       claimedOrgId: 'charity-1',
       claimedOrgName: 'جمعية الخير',
+      claimedAt: _now,
     );
   }
 
@@ -206,14 +239,15 @@ Future<void> _confirm(WidgetTester tester) async {
 
 void main() {
   group('model', () {
-    test('an open offer past expiresAt is expired and cannot be cancelled', () {
-      final offer = _offer('o1', expiresAt: _now);
-      expect(offer.stageAt(_now), InKindStage.expired);
-      expect(offer.canCancelAt(_now), isFalse);
-      expect(
-        offer.stageAt(_now.subtract(const Duration(minutes: 1))),
-        InKindStage.open,
-      );
+    test('an open offer never expires; only receipt or withdrawal ends it', () {
+      final old = InKindOffer.fromMap('x', {
+        'status': 'open',
+        'title': 'شنطة',
+        'expiresAt': _now.subtract(const Duration(days: 60)),
+      });
+      expect(old.stageAt(_now), InKindStage.open);
+      expect(old.canBeClaimedBy('charity-1', _now), isTrue);
+      expect(old.canCancelAt(_now), isTrue);
     });
 
     test('a claimed offer belongs to its charity and may be withdrawn', () {
@@ -231,12 +265,49 @@ void main() {
       );
     });
 
-    test('a broken document without dates reads as expired, not open', () {
-      final offer = InKindOffer.fromMap('x', {
+    test('a claim not received within 7 days opens to other charities', () {
+      final offer = _offer(
+        'o1',
+        status: InKindStatus.claimed,
+        claimedOrgId: 'charity-1',
+        claimedAt: _now.subtract(const Duration(days: 7)),
+      );
+      expect(offer.isClaimLapsed(_now), isTrue);
+      expect(offer.stageAt(_now), InKindStage.open);
+      expect(offer.canBeClaimedBy('charity-2', _now), isTrue);
+      // The charity whose claim lapsed may claim it once more.
+      expect(offer.canBeClaimedBy('charity-1', _now), isTrue);
+
+      final fresh = _offer(
+        'o2',
+        status: InKindStatus.claimed,
+        claimedOrgId: 'charity-1',
+        claimedAt: _now.subtract(const Duration(days: 6, hours: 23)),
+      );
+      expect(fresh.isClaimLapsed(_now), isFalse);
+      expect(fresh.stageAt(_now), InKindStage.claimed);
+      expect(fresh.canBeClaimedBy('charity-2', _now), isFalse);
+      expect(fresh.claimLapsesAt, _now.add(const Duration(hours: 1)));
+    });
+
+    test('each charity may claim the same offer twice at most', () {
+      final twice = _offer(
+        'o1',
+        status: InKindStatus.claimed,
+        claimedOrgId: 'charity-1',
+        claimedAt: _now.subtract(const Duration(days: 8)),
+        claimCounts: const {'charity-1': 2, 'charity-2': 1},
+      );
+      expect(twice.claimsUsedUpBy('charity-1'), isTrue);
+      expect(twice.canBeClaimedBy('charity-1', _now), isFalse);
+      expect(twice.canBeClaimedBy('charity-2', _now), isTrue);
+      expect(twice.canBeClaimedBy('charity-3', _now), isTrue);
+
+      final counts = InKindOffer.fromMap('x', {
         'status': 'open',
-        'title': 'شنطة',
-      });
-      expect(offer.stageAt(_now), InKindStage.expired);
+        'claimCounts': {'charity-1': 1, 'bad': 'x'},
+      }).claimCounts;
+      expect(counts, {'charity-1': 1});
     });
 
     test('phones accept Arabic digits, spaces and +20', () {
@@ -298,7 +369,7 @@ void main() {
       expect(cubit.state.items.first.kind, AppNotificationKind.inKindReceived);
     });
 
-    test('charity hears about new open offers, not expired ones', () async {
+    test('charity hears about new open offers, not claimed ones', () async {
       final activity = _FakeActivity();
       final cubit = NotificationsCubit(
         activity,
@@ -315,7 +386,7 @@ void main() {
       activity.open.add([
         _offer('old'),
         _offer('new', title: 'كنبة ٣ مقاعد'),
-        _offer('stale', expiresAt: _now),
+        _offer('taken', status: InKindStatus.claimed),
       ]);
       await _settle();
       expect(cubit.state.items, hasLength(1));
@@ -436,6 +507,123 @@ void main() {
     });
   });
 
+  group('donor sees the claiming charity', () {
+    testWidgets('name, contact, address and the collection deadline', (
+      tester,
+    ) async {
+      await _tall(tester);
+      final dialer = _FakeDialer();
+      final repo = _FakeInKind();
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer(
+            'o1',
+            status: InKindStatus.claimed,
+            claimedOrgId: 'charity-1',
+            claimedOrgName: 'جمعية الخير',
+            claimedAt: _now.subtract(const Duration(days: 2)),
+          ),
+          repository: repo,
+          dialer: dialer,
+          clock: _clock,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(repo.calls, containsAll(['contact:o1', 'claimer:o1']));
+      expect(find.byKey(const ValueKey('in-kind-claimer')), findsOneWidget);
+      expect(find.text('الجمعية اللي هتستلم'), findsOneWidget);
+      expect(find.text('أحمد سمير'), findsOneWidget);
+      expect(find.text('01111111111'), findsOneWidget);
+      expect(find.text('شارع التحرير، الدقي'), findsOneWidget);
+      expect(find.text('khair@example.com'), findsOneWidget);
+      expect(find.textContaining('هيتفتح لباقي الجمعيات'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('in-kind-call-charity')));
+      await tester.pumpAndSettle();
+      expect(dialer.dialed, ['01111111111']);
+    });
+
+    testWidgets('opens the full charity profile', (tester) async {
+      await _tall(tester);
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer(
+            'o1',
+            status: InKindStatus.received,
+            claimedOrgId: 'charity-1',
+            claimedOrgName: 'جمعية الخير',
+          ),
+          repository: _FakeInKind(),
+          dialer: _FakeDialer(),
+          clock: _clock,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('الجمعية اللي استلمت'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('in-kind-charity-profile')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(InKindCharityView), findsOneWidget);
+      expect(find.text('جمعية الخير'), findsOneWidget);
+      expect(find.text('Al Khair Association'), findsOneWidget);
+      expect(find.text('بنساعد الأسر في الدقي من ٢٠١٠.'), findsOneWidget);
+      expect(find.text('01111111111'), findsOneWidget);
+      expect(find.text('khair@example.com'), findsOneWidget);
+      expect(find.text('khair.org'), findsOneWidget);
+      expect(find.text('شارع التحرير، الدقي'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('in-kind-charity-call')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('in-kind-charity-map')), findsOneWidget);
+    });
+
+    testWidgets('an open offer has no claimer card', (tester) async {
+      await _tall(tester);
+      final repo = _FakeInKind();
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer('o1'),
+          repository: repo,
+          dialer: _FakeDialer(),
+          clock: _clock,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('in-kind-claimer')), findsNothing);
+      expect(repo.calls, isNot(contains('claimer:o1')));
+    });
+
+    testWidgets('after a week without collection it says it reopened', (
+      tester,
+    ) async {
+      await _tall(tester);
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer(
+            'o1',
+            status: InKindStatus.claimed,
+            claimedOrgId: 'charity-1',
+            claimedOrgName: 'جمعية الخير',
+            claimedAt: _now.subtract(const Duration(days: 8)),
+          ),
+          repository: _FakeInKind(),
+          dialer: _FakeDialer(),
+          clock: _clock,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('فاتفتح تاني لباقي الجمعيات'), findsOneWidget);
+      expect(find.text('متاح للجمعيات'), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-withdraw')), findsOneWidget);
+    });
+  });
+
   group('charity', () {
     testWidgets('claim from the board, then call the donor and mark received', (
       tester,
@@ -461,9 +649,16 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('in-kind-claim')));
       await tester.pumpAndSettle();
+      // The phone comes from the profile; only who collects is asked.
+      expect(find.byKey(const ValueKey('in-kind-claim-phone')), findsNothing);
+      expect(find.textContaining('رقم التواصل'), findsOneWidget);
+      await _type(tester, 'in-kind-claim-name', 'أحمد سمير');
       await _confirm(tester);
 
       expect(repo.calls, ['claim:o1', 'contact:o1']);
+      expect(repo.claimedWith!.contactName, 'أحمد سمير');
+      // The week to collect it (INK-11).
+      expect(find.textContaining('استلم التبرع قبل'), findsOneWidget);
       expect(find.text('01012345678'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('in-kind-call')));
       await tester.pumpAndSettle();
@@ -496,11 +691,121 @@ void main() {
           clock: _clock,
         ),
       );
+      repo.lastClaim = const InKindClaimDetails(contactName: 'أحمد سمير');
       await tester.tap(find.byKey(const ValueKey('in-kind-claim')));
       await tester.pumpAndSettle();
+      // Filled from the charity's last claim.
+      expect(find.text('أحمد سمير'), findsOneWidget);
       await _confirm(tester);
       expect(find.text('التبرع ده اتحجز لجمعية تانية.'), findsOneWidget);
       expect(find.byKey(const ValueKey('in-kind-contact')), findsNothing);
+    });
+
+    testWidgets(
+      'without a contact phone on the profile it says where to add one',
+      (tester) async {
+        await _tall(tester);
+        await pumpAuthApp(
+          tester,
+          InKindOfferView(
+            offer: _offer('o1'),
+            orgId: 'charity-1',
+            repository: _FakeInKind(
+              claimError: const InKindFailure('no_contact_phone'),
+            ),
+            dialer: _FakeDialer(),
+            canAct: true,
+            clock: _clock,
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('in-kind-claim')));
+        await tester.pumpAndSettle();
+        await _confirm(tester);
+        expect(find.textContaining('رقم التواصل مع المتبرعين'), findsOneWidget);
+      },
+    );
+
+    testWidgets('another charity\'s lapsed claim can be claimed', (
+      tester,
+    ) async {
+      await _tall(tester);
+      final repo = _FakeInKind();
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer(
+            'o1',
+            status: InKindStatus.claimed,
+            claimedOrgId: 'charity-2',
+            claimedOrgName: 'جمعية النور',
+            claimedAt: _now.subtract(const Duration(days: 8)),
+          ),
+          orgId: 'charity-1',
+          repository: repo,
+          dialer: _FakeDialer(),
+          canAct: true,
+          clock: _clock,
+        ),
+      );
+      expect(find.text('متاح للجمعيات'), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-claim')), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-contact')), findsNothing);
+    });
+
+    InKindOfferView lapsedOwn(int claims) => InKindOfferView(
+      offer: _offer(
+        'o1',
+        status: InKindStatus.claimed,
+        claimedOrgId: 'charity-1',
+        claimedOrgName: 'جمعية الخير',
+        claimedAt: _now.subtract(const Duration(days: 8)),
+        claimCounts: {'charity-1': claims},
+      ),
+      orgId: 'charity-1',
+      repository: _FakeInKind(),
+      dialer: _FakeDialer(),
+      canAct: true,
+      clock: _clock,
+    );
+
+    testWidgets('own lapsed first claim: may claim it a second time', (
+      tester,
+    ) async {
+      await _tall(tester);
+      await pumpAuthApp(tester, lapsedOwn(1));
+      expect(find.textContaining('تقدر تحجزه تاني'), findsOneWidget);
+      expect(find.text('احجزه تاني'), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-receive')), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-release')), findsNothing);
+    });
+
+    testWidgets('own lapsed second claim: no third claim, may still receive', (
+      tester,
+    ) async {
+      await _tall(tester);
+      await pumpAuthApp(tester, lapsedOwn(2));
+      expect(find.textContaining('حجزت التبرع ده مرتين'), findsOneWidget);
+      expect(find.byKey(const ValueKey('in-kind-claim')), findsNothing);
+      expect(find.byKey(const ValueKey('in-kind-receive')), findsOneWidget);
+    });
+
+    testWidgets('an open offer this charity claimed twice cannot be claimed', (
+      tester,
+    ) async {
+      await _tall(tester);
+      await pumpAuthApp(
+        tester,
+        InKindOfferView(
+          offer: _offer('o1', claimCounts: const {'charity-1': 2}),
+          orgId: 'charity-1',
+          repository: _FakeInKind(),
+          dialer: _FakeDialer(),
+          canAct: true,
+          clock: _clock,
+        ),
+      );
+      expect(find.byKey(const ValueKey('in-kind-claim')), findsNothing);
+      expect(find.textContaining('مرتين قبل كده'), findsOneWidget);
     });
 
     testWidgets('a role that may not disburse sees no claim button', (

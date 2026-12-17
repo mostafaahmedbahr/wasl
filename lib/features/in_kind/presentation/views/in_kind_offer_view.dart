@@ -14,13 +14,15 @@ import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/widgets/app_toast.dart';
 import 'package:wasl/features/in_kind/data/repos/in_kind_repository.dart';
 import 'package:wasl/features/in_kind/presentation/view_model/cubit/in_kind_offer_cubit.dart';
+import 'package:wasl/features/in_kind/presentation/views/in_kind_charity_view.dart';
 import 'package:wasl/features/in_kind/presentation/view_model/states/in_kind_offer_state.dart';
 import 'package:wasl/features/in_kind/presentation/widgets/in_kind_dialogs.dart';
 import 'package:wasl/features/in_kind/presentation/widgets/in_kind_visuals.dart';
 
 /// One in-kind offer. A charity ([orgId] set) claims it, then sees the
 /// donor's contact, marks it received or releases it; the donor ([orgId]
-/// null) follows it and may withdraw it. Pops `true` when it changed.
+/// null) follows it, sees the charity holding the claim (INK-10) and may
+/// withdraw it. Pops `true` when it changed.
 class InKindOfferView extends StatelessWidget {
   const InKindOfferView({
     required this.offer,
@@ -60,7 +62,7 @@ class InKindOfferView extends StatelessWidget {
         repository ?? sl<InKindRepository>(),
         offer,
         orgId: orgId,
-      )..loadContact(),
+      )..load(),
       child: _OfferScreen(
         dialer: dialer ?? sl<PhoneDialer>(),
         canAct: canAct ?? OrgAccess.can(CasePermission.disburse),
@@ -90,6 +92,13 @@ class _OfferScreen extends StatelessWidget {
     if (await confirmInKindStep(context, question, destructive: destructive)) {
       await action();
     }
+  }
+
+  Future<void> _claim(BuildContext context, InKindOfferCubit cubit) async {
+    final initial = await cubit.claimDefaults();
+    if (!context.mounted) return;
+    final details = await askInKindClaimDetails(context, initial: initial);
+    if (details != null) await cubit.claim(details);
   }
 
   void _onResult(BuildContext context, InKindOfferState state) {
@@ -143,6 +152,10 @@ class _OfferScreen extends StatelessWidget {
                   SizedBox(height: 14.r),
                   _ContactCard(state: state, dialer: dialer),
                 ],
+                if (state.claimerStatus != InKindContactStatus.hidden) ...[
+                  SizedBox(height: 14.r),
+                  _ClaimerCard(state: state, dialer: dialer, now: now),
+                ],
                 SizedBox(height: 18.r),
                 ..._actions(context, cubit, state, stage),
               ],
@@ -167,30 +180,84 @@ class _OfferScreen extends StatelessWidget {
       child: CircularProgressIndicator(strokeWidth: 2),
     );
 
+    final now = clock();
+    final lapsed = offer.isClaimLapsed(now);
+
     if (cubit.isDonorView) {
-      if (!offer.canCancelAt(clock())) return const [];
       return [
-        OutlinedButton.icon(
-          key: const ValueKey('in-kind-withdraw'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.error,
-            padding: EdgeInsets.symmetric(vertical: 13.r),
+        if (lapsed && stage == InKindStage.open) ...[
+          _Hint(text: strings.inKindDonorClaimLapsed),
+          SizedBox(height: 12.r),
+        ],
+        if (offer.canCancelAt(now))
+          OutlinedButton.icon(
+            key: const ValueKey('in-kind-withdraw'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.error,
+              padding: EdgeInsets.symmetric(vertical: 13.r),
+            ),
+            onPressed: busy
+                ? null
+                : () => _step(
+                    context,
+                    strings.inKindCancelConfirm,
+                    cubit.cancel,
+                    destructive: true,
+                  ),
+            icon: busy ? spinner : const Icon(Icons.close_rounded),
+            label: Text(strings.inKindCancel),
           ),
-          onPressed: busy
-              ? null
-              : () => _step(
-                  context,
-                  strings.inKindCancelConfirm,
-                  cubit.cancel,
-                  destructive: true,
-                ),
-          icon: busy ? spinner : const Icon(Icons.close_rounded),
-          label: Text(strings.inKindCancel),
-        ),
       ];
     }
 
     final mine = offer.isClaimedBy(cubit.orgId);
+    final receive = FilledButton.icon(
+      key: const ValueKey('in-kind-receive'),
+      style: FilledButton.styleFrom(
+        padding: EdgeInsets.symmetric(vertical: 14.r),
+      ),
+      onPressed: busy
+          ? null
+          : () => _step(
+              context,
+              strings.inKindReceiveConfirm,
+              cubit.markReceived,
+            ),
+      icon: busy ? spinner : const Icon(Icons.task_alt_rounded),
+      label: Text(strings.inKindReceive),
+    );
+
+    Widget claimButton(String label) => FilledButton.icon(
+      key: const ValueKey('in-kind-claim'),
+      style: FilledButton.styleFrom(
+        padding: EdgeInsets.symmetric(vertical: 14.r),
+      ),
+      onPressed: busy ? null : () => _claim(context, cubit),
+      icon: busy ? spinner : const Icon(Icons.bookmark_add_rounded),
+      label: Text(label),
+    );
+    final canClaim = offer.canBeClaimedBy(cubit.orgId, now);
+
+    // INK-11/12: the week passed. It is open to the others; this charity
+    // may claim it once more if it has a claim left, and may still record
+    // that it did collect it.
+    if (mine && lapsed) {
+      return [
+        _Hint(
+          text: canClaim
+              ? strings.inKindOwnClaimLapsedCanReclaim
+              : strings.inKindOwnClaimLapsedNoMore,
+        ),
+        if (canAct) ...[
+          SizedBox(height: 12.r),
+          receive,
+          if (canClaim) ...[
+            SizedBox(height: 10.r),
+            claimButton(strings.inKindClaimAgain),
+          ],
+        ],
+      ];
+    }
     if (stage == InKindStage.claimed && !mine) {
       return [_Hint(text: strings.inKindClaimedByOther)];
     }
@@ -200,36 +267,16 @@ class _OfferScreen extends StatelessWidget {
     if (!canAct) return [_Hint(text: strings.inKindNoPermission)];
 
     if (stage == InKindStage.open) {
-      return [
-        FilledButton.icon(
-          key: const ValueKey('in-kind-claim'),
-          style: FilledButton.styleFrom(
-            padding: EdgeInsets.symmetric(vertical: 14.r),
-          ),
-          onPressed: busy
-              ? null
-              : () => _step(context, strings.inKindClaimConfirm, cubit.claim),
-          icon: busy ? spinner : const Icon(Icons.bookmark_add_rounded),
-          label: Text(strings.inKindClaim),
-        ),
-      ];
+      if (!canClaim) return [_Hint(text: strings.inKindClaimsUsedUp)];
+      return [claimButton(strings.inKindClaim)];
     }
+    final lapsesAt = offer.claimLapsesAt;
     return [
-      FilledButton.icon(
-        key: const ValueKey('in-kind-receive'),
-        style: FilledButton.styleFrom(
-          padding: EdgeInsets.symmetric(vertical: 14.r),
-        ),
-        onPressed: busy
-            ? null
-            : () => _step(
-                context,
-                strings.inKindReceiveConfirm,
-                cubit.markReceived,
-              ),
-        icon: busy ? spinner : const Icon(Icons.task_alt_rounded),
-        label: Text(strings.inKindReceive),
-      ),
+      if (lapsesAt != null) ...[
+        _Hint(text: strings.inKindCollectBy(lapsesAt)),
+        SizedBox(height: 12.r),
+      ],
+      receive,
       SizedBox(height: 10.r),
       OutlinedButton.icon(
         key: const ValueKey('in-kind-release'),
@@ -365,9 +412,7 @@ class _Summary extends StatelessWidget {
             ),
           _Line(
             icon: Icons.schedule_rounded,
-            text: stage == InKindStage.open
-                ? strings.inKindExpiresOn(offer.expiresAt)
-                : strings.inKindPostedOn(offer.createdAt),
+            text: strings.inKindPostedOn(offer.createdAt),
           ),
         ],
       ),
@@ -478,6 +523,150 @@ class _ContactCard extends StatelessWidget {
               icon: Icons.home_outlined,
               text: contact?.addressDetails ?? '',
             ),
+          ],
+        ),
+      },
+    );
+  }
+}
+
+/// For the donor: the charity holding the claim, or that received it
+/// (INK-10).
+class _ClaimerCard extends StatelessWidget {
+  const _ClaimerCard({
+    required this.state,
+    required this.dialer,
+    required this.now,
+  });
+
+  final InKindOfferState state;
+  final PhoneDialer dialer;
+  final DateTime now;
+
+  Future<void> _call(BuildContext context, String phone) async {
+    final strings = context.stringsNow;
+    final ok = await dialer.dial(phone);
+    if (!ok && context.mounted) {
+      AppToast.error(context, message: strings.inKindCallFailed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final offer = state.offer;
+    final claimer = state.claimer;
+    final received = offer.status == InKindStatus.received;
+    final lapsesAt = offer.claimLapsesAt;
+    final logo = claimer?.logoUrl;
+
+    return Container(
+      key: const ValueKey('in-kind-claimer'),
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: switch (state.claimerStatus) {
+        InKindContactStatus.loading => const Center(
+          child: SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        InKindContactStatus.failed || InKindContactStatus.hidden => Text(
+          strings.inKindError('claimer_unavailable'),
+          style: TextStyle(color: AppColors.muted, fontSize: 12.5.sp),
+        ),
+        InKindContactStatus.loaded => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              received
+                  ? strings.inKindClaimerReceivedTitle
+                  : strings.inKindClaimerTitle,
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: 10.r),
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 20.r,
+                  backgroundColor: AppColors.surfaceMuted,
+                  foregroundImage: logo == null ? null : NetworkImage(logo),
+                  child: Icon(
+                    Icons.apartment_rounded,
+                    color: AppColors.primary,
+                    size: 20.r,
+                  ),
+                ),
+                SizedBox(width: 10.r),
+                Expanded(
+                  child: Text(
+                    claimer?.orgName ?? offer.claimedOrgName ?? '',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 4.r),
+            _Line(
+              icon: Icons.person_outline_rounded,
+              text: claimer?.contactName ?? '',
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: _Line(
+                    icon: Icons.phone_rounded,
+                    text: claimer?.phone ?? '',
+                  ),
+                ),
+                if ((claimer?.phone ?? '').isNotEmpty)
+                  TextButton.icon(
+                    key: const ValueKey('in-kind-call-charity'),
+                    onPressed: () => _call(context, claimer!.phone),
+                    icon: const Icon(Icons.call_rounded, size: 18),
+                    label: Text(strings.inKindCall),
+                  ),
+              ],
+            ),
+            _Line(
+              icon: Icons.place_outlined,
+              text: claimer?.addressDetails ?? '',
+            ),
+            _Line(
+              icon: Icons.alternate_email_rounded,
+              text: claimer?.contactEmail ?? '',
+            ),
+            if (!received && lapsesAt != null && now.isBefore(lapsesAt))
+              _Line(
+                icon: Icons.timer_outlined,
+                text: strings.inKindClaimerDeadline(lapsesAt),
+              ),
+            if (claimer != null) ...[
+              SizedBox(height: 10.r),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('in-kind-charity-profile'),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(InKindCharityView.route(claimer)),
+                  icon: const Icon(Icons.apartment_rounded),
+                  label: Text(strings.inKindCharityProfile),
+                ),
+              ),
+            ],
           ],
         ),
       },

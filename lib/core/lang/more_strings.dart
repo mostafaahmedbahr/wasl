@@ -20,8 +20,7 @@ extension MoreStringsX on AppStrings {
   // Charity management.
   String get moreManageSection =>
       isArabic ? 'إدارة الجمعية' : 'Charity management';
-  String get moreCharityData =>
-      isArabic ? 'بيانات الجمعية' : 'Charity details';
+  String get moreCharityData => isArabic ? 'بيانات الجمعية' : 'Charity details';
   String get moreCharityDataHint => isArabic
       ? 'الشعار، التواصل، العنوان والحساب البنكي'
       : 'Logo, contact, address and bank details';

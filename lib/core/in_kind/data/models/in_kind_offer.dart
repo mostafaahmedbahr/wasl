@@ -51,7 +51,8 @@ enum InKindHandover implements BackendEnum {
       enumFromBackend(values, raw, fallback: pickup);
 }
 
-/// Stored status. "Expired" is not stored: see [InKindOffer.isExpired].
+/// Stored status. A lapsed claim is not stored: see
+/// [InKindOffer.isClaimLapsed].
 enum InKindStatus implements BackendEnum {
   open('open'),
   claimed('claimed'),
@@ -67,8 +68,9 @@ enum InKindStatus implements BackendEnum {
       enumFromBackend(values, raw, fallback: cancelled);
 }
 
-/// What the screens show: the stored status, or expired (INK-7).
-enum InKindStage { open, claimed, received, cancelled, expired }
+/// What the screens show: the stored status, with a lapsed claim shown as
+/// open (INK-11).
+enum InKindStage { open, claimed, received, cancelled }
 
 @immutable
 class InKindPhoto {
@@ -101,7 +103,6 @@ class InKindOffer {
     required this.governorate,
     required this.handover,
     required this.status,
-    required this.expiresAt,
     this.quantity = '',
     this.description = '',
     this.photos = const <InKindPhoto>[],
@@ -109,6 +110,7 @@ class InKindOffer {
     this.claimedOrgId,
     this.claimedOrgName,
     this.claimedAt,
+    this.claimCounts = const <String, int>{},
     this.receivedAt,
     this.cancelledAt,
     this.createdAt,
@@ -116,8 +118,12 @@ class InKindOffer {
 
   static const String collection = 'inKindOffers';
 
-  /// INK-7: an unclaimed offer stops showing after this long.
-  static const Duration lifetime = Duration(days: 30);
+  /// INK-11: a claim not received within this long opens the offer to the
+  /// other charities again.
+  static const Duration claimHold = Duration(days: 7);
+
+  /// INK-12: claims one charity may make on the same offer.
+  static const int maxClaimsPerCharity = 2;
 
   static const int maxPhotos = 4;
 
@@ -138,16 +144,42 @@ class InKindOffer {
   final String? claimedOrgId;
   final String? claimedOrgName;
   final DateTime? claimedAt;
+
+  /// Claims made so far, by charity id (INK-12).
+  final Map<String, int> claimCounts;
   final DateTime? receivedAt;
   final DateTime? cancelledAt;
   final DateTime? createdAt;
-  final DateTime expiresAt;
 
-  bool isExpired(DateTime now) =>
-      status == InKindStatus.open && !now.isBefore(expiresAt);
+  /// When the claim stops holding the offer (INK-11); null when unclaimed.
+  DateTime? get claimLapsesAt =>
+      status == InKindStatus.claimed ? claimedAt?.add(claimHold) : null;
 
-  InKindStage stageAt(DateTime now) => isExpired(now)
-      ? InKindStage.expired
+  /// Claimed a week ago or more and still not received (INK-11): open to
+  /// the other charities again, and to the claimer itself while it has a
+  /// claim left (INK-12). The claimer may still mark it received until
+  /// someone claims it.
+  bool isClaimLapsed(DateTime now) {
+    final lapsesAt = claimLapsesAt;
+    return lapsesAt != null && !now.isBefore(lapsesAt);
+  }
+
+  /// No charity holds it now: open, or its claim lapsed. It stays so until
+  /// it is received or withdrawn; there is no expiry.
+  bool isOpenAt(DateTime now) =>
+      status == InKindStatus.open || isClaimLapsed(now);
+
+  int claimsBy(String? orgId) => orgId == null ? 0 : claimCounts[orgId] ?? 0;
+
+  /// [orgId] used up its claims on this offer (INK-12).
+  bool claimsUsedUpBy(String? orgId) => claimsBy(orgId) >= maxClaimsPerCharity;
+
+  /// [orgId] may claim it now (INK-4, INK-11, INK-12).
+  bool canBeClaimedBy(String? orgId, DateTime now) =>
+      isOpenAt(now) && !claimsUsedUpBy(orgId);
+
+  InKindStage stageAt(DateTime now) => isClaimLapsed(now)
+      ? InKindStage.open
       : switch (status) {
           InKindStatus.open => InKindStage.open,
           InKindStatus.claimed => InKindStage.claimed,
@@ -162,18 +194,18 @@ class InKindOffer {
 
   /// The donor may withdraw it (INK-6).
   bool canCancelAt(DateTime now) =>
-      !isExpired(now) &&
-      (status == InKindStatus.open || status == InKindStatus.claimed);
+      status == InKindStatus.open || status == InKindStatus.claimed;
 
   /// Newest first by creation.
   static int newestFirst(InKindOffer a, InKindOffer b) =>
-      (b.createdAt ?? b.expiresAt).compareTo(a.createdAt ?? a.expiresAt);
+      (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0));
 
   InKindOffer copyWith({
     InKindStatus? status,
     String? claimedOrgId,
     String? claimedOrgName,
     DateTime? claimedAt,
+    Map<String, int>? claimCounts,
     bool clearClaim = false,
     DateTime? receivedAt,
     DateTime? cancelledAt,
@@ -193,14 +225,14 @@ class InKindOffer {
     claimedOrgId: clearClaim ? null : claimedOrgId ?? this.claimedOrgId,
     claimedOrgName: clearClaim ? null : claimedOrgName ?? this.claimedOrgName,
     claimedAt: clearClaim ? null : claimedAt ?? this.claimedAt,
+    claimCounts: claimCounts ?? this.claimCounts,
     receivedAt: receivedAt ?? this.receivedAt,
     cancelledAt: cancelledAt ?? this.cancelledAt,
     createdAt: createdAt,
-    expiresAt: expiresAt,
   );
 
   factory InKindOffer.fromMap(String id, Map<String, dynamic> data) {
-    final createdAt = _date(data['createdAt']);
+    final rawCounts = data['claimCounts'];
     return InKindOffer(
       id: id,
       donorUid: _text(data['donorUid']) ?? '',
@@ -220,15 +252,15 @@ class InKindOffer {
       claimedOrgId: _text(data['claimedOrgId']),
       claimedOrgName: _text(data['claimedOrgName']),
       claimedAt: _date(data['claimedAt']),
+      claimCounts: {
+        if (rawCounts is Map)
+          for (final entry in rawCounts.entries)
+            if (entry.key is String && entry.value is num)
+              entry.key as String: (entry.value as num).toInt(),
+      },
       receivedAt: _date(data['receivedAt']),
       cancelledAt: _date(data['cancelledAt']),
-      createdAt: createdAt,
-      // A missing date (an old or broken document) counts as expired
-      // rather than open forever.
-      expiresAt:
-          _date(data['expiresAt']) ??
-          createdAt?.add(lifetime) ??
-          DateTime.fromMillisecondsSinceEpoch(0),
+      createdAt: _date(data['createdAt']),
     );
   }
 
@@ -263,4 +295,84 @@ class InKindContact {
     phone: (data['phone'] as String?)?.trim() ?? '',
     addressDetails: (data['addressDetails'] as String?)?.trim() ?? '',
   );
+}
+
+/// `inKindOffers/{id}/private/claimer` (INK-10): the profile of the
+/// charity holding the claim, copied from `users/{orgId}` with each claim
+/// because donors cannot read charity accounts. The account keeps only the
+/// last 4 digits of its phone (REG-3); [phone] is the public contact phone
+/// of its profile.
+@immutable
+class InKindClaimer {
+  const InKindClaimer({
+    required this.orgId,
+    required this.orgName,
+    required this.phone,
+    this.nameEn = '',
+    this.about = '',
+    this.contactName = '',
+    this.addressDetails = '',
+    this.contactEmail = '',
+    this.websiteUrl = '',
+    this.governorate = '',
+    this.area = '',
+    this.latitude,
+    this.longitude,
+    this.logoUrl,
+  });
+
+  static const String docId = 'claimer';
+
+  final String orgId;
+
+  /// Arabic name (or the account name), as on the claim.
+  final String orgName;
+  final String nameEn;
+  final String about;
+  final String phone;
+  final String contactName;
+  final String addressDetails;
+  final String contactEmail;
+  final String websiteUrl;
+
+  /// `EgyptLocations` ids.
+  final String governorate;
+  final String area;
+  final double? latitude;
+  final double? longitude;
+  final String? logoUrl;
+
+  bool get hasCoordinates => latitude != null && longitude != null;
+
+  factory InKindClaimer.fromMap(Map<String, dynamic> data) {
+    String text(Object? value) => value is String ? value.trim() : '';
+    double? number(Object? value) => value is num ? value.toDouble() : null;
+    final logo = text(data['logoUrl']);
+    final coordinates = data['coordinates'];
+    return InKindClaimer(
+      orgId: text(data['orgId']),
+      orgName: text(data['orgName']),
+      nameEn: text(data['nameEn']),
+      about: text(data['about']),
+      phone: text(data['phone']),
+      contactName: text(data['contactName']),
+      addressDetails: text(data['addressDetails']),
+      contactEmail: text(data['contactEmail']),
+      websiteUrl: text(data['websiteUrl']),
+      governorate: text(data['governorate']),
+      area: text(data['area']),
+      latitude: coordinates is Map ? number(coordinates['lat']) : null,
+      longitude: coordinates is Map ? number(coordinates['lng']) : null,
+      logoUrl: logo.isEmpty ? null : logo,
+    );
+  }
+}
+
+/// What the charity types when it claims (INK-10): who will collect it.
+/// The phone comes from its profile.
+@immutable
+class InKindClaimDetails {
+  const InKindClaimDetails({this.contactName = ''});
+
+  final String contactName;
 }
