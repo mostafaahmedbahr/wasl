@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasl/core/in_kind/data/models/in_kind_offer.dart';
 import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/auth/data/models/auth_enums.dart';
@@ -56,6 +57,12 @@ class _FakeActivity implements ActivityRepository {
 
   @override
   Stream<List<EditRequest>> sentEditRequests() => const Stream.empty();
+
+  @override
+  Stream<List<InKindOffer>> myInKindOffers() => const Stream.empty();
+
+  @override
+  Stream<List<InKindOffer>> openInKindOffers() => const Stream.empty();
 }
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);

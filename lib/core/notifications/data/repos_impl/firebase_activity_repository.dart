@@ -5,6 +5,8 @@ import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/cases/data/models/public_case.dart';
 import 'package:wasl/core/cases/data/services/case_org_resolver.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
+import 'package:wasl/core/in_kind/data/models/in_kind_offer.dart';
+import 'package:wasl/core/in_kind/data/services/in_kind_org.dart';
 import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
 import 'package:wasl/core/utils/combine_latest.dart';
 
@@ -16,6 +18,7 @@ class FirebaseActivityRepository implements ActivityRepository {
     this._auth,
     this._firestore,
     this._orgResolver,
+    this._inKindOrg,
   );
 
   /// Enough for the badge ("99+") without reading an unbounded list.
@@ -28,6 +31,7 @@ class FirebaseActivityRepository implements ActivityRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
   final CaseOrgResolver _orgResolver;
+  final InKindOrgResolver _inKindOrg;
 
   @override
   Stream<List<Donation>> pendingDonations() async* {
@@ -121,6 +125,40 @@ class FirebaseActivityRepository implements ActivityRepository {
       return org is Map ? org['status'] as String? : null;
     });
   }
+
+  @override
+  Stream<List<InKindOffer>> myInKindOffers() {
+    final user = _auth.currentUser;
+    if (user == null) return const Stream.empty();
+    // Equality only (no composite index); sorted here.
+    return _firestore
+        .collection(InKindOffer.collection)
+        .where('donorUid', isEqualTo: user.uid)
+        .limit(pendingLimit)
+        .snapshots()
+        .map(_offers);
+  }
+
+  @override
+  Stream<List<InKindOffer>> openInKindOffers() async* {
+    final org = await _inKindOrg.current();
+    if (!org.isApproved) return;
+    yield* _firestore
+        .collection(InKindOffer.collection)
+        .where('governorate', isEqualTo: org.governorate)
+        .where('status', isEqualTo: InKindStatus.open.backendValue)
+        .limit(pendingLimit)
+        .snapshots()
+        .map(_offers);
+  }
+
+  static List<InKindOffer> _offers(QuerySnapshot<Map<String, dynamic>> s) => [
+    // Local echoes carry no server time yet; they come again once
+    // written.
+    for (final doc in s.docs)
+      if (doc.data()['createdAt'] != null)
+        InKindOffer.fromMap(doc.id, doc.data()),
+  ]..sort(InKindOffer.newestFirst);
 
   static List<Donation> _donations(QuerySnapshot<Map<String, dynamic>> s) => [
     // Skip local echoes without a server time; they arrive again once

@@ -43,6 +43,18 @@ class NotificationTile extends StatelessWidget {
       Icons.report_gmailerrorred_rounded,
       AppColors.warning,
     ),
+    AppNotificationKind.inKindNew => (
+      Icons.checkroom_rounded,
+      AppColors.accent,
+    ),
+    AppNotificationKind.inKindClaimed => (
+      Icons.bookmark_added_rounded,
+      AppColors.warning,
+    ),
+    AppNotificationKind.inKindReceived => (
+      Icons.task_alt_rounded,
+      AppColors.primary,
+    ),
     AppNotificationKind.editRequestReceived => (
       Icons.rate_review_outlined,
       AppColors.accent,

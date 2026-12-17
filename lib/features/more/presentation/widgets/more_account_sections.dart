@@ -8,6 +8,7 @@ import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/edit_requests_strings.dart';
+import 'package:wasl/core/lang/in_kind_strings.dart';
 import 'package:wasl/core/lang/more_strings.dart';
 import 'package:wasl/core/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:wasl/core/theme/app_colors.dart';
@@ -29,9 +30,14 @@ class MoreAccountSections extends StatelessWidget {
     this.onOpenEditRequests,
     this.onOpenStaff,
     this.onOpenActivity,
+    this.onOpenInKind,
     this.onNavigate,
     super.key,
   });
+
+  /// In-kind donations (docs v1.10): the donor's own, or the charity's
+  /// board.
+  final VoidCallback? onOpenInKind;
 
   /// The charity's staff (docs v1.9); for the charity and its ORG_ADMIN.
   final VoidCallback? onOpenStaff;
@@ -110,6 +116,13 @@ class MoreAccountSections extends StatelessWidget {
             subtitle: strings.editRequestsMoreHint,
             onTap: onOpenEditRequests,
           ),
+          SettingsActionTile(
+            key: const ValueKey('more-in-kind'),
+            icon: Icons.checkroom_rounded,
+            title: strings.inKindBoardTitle,
+            subtitle: strings.inKindBoardHint,
+            onTap: onOpenInKind,
+          ),
           notifications,
           profile,
         ],
@@ -125,6 +138,14 @@ class MoreAccountSections extends StatelessWidget {
             title: strings.moreMyDonations,
             subtitle: strings.moreMyDonationsHint,
             onTap: _go(BottomNavItem.donations),
+          ),
+        if (user.isDonor)
+          SettingsActionTile(
+            key: const ValueKey('more-in-kind'),
+            icon: Icons.checkroom_rounded,
+            title: strings.inKindMyTitle,
+            subtitle: strings.inKindMyHint,
+            onTap: onOpenInKind,
           ),
         if (user.isAppAdmin)
           SettingsActionTile(

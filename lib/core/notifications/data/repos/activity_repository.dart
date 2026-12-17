@@ -1,5 +1,6 @@
 import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
+import 'package:wasl/core/in_kind/data/models/in_kind_offer.dart';
 
 /// Live Firestore feeds the notification center watches. Each stream reads
 /// its documents once and then only what changes.
@@ -26,4 +27,12 @@ abstract interface class ActivityRepository {
 
   /// Edit requests this charity sent, with their answers.
   Stream<List<EditRequest>> sentEditRequests();
+
+  /// Donor: their in-kind offers, newest first. Drives the "a charity
+  /// claimed / received your donation" alerts (INK-8).
+  Stream<List<InKindOffer>> myInKindOffers();
+
+  /// Charity: open in-kind offers of its governorate. Drives the "new
+  /// in-kind donation near you" alert (INK-8).
+  Stream<List<InKindOffer>> openInKindOffers();
 }

@@ -9,6 +9,8 @@ import 'package:wasl/core/lang/donor_home_strings.dart';
 import 'package:wasl/core/theme/app_colors.dart';
 import 'package:wasl/core/utils/list_load_status.dart';
 import 'package:wasl/features/bottom_nav/data/models/bottom_nav_item.dart';
+import 'package:wasl/features/home/presentation/widgets/donor_home_in_kind_card.dart';
+import 'package:wasl/features/in_kind/presentation/views/my_in_kind_offers_view.dart';
 import 'package:wasl/features/home/data/repos/home_repository.dart';
 import 'package:wasl/features/home/presentation/view_model/cubit/donor_home_cubit.dart';
 import 'package:wasl/features/home/presentation/view_model/states/donor_home_state.dart';
@@ -68,6 +70,16 @@ class _HomeScreen extends StatelessWidget {
                   child: DonorHomeHeader(
                     user: user,
                     data: state.status == ListLoadStatus.loaded ? data : null,
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(14.r, 16.r, 14.r, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: DonorHomeInKindCard(
+                      onOpen: () => Navigator.of(
+                        context,
+                      ).push(MyInKindOffersView.route(user: user)),
+                    ),
                   ),
                 ),
                 SliverPadding(

@@ -23,6 +23,8 @@ publicCases/{caseId}
 donations/{donationId}
 donationProofs/{proofSha256}           (v1.4) بصمة الإيصال، إنشاء فقط
 caseFunding/{caseId}                   (v1.4) المتحصّل لكل حالة، يزيد مع كل اعتماد
+inKindOffers/{offerId}                 (v1.10) عرض تبرع عيني من متبرع
+  └─ private/contact                   (v1.10) تواصل المتبرع، للجمعية الحاجزة فقط
 auditLogs/{logId}                      ⛔ الخادم فقط، إضافة فقط (مؤجل في v1.4)
 notifications/{notificationId}
 reports/{reportId}                     (مخرجات معتمدة)
@@ -139,6 +141,20 @@ reports/{reportId}                     (مخرجات معتمدة)
 > ويكتب `lastDonationId` = التبرع الذي تم اعتماده، فتربط القاعدة الزيادة بتبرع حقيقي انتقل للتو إلى `confirmed`.
 > المطلوب = مجموع `needs[].estimatedCost` للحالة، والمتبقي مشتق للعرض.
 
+### `inKindOffers/{offerId}` (v1.10)
+`donorUid`, `category` (`clothes|furniture|appliances|food|school|medical|toys|other`),
+`condition` (`new|good|used`), `title` (٣–٨٠), `quantity?` (≤ ٦٠), `description?` (≤ ٥٠٠),
+`photos[]` (≤ ٤، كل عنصر `{url, publicId}` من Cloudinary), `governorate` (معرّف `EgyptLocations`), `area?` (معرّف المدينة),
+`handover` (`pickup|dropoff`), `status` (`open|claimed|received|cancelled`),
+`claimedOrgId?`, `claimedOrgName?`, `claimedByUid?`, `claimedAt?`,
+`receivedByUid?`, `receivedAt?`, `cancelledAt?`, `createdAt`, `updatedAt`, `expiresAt` (= الإنشاء + ٣٠ يوماً).
+> لا اسم ولا رقم في المستند نفسه: الجمعيات في المحافظة تقرؤه كله. «انتهى» = `open` و`expiresAt` فات، يُحسب وقت القراءة.
+> الاستعلامات بمساواة فقط (`governorate + status`، `claimedOrgId`، `donorUid`) والترتيب في التطبيق، فلا فهرس مركّب جديد.
+
+### `inKindOffers/{offerId}/private/contact` (v1.10)
+`donorUid`, `donorName` (٢–١٢٠), `phone` (`^01[0-9]{9}$`), `addressDetails?` (≤ ٢٠٠), `createdAt`.
+> يُنشأ مع العرض في نفس الـ batch ولا يُعدَّل. القراءة `get` فقط: المتبرع، والجمعية الحاجزة في `claimed`/`received`، ومدير التطبيق (INK-2).
+
 ### `auditLogs/{logId}` ⛔
 `event`, `actorUid`, `actorOrgId`, `targetType`, `targetId`, `before?`, `after?`,
 `queryHash?`, `keyVersion?`, `resultCount?`, `reason?`, `requestId`, `timestamp` (خادم).
@@ -204,6 +220,16 @@ pending_review ──▶ confirmed ──▶ (زيادة العدّاد + تحد
        └─────────▶ cancelled (من المتبرع قبل المراجعة)
 ```
 التحويل إلى `confirmed` هو الوحيد الذي يزيد `collectedAmount`. `confirmed` و`rejected` و`cancelled` حالات نهائية.
+
+### حالة التبرع العيني (v1.10)
+```text
+open ──▶ claimed ──▶ received
+  │         │
+  │         └──▶ open (الجمعية تلغي الحجز)
+  └──▶ cancelled ◀── claimed (المتبرع يلغي)
+open + expiresAt فات ⇒ «انتهى» (مشتق، بلا كتابة)
+```
+`received` و`cancelled` نهائيتان. الحجز من `open` فقط وقبل `expiresAt`.
 
 ## 5. قواعد سلامة البيانات
 

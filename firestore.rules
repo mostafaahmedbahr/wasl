@@ -817,6 +817,196 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ===== In-kind donations (docs v1.10, INK-1..8): no Cloud Functions =====
+    // A donor offers goods (clothes, furniture, ...). The offer itself holds
+    // no name or phone: approved charities in the same governorate read it.
+    // The donor's contact sits in private/contact, readable only by the
+    // donor, the charity holding the claim, and the app admin. The first
+    // approved charity of that governorate to claim it gets it; then it
+    // records "received" or releases the claim.
+
+    function inKindOfferDoc(offerId) {
+      return /databases/$(database)/documents/inKindOffers/$(offerId);
+    }
+
+    function inKindContactDoc(offerId) {
+      return /databases/$(database)/documents/inKindOffers/$(offerId)/private/contact;
+    }
+
+    // The governorate of the charity the caller acts for (users/{orgId}).
+    function myCharityGovernorate() {
+      return isCharityAccount()
+        ? myProfile().get('governorate', '')
+        : orgAccount(myOrgId()).get('governorate', '');
+    }
+
+    // INK-3: approved charities (and their staff) of that governorate.
+    function seesInKindIn(governorate) {
+      return isApprovedCharity() && governorate == myCharityGovernorate();
+    }
+
+    function isNewInKindOffer(offerId) {
+      let d = request.resource.data;
+      return isDonorAccount()
+        && noRawNationalId()
+        && d.keys().hasOnly(['donorUid', 'category', 'condition', 'title',
+          'quantity', 'description', 'photos', 'governorate', 'area',
+          'handover', 'status', 'createdAt', 'updatedAt', 'expiresAt'])
+        && d.donorUid == request.auth.uid
+        && d.status == 'open'
+        && d.category in ['clothes', 'furniture', 'appliances', 'food',
+          'school', 'medical', 'toys', 'other']
+        && d.condition in ['new', 'good', 'used']
+        && d.handover in ['pickup', 'dropoff']
+        && d.title is string
+        && d.title.size() >= 3
+        && d.title.size() <= 80
+        && d.get('quantity', '') is string
+        && d.get('quantity', '').size() <= 60
+        && d.get('description', '') is string
+        && d.get('description', '').size() <= 500
+        && d.photos is list
+        && d.photos.size() <= 4
+        && d.governorate is string
+        && d.governorate.size() > 0
+        && d.governorate.size() <= 40
+        && d.get('area', '') is string
+        && d.get('area', '').size() <= 60
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        // INK-7: 30 days, set by the phone's clock (a day of skew allowed).
+        && d.expiresAt is timestamp
+        && d.expiresAt > request.time + duration.value(29, 'd')
+        && d.expiresAt < request.time + duration.value(31, 'd')
+        && existsAfter(inKindContactDoc(offerId));
+    }
+
+    function inKindClaimKeys() {
+      return ['status', 'claimedOrgId', 'claimedOrgName', 'claimedByUid',
+        'claimedAt', 'updatedAt'];
+    }
+
+    // INK-4: from open, before it expires, by an approved charity of the
+    // offer's governorate whose role may disburse aid.
+    function isInKindClaim() {
+      let d = request.resource.data;
+      let org = d.get('claimedOrgId', '');
+      return resource.data.status == 'open'
+        && request.time < resource.data.expiresAt
+        && d.diff(resource.data).affectedKeys().hasOnly(inKindClaimKeys())
+        && org is string
+        && org != ''
+        && orgCan(org, 'disburse')
+        && isApprovedOrg(org)
+        && orgAccount(org).get('governorate', '') == resource.data.governorate
+        && d.claimedOrgName is string
+        && d.claimedOrgName.size() >= 2
+        && d.claimedOrgName.size() <= 120
+        && d.claimedByUid == request.auth.uid
+        && d.claimedAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    // INK-5: the claiming charity gives the offer back to the others.
+    function isInKindRelease() {
+      let d = request.resource.data;
+      return resource.data.status == 'claimed'
+        && orgCan(resource.data.claimedOrgId, 'disburse')
+        && d.diff(resource.data).affectedKeys().hasOnly(inKindClaimKeys())
+        && !d.keys().hasAny(['claimedOrgId', 'claimedOrgName', 'claimedByUid',
+          'claimedAt'])
+        && d.updatedAt == request.time;
+    }
+
+    // INK-5: the claiming charity got the goods. Final.
+    function isInKindReceipt() {
+      let d = request.resource.data;
+      return resource.data.status == 'claimed'
+        && orgCan(resource.data.claimedOrgId, 'disburse')
+        && d.diff(resource.data).affectedKeys().hasOnly(['status',
+          'receivedByUid', 'receivedAt', 'updatedAt'])
+        && d.receivedByUid == request.auth.uid
+        && d.receivedAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    // INK-6: the donor withdraws an open or claimed offer. Final.
+    function isInKindCancel() {
+      let d = request.resource.data;
+      return resource.data.donorUid == request.auth.uid
+        && isDonorAccount()
+        && resource.data.status in ['open', 'claimed']
+        && d.diff(resource.data).affectedKeys().hasOnly(['status',
+          'cancelledAt', 'updatedAt'])
+        && d.cancelledAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    match /inKindOffers/{offerId} {
+      // A single offer: any status, so a charity that lost a claim race
+      // reads "already claimed" instead of a bare denial.
+      allow get: if signedIn()
+        && (resource.data.donorUid == request.auth.uid
+          || isAppAdmin()
+          || seesInKindIn(resource.data.governorate)
+          || (resource.data.get('claimedOrgId', '') != ''
+            && actsForOrg(resource.data.claimedOrgId)));
+      // Lists: the donor's own, the governorate's open ones, the charity's
+      // claims.
+      allow list: if signedIn()
+        && (resource.data.donorUid == request.auth.uid
+          || isAppAdmin()
+          || (resource.data.status == 'open'
+            && seesInKindIn(resource.data.governorate))
+          || (resource.data.get('claimedOrgId', '') != ''
+            && actsForOrg(resource.data.claimedOrgId)));
+      allow create: if isNewInKindOffer(offerId);
+      // Only the step that matches the new status runs (Rules cap a request
+      // at 1000 expressions).
+      allow update: if request.resource.data.status == 'claimed'
+          ? isInKindClaim()
+        : request.resource.data.status == 'open'
+          ? isInKindRelease()
+        : request.resource.data.status == 'received'
+          ? isInKindReceipt()
+        : request.resource.data.status == 'cancelled'
+          ? isInKindCancel()
+        : false;
+      allow delete: if false;
+    }
+
+    // INK-2: created once with its offer, never changed.
+    function canReadInKindContact(offerId) {
+      let offer = get(inKindOfferDoc(offerId)).data;
+      return offer.donorUid == request.auth.uid
+        || isAppAdmin()
+        || (offer.status in ['claimed', 'received']
+          && actsForOrg(offer.get('claimedOrgId', '')));
+    }
+
+    match /inKindOffers/{offerId}/private/{docId} {
+      allow get: if signedIn()
+        && docId == 'contact'
+        && canReadInKindContact(offerId);
+      allow list: if false;
+      allow create: if docId == 'contact'
+        && isDonorAccount()
+        && !exists(inKindOfferDoc(offerId))
+        && getAfter(inKindOfferDoc(offerId)).data.donorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['donorUid', 'donorName',
+          'phone', 'addressDetails', 'createdAt'])
+        && request.resource.data.donorUid == request.auth.uid
+        && request.resource.data.donorName is string
+        && request.resource.data.donorName.size() >= 2
+        && request.resource.data.donorName.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^01[0-9]{9}$')
+        && request.resource.data.get('addressDetails', '') is string
+        && request.resource.data.get('addressDetails', '').size() <= 200
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // FCM tokens of a donor's phones, so the charity's app can push "aid
     // delivered" to a case's donors (no Cloud Functions). A token only lets
     // someone holding the FCM key send to that phone. The donor writes their

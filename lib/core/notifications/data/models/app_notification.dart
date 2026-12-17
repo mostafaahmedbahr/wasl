@@ -32,7 +32,24 @@ enum AppNotificationKind implements BackendEnum {
   /// request. [AppNotification.reason] carries the owner's note.
   editRequestApproved('edit_request_approved'),
   editRequestRejected('edit_request_rejected'),
-  editRequestClarification('edit_request_clarification');
+  editRequestClarification('edit_request_clarification'),
+
+  /// Charity (and those who may claim): a donor offered goods in its
+  /// governorate (docs v1.10, INK-8).
+  inKindNew('in_kind_new'),
+
+  /// Donor: a charity claimed their in-kind offer.
+  /// [AppNotification.orgName] names it.
+  inKindClaimed('in_kind_claimed'),
+
+  /// Donor: the charity received the goods.
+  inKindReceived('in_kind_received');
+
+  /// Opens the in-kind donations screens.
+  bool get isInKind => switch (this) {
+    inKindNew || inKindClaimed || inKindReceived => true,
+    _ => false,
+  };
 
   /// Opens the edit requests inbox rather than the donations list.
   bool get isEditRequest => switch (this) {
@@ -63,6 +80,7 @@ class AppNotification {
     this.caseCode,
     this.caseTitle,
     this.reason,
+    this.orgName,
     this.read = false,
   });
 
@@ -75,6 +93,9 @@ class AppNotification {
   final String? caseCode;
   final String? caseTitle;
   final String? reason;
+
+  /// The charity behind the event, when the text names it.
+  final String? orgName;
   final bool read;
 
   /// Stable small integer for the system notification id.
@@ -88,6 +109,7 @@ class AppNotification {
     caseCode: caseCode,
     caseTitle: caseTitle,
     reason: reason,
+    orgName: orgName,
     read: true,
   );
 
@@ -99,6 +121,7 @@ class AppNotification {
     'caseCode': caseCode,
     'caseTitle': caseTitle,
     'reason': reason,
+    'orgName': orgName,
     'read': read,
   };
 
@@ -117,6 +140,7 @@ class AppNotification {
       caseCode: raw['caseCode'] as String?,
       caseTitle: raw['caseTitle'] as String?,
       reason: raw['reason'] as String?,
+      orgName: raw['orgName'] as String?,
       read: raw['read'] == true,
     );
   }

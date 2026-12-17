@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
+import 'package:wasl/features/in_kind/presentation/views/in_kind_board_view.dart';
+import 'package:wasl/features/in_kind/presentation/views/my_in_kind_offers_view.dart';
 import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
 import 'package:wasl/core/extensions/context_extensions.dart';
 import 'package:wasl/core/lang/notifications_strings.dart';
@@ -56,6 +58,14 @@ class _NotificationsViewState extends State<NotificationsView> {
   }
 
   void _open(AppNotification notification) {
+    if (notification.kind.isInKind) {
+      Navigator.of(context).push(
+        notification.kind == AppNotificationKind.inKindNew
+            ? InKindBoardView.route()
+            : MyInKindOffersView.route(),
+      );
+      return;
+    }
     if (notification.kind.isEditRequest) {
       Navigator.of(
         context,

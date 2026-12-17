@@ -88,6 +88,8 @@ void main() {
 
     final privacy = find.text('سياسة الخصوصية');
     await tester.scrollUntilVisible(privacy, 300);
+    await tester.ensureVisible(privacy);
+    await tester.pumpAndSettle();
     await tester.tap(privacy);
     await tester.pumpAndSettle();
 

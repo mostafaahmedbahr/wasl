@@ -7,6 +7,7 @@ import 'package:wasl/core/edit_requests/data/models/edit_request.dart';
 import 'package:wasl/core/auth/data/models/role_permissions.dart';
 import 'package:wasl/core/auth/data/models/app_user.dart';
 import 'package:wasl/core/donations/data/models/donation.dart';
+import 'package:wasl/core/in_kind/data/models/in_kind_offer.dart';
 import 'package:wasl/core/notifications/data/models/app_notification.dart';
 import 'package:wasl/core/notifications/data/repos/activity_repository.dart';
 import 'package:wasl/core/notifications/data/services/notification_store.dart';
@@ -32,6 +33,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   static const String _caseFeed = 'case';
   static const String _editInFeed = 'edit-in';
   static const String _editOutFeed = 'edit-out';
+  static const String _inKindNewFeed = 'in-kind-new';
+  static const String _inKindMineFeed = 'in-kind-mine';
 
   final ActivityRepository _repository;
   final NotificationStore _store;
@@ -80,8 +83,13 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       if (user.can(CasePermission.create)) {
         _listen(_repository.sentEditRequests(), _onSentEditRequests);
       }
+      // In-kind offers (docs v1.10): for those who may claim them.
+      if (user.can(CasePermission.disburse)) {
+        _listen(_repository.openInKindOffers(), _onOpenInKindOffers);
+      }
     } else if (user.isDonor) {
       _listen(_repository.myDonations(), _onMyDonations);
+      _listen(_repository.myInKindOffers(), _onMyInKindOffers);
     }
   }
 
@@ -209,6 +217,53 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       );
     }
     _publish(_editOutFeed, fresh);
+  }
+
+  void _onOpenInKindOffers(List<InKindOffer> offers) {
+    final now = _clock();
+    final fresh = <AppNotification>[
+      for (final offer in offers)
+        if (!offer.isExpired(now) && _isNew('inkind:${offer.id}:new'))
+          AppNotification(
+            key: 'inkind:${offer.id}:new',
+            kind: AppNotificationKind.inKindNew,
+            createdAt: offer.createdAt ?? now,
+            caseTitle: offer.title,
+          ),
+    ];
+    _publish(_inKindNewFeed, fresh);
+  }
+
+  void _onMyInKindOffers(List<InKindOffer> offers) {
+    final fresh = <AppNotification>[];
+    for (final offer in offers) {
+      // A claim that was released and claimed again by another charity is
+      // a new event, so the key names the charity.
+      final (key, kind, at) = switch (offer.status) {
+        InKindStatus.claimed => (
+          'inkind:${offer.id}:claimed:${offer.claimedOrgId}',
+          AppNotificationKind.inKindClaimed,
+          offer.claimedAt,
+        ),
+        InKindStatus.received => (
+          'inkind:${offer.id}:received',
+          AppNotificationKind.inKindReceived,
+          offer.receivedAt,
+        ),
+        _ => (null, null, null),
+      };
+      if (key == null || kind == null || !_isNew(key)) continue;
+      fresh.add(
+        AppNotification(
+          key: key,
+          kind: kind,
+          createdAt: at ?? _clock(),
+          caseTitle: offer.title,
+          orgName: offer.claimedOrgName,
+        ),
+      );
+    }
+    _publish(_inKindMineFeed, fresh);
   }
 
   void _onCharityStatus(String? status) {

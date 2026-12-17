@@ -1,4 +1,5 @@
 import 'package:wasl/core/lang/app_strings.dart';
+import 'package:wasl/core/lang/in_kind_strings.dart';
 import 'package:wasl/core/notifications/data/models/app_notification.dart';
 import 'package:wasl/core/utils/money_format.dart';
 
@@ -52,6 +53,9 @@ extension NotificationsStringsX on AppStrings {
       isArabic ? 'تم رفض طلب التعديل' : 'Edit request rejected',
     AppNotificationKind.editRequestClarification =>
       isArabic ? 'طلب توضيح على طلب التعديل' : 'Clarification requested',
+    AppNotificationKind.inKindNew => inKindNotifyNewTitle,
+    AppNotificationKind.inKindClaimed => inKindNotifyClaimedTitle,
+    AppNotificationKind.inKindReceived => inKindNotifyReceivedTitle,
   };
 
   String notificationBody(AppNotification n) {
@@ -103,6 +107,12 @@ extension NotificationsStringsX on AppStrings {
         isArabic
             ? 'الجمعية المالكة محتاجة توضيح لطلبك على ملف ${n.caseCode ?? ''}${_note(n)}. ابعت نسخة جديدة.'
             : 'The owning charity needs more detail on file ${n.caseCode ?? ''}${_note(n)}. Send a new version.',
+      AppNotificationKind.inKindNew => inKindNotifyNewBody(caseLabel),
+      AppNotificationKind.inKindClaimed => inKindNotifyClaimedBody(
+        caseLabel,
+        n.orgName,
+      ),
+      AppNotificationKind.inKindReceived => inKindNotifyReceivedBody(caseLabel),
     };
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:wasl/features/activity_log/presentation/views/activity_log_view.dart';
 import 'package:wasl/features/staff/presentation/views/staff_view.dart';
+import 'package:wasl/features/in_kind/presentation/views/in_kind_board_view.dart';
+import 'package:wasl/features/in_kind/presentation/views/my_in_kind_offers_view.dart';
 import 'package:wasl/features/edit_requests/presentation/view_model/states/edit_requests_state.dart';
 import 'package:wasl/features/edit_requests/presentation/views/edit_requests_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -102,6 +104,11 @@ class MoreView extends StatelessWidget {
               onOpenStaff: () => Navigator.of(context).push(StaffView.route()),
               onOpenActivity: () =>
                   Navigator.of(context).push(ActivityLogView.route()),
+              onOpenInKind: () => Navigator.of(context).push(
+                user.worksForCharity
+                    ? InKindBoardView.route()
+                    : MyInKindOffersView.route(user: user),
+              ),
               onOpenNotifications: () => _openNotifications(context),
               onOpenProfile: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

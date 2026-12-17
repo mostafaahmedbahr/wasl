@@ -33,6 +33,10 @@ import 'package:wasl/features/dashboard/data/repos_impl/unavailable_dashboard_fu
 import 'package:wasl/features/org_profile/data/repos/org_profile_repository.dart';
 import 'package:wasl/features/org_profile/data/repos_impl/firebase_org_profile_repository.dart';
 import 'package:wasl/features/org_profile/data/repos_impl/unavailable_org_profile_repository.dart';
+import 'package:wasl/core/in_kind/data/services/in_kind_org.dart';
+import 'package:wasl/features/in_kind/data/repos/in_kind_repository.dart';
+import 'package:wasl/features/in_kind/data/repos_impl/firebase_in_kind_repository.dart';
+import 'package:wasl/features/in_kind/data/repos_impl/unavailable_in_kind_repository.dart';
 import 'package:wasl/core/location/data/repos/location_repository.dart';
 import 'package:wasl/core/location/data/repos_impl/device_location_repository.dart';
 import 'package:wasl/core/security/national_id_hasher.dart';
@@ -163,6 +167,21 @@ void _registerFirebaseRepositories() {
   sl.registerLazySingleton<CaseOrgResolver>(
     () => CaseOrgResolver(sl<FirebaseFirestore>()),
   );
+  sl.registerLazySingleton<InKindOrgResolver>(
+    () => InKindOrgResolver(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<CaseOrgResolver>(),
+    ),
+  );
+  sl.registerLazySingleton<InKindRepository>(
+    () => FirebaseInKindRepository(
+      sl<FirebaseAuth>(),
+      sl<FirebaseFirestore>(),
+      sl<InKindOrgResolver>(),
+      sl<ImageUploader>(),
+    ),
+  );
   sl.registerLazySingleton<AdminRepository>(
     () => FirebaseAdminRepository(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
   );
@@ -197,6 +216,7 @@ void _registerFirebaseRepositories() {
       sl<FirebaseAuth>(),
       sl<FirebaseFirestore>(),
       sl<CaseOrgResolver>(),
+      sl<InKindOrgResolver>(),
     ),
   );
   sl.registerLazySingleton<OrgProfileRepository>(
@@ -301,6 +321,9 @@ void _registerFirebaseRepositories() {
 }
 
 void _registerUnavailableRepositories() {
+  sl.registerLazySingleton<InKindRepository>(
+    () => const UnavailableInKindRepository(),
+  );
   sl.registerLazySingleton<LoginRepository>(
     () => const UnavailableLoginRepository(),
   );

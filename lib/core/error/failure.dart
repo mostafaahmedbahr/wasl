@@ -78,3 +78,14 @@ final class EditRequestFailure extends Failure {
 final class StaffFailure extends Failure {
   const StaffFailure(super.code);
 }
+
+/// A failure raised by in-kind donations (docs v1.10). Codes:
+/// `in_kind_load_failed`, `in_kind_save_failed`, `in_kind_update_failed`,
+/// `already_claimed`, `offer_expired`, `offer_closed`, `offer_not_found`,
+/// `contact_unavailable`, `no_governorate`, `charity_pending`,
+/// `permission_denied`,
+/// `not_signed_in`, `firebase_unavailable`, the `cloudinary_*` codes of the
+/// photo upload, plus `CaseOrgResolver`'s organization codes.
+final class InKindFailure extends Failure {
+  const InKindFailure(super.code);
+}
